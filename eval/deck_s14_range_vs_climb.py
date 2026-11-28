@@ -111,7 +111,12 @@ def main():
     bx.text(-11.3, len(t) - 0.22, "what it costs", fontsize=17, color=ds.INK, ha="left", va="bottom",
             fontweight="bold")
 
-    ds.title(ax, "Where τ = 0.1's gain comes from", "A and B")
+    ds.title(ax, "Where τ = 0.1's gain comes from", "A and B",
+             sub="The range control uses τ = 0.1's levels, picked after its run: a measurement, not a method")
+    for txt in ax.texts:                      # the subtitle spans both panels; keep it out of the layout
+        if txt.get_position() == (0, 1.02):
+            txt.set_in_layout(False)
+    ax._left_title.set_in_layout(False)
     ds.footer(fig, "Range control = uniform from step 0 over the levels τ = 0.1 visited (A: op 11–17, B: op 11–19), "
                    "chosen in hindsight.\n\"9 vs 7\" = problems only one of the two solves. Costs in points of medium "
                    "pass@1 against the same column's fixed band.")

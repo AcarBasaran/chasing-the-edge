@@ -17,7 +17,7 @@ PLACE = {"fixed_band": ("paper's fixed band\n(op 11–14)", (18, -14), (18, -66)
          "tau5": ("τ = 0.5", (0, -18), (0, -50), "center"),
          "tau3": ("τ = 0.3", (-16, 4), (-16, -6), "right"),
          "uniform": ("uniform 2–20", (0, -18), (0, -50), "center"),
-         "control": ("range control\n(op 11–19 from step 0)", (0, 16), (16, -8), "center"),
+         "control": ("range control (hindsight)\nop 11–19, picked from τ = 0.1's run", (0, 16), (16, -8), "center"),
          "tau1": ("τ = 0.1", (-18, 4), (-18, -6), "right"),
          "window": ("window", (0, -18), (0, -50), "center")}
 
@@ -63,7 +63,7 @@ def main():
 
     if "control" in xy:
         (x0, y0), (x1, y1), (x2, y2) = xy["fixed_band"], xy["control"], xy["tau1"]
-        arrow("fixed_band", "control", f"train the right levels from step 0:\n{x1 - x0:+d} problems, {y1 - y0:+.1f} points",
+        arrow("fixed_band", "control", f"if you already knew the levels:\n{x1 - x0:+d} problems, {y1 - y0:+.1f} points",
               -60, 12, "center", "bottom")
         arrow("control", "tau1", f"climb the same\nlevels in order:\n{x2 - x1:+d} problems,\n{y2 - y1:+.1f} points",
               18, 0, "left", "center")
@@ -81,9 +81,10 @@ def main():
     ax.set_xlabel("reach: hard problems newly solved (of 204; the base model solves none)", labelpad=10)
     ax.set_ylabel("reliability: medium pass@1 (%)", labelpad=10)
     ax.grid(color=ds.GRID, lw=1.0, zorder=0)
-    ds.title(ax, "Reach against reliability", "B")
-    ds.footer(fig, "One seed per arm. The range control's levels (op 11–19) are the ones τ = 0.1 found, "
-                   "so they were chosen in hindsight.")
+    ds.title(ax, "Reach against reliability", "B",
+             sub="The range control is not a method: its levels were picked after seeing where τ = 0.1 went")
+    ds.footer(fig, "One seed per arm. Range control = uniform from step 0 over op 11–19, the levels τ = 0.1 "
+                   "visited.")
     out = ds.save(fig, "s02_reach_vs_reliability")
     pd.DataFrame([{"arm": a, "newly": m["newly"], "med_p1": m["med_p1"]} for a, m in pts.items()]).assign(
         seed_spread_x=sx, seed_spread_y=round(sy, 2)).to_csv(ds.OUT / "s02_points.csv", index=False)
