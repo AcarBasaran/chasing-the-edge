@@ -214,7 +214,7 @@ within 0.02 of it. It just never spent enough steps there. So the January fix is
 not "protect against forgetting". The climb is also fast: at step 25, τ=0.1 B already beats the fixed band's
 final 59 (73; column A: 56 vs 48).
 
-**The scatter** (`results/deck/s02_reach_vs_reliability.png`, made by `eval/plot_tradeoff.py`; slide 2): column B, x = hard newly
+**The scatter** (`results/deck/s02_reach_vs_reliability.png`, made by `eval/deck_s02_reach_vs_reliability.py`; slide 2): column B, x = hard newly
 solved, y = medium pass@1. Walking from the fixed band (59, 74.0%):
 
 | step | newly solved | medium pass@1 |

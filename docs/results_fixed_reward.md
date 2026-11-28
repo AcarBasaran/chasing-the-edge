@@ -190,7 +190,7 @@ number is against the same column's fixed band:
   problems, more than the fixed band's 59 after all 100 steps (column A: 56 vs 48).
 
 **Reach against reliability in one picture** (`results/deck/s02_reach_vs_reliability.png`, from
-`eval/plot_tradeoff.py`). Column B, hard newly solved against medium pass@1. From the fixed band, τ=0.5 adds 29
+`eval/deck_s02_reach_vs_reliability.py`). Column B, hard newly solved against medium pass@1. From the fixed band, τ=0.5 adds 29
 problems for −1.9 points and τ=0.3 another 21 for −0.6. Past that, τ=0.1 adds 6 more for −5.8 and the window 11 for
 −6.3. The range control sits above and to the right of τ=0.3 (113, 73.1%): τ=0.1's reach at almost the band's
 reliability. Uniform 2–20 sits inside the curve: τ=0.3 beats it on both axes (109 vs 101, 71.4% vs 69.8%). On hard
