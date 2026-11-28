@@ -1077,3 +1077,100 @@ not from the climb itself, whose lead had vanished by step 50. That concentratio
 **After:**
 
 > Total ≈ 10:00.
+
+# Round 5 (2026-11-28): the fixed grader (column B) changes the headline
+
+The paper's grader rejects correct equation-style answers (PR #32). Every arm was rerun with the bug fixed in
+both reward and scoring (column B, `docs/results_fixed_reward.md`). New headline, set by Acar: **every sampler
+that climbs past the paper's band roughly doubles it, and climbing deeper trades reliability for reach.** Retired
+claims: "headroom wins / our sampler wins" (window, τ=0.1 and τ=0.3 tie in column B), "τ=0.5 learns nothing new"
+(88 in column B), "a level's success rate tops out near 0.5" (op 11 reaches 0.86). Reliability costs are always
+against the same column's fixed band. The body of `docs/progress_report.md` and `report/main.tex` still carries
+column-A claims and needs its own pass.
+
+## docs/progress_report.md: abstract
+
+**Before:**
+
+> Zhang, Neubig and Yue (2025) show that reinforcement learning gives a small language model genuinely new
+> reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one band of
+> difficulty for the whole run. We replace the fixed band with samplers that choose the difficulty of every
+> batch as the model learns, keeping everything else identical. Of three adaptive objectives (maximising the
+> share of informative gradient, maximising measured learning speed, and maximising headroom), headroom wins
+> clearly. A threshold sampler that moves to the next level as soon as the model's success rate on the current one
+> exceeds 0.2 (τ=0.1)
+> newly solves 95 ± 1.7 of 204 hard problems the base model never solved, against 48 for the paper's fixed band.
+> On the three hardest levels, which it never trained on, it solves 27.7 ± 0.6 of 102, against 20.0 ± 1.0 for
+> uniform sampling over all levels (p = 0.002). A control that samples τ=0.1's range uniformly from the start
+> recovers 81% of that gain, so **training on the right range is most of the win, and the schedule adds a small
+> margin** (+8.7 problems, p = 0.017). τ=0.1 is adaptive mainly early: it climbs while
+> levels are learnable and stops at op 17, the first level whose success rate stays below its 0.2 move-up
+> trigger, for the last 46–55% of the run. Its main contribution is that it found that range without being told:
+> the paper's hand-picked band was too low. Two further findings correct our own proposal.
+> The sampler with the most informative gradient (τ=0.5, 40% of groups) learns nothing new, because a level's
+> success rate tops out near 0.5 under this setup and learning is fastest near 0.1–0.2. And an improvement-rate
+> bandit fails for a structural reason: the level it trains improves because it is trained, so its choice pays
+> for itself and it never moves on.
+
+**After:**
+
+> Zhang, Neubig and Yue (2025) show that reinforcement learning gives a small language model genuinely new
+> reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one band of
+> difficulty (op 11–14) for the whole run. We replace the fixed band with samplers that choose the difficulty of
+> every batch as the model learns, keeping everything else identical. Reproducing the paper, we found that its
+> grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
+> training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
+> both ways. **Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
+> climbing deeper trades reliability for reach.** With the fixed grader, three samplers that climb past op 16 newly
+> solve 109–120 of 204 hard problems the base model never solved, against 59 for the paper's band. They are
+> threshold samplers with target success rates 0.1 and 0.3 and a look-ahead window, and they tie: none is best.
+> Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond. The two arms that climb to
+> op 19–20 lose about 9 points of medium-set reliability against the fixed band. The arm that stops at op 16 loses
+> under 3, with the same reward and compute, so depth alone accounts for the cost. On normal problems, which both
+> graders score identically, the τ=0.1 sampler's lead over the fixed band is the same with and without the bug
+> (+36 and +35 problems), so the core result does not depend on it. Two conclusions we drew with the paper's grader
+> were artefacts. The sampler with the most informative gradient (τ=0.5) does learn new problems (88, not 0). And
+> levels do not top out near a success rate of 0.5 (op 11 reaches 0.86). An improvement-rate bandit, run with the
+> paper's grader only, fails because the level it trains rewards itself. One seed per arm with the fixed grader.
+>
+> *(Pending, 19:00: range vs climb with the fixed grader, from the control over op 11–19.)*
+
+## report/main.tex: LaTeX abstract
+
+**Before:**
+
+> \citet{zhang2025interplay} show that reinforcement learning (RL) with GRPO gives a small language model
+> genuinely new reasoning ability only when it trains on problems at its \emph{edge of competence}, and they
+> fix that edge at one difficulty band for the whole run. The edge moves as the model learns. We replace the
+> fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
+> identical, and compare three objectives: maximise the share of informative gradient, maximise measured
+> learning speed, or maximise headroom. Headroom wins. A threshold sampler that moves up as soon as the
+> model solves more than 20\% of the current level newly solves $95.0\pm1.7$ of 204 hard problems the base
+> model never solved, against 48 for the paper's band; on the three hardest levels, which it never trained
+> on, it beats uniform sampling over all levels ($27.7$ vs $20.0$ of 102, $p=0.002$). A control that samples
+> the range it discovered uniformly recovers 81\% of the gain: the right range is most of the win, and the
+> adaptive sampler is what found it. It does not track the edge for the whole run: it climbs while levels are
+> learnable and stops at the first level whose success rate stays below its move-up trigger, for the last
+> 46--55\% of the run. The arm with the most informative gradient learns nothing new, and an
+> improvement-rate bandit fails because the level it trains rewards itself.
+
+**After:**
+
+> \citet{zhang2025interplay} show that reinforcement learning (RL) with GRPO gives a small language model
+> genuinely new reasoning ability only when it trains on problems at its \emph{edge of competence}, and they
+> fix that edge at one difficulty band for the whole run. The edge moves as the model learns. We replace the
+> fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
+> identical. Reproducing the paper, we found that its grader rejects almost every correct answer to
+> equation-style problems, about half of every test set, in both the training reward and the evaluation; we
+> fixed it and ran every arm both ways.
+> \textbf{Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
+> climbing deeper trades reliability for reach.} With the fixed grader, three samplers that climb past op 16
+> newly solve 109--120 of 204 hard problems the base model never solved, against 59 for the paper's band, and
+> they tie: none is best. Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond.
+> The two arms that climb to op 19--20 lose about 9 points of medium-set reliability against the fixed band; the
+> arm that stops at op 16 loses under 3, with the same reward and compute. On normal problems, which both
+> graders score identically, the lead of the $\tau=0.1$ sampler over the fixed band is the same with and
+> without the bug (+36 and +35 problems). Two conclusions we drew with the paper's grader were artefacts: the
+> arm with the most informative gradient does learn new problems (88, not 0), and levels do not top out near a
+> success rate of 0.5. An improvement-rate bandit, run with the paper's grader only, fails because the level it
+> trains rewards itself.

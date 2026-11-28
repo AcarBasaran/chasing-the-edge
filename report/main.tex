@@ -34,16 +34,20 @@
 genuinely new reasoning ability only when it trains on problems at its \emph{edge of competence}, and they
 fix that edge at one difficulty band for the whole run. The edge moves as the model learns. We replace the
 fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
-identical, and compare three objectives: maximise the share of informative gradient, maximise measured
-learning speed, or maximise headroom. Headroom wins. A threshold sampler that moves up as soon as the
-model solves more than 20\% of the current level newly solves $95.0\pm1.7$ of 204 hard problems the base
-model never solved, against 48 for the paper's band; on the three hardest levels, which it never trained
-on, it beats uniform sampling over all levels ($27.7$ vs $20.0$ of 102, $p=0.002$). A control that samples
-the range it discovered uniformly recovers 81\% of the gain: the right range is most of the win, and the
-adaptive sampler is what found it. It does not track the edge for the whole run: it climbs while levels are
-learnable and stops at the first level whose success rate stays below its move-up trigger, for the last
-46--55\% of the run. The arm with the most informative gradient learns nothing new, and an
-improvement-rate bandit fails because the level it trains rewards itself.
+identical. Reproducing the paper, we found that its grader rejects almost every correct answer to
+equation-style problems, about half of every test set, in both the training reward and the evaluation; we
+fixed it and ran every arm both ways.
+\textbf{Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
+climbing deeper trades reliability for reach.} With the fixed grader, three samplers that climb past op 16
+newly solve 109--120 of 204 hard problems the base model never solved, against 59 for the paper's band, and
+they tie: none is best. Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond.
+The two arms that climb to op 19--20 lose about 9 points of medium-set reliability against the fixed band; the
+arm that stops at op 16 loses under 3, with the same reward and compute. On normal problems, which both
+graders score identically, the lead of the $\tau=0.1$ sampler over the fixed band is the same with and
+without the bug (+36 and +35 problems). Two conclusions we drew with the paper's grader were artefacts: the
+arm with the most informative gradient does learn new problems (88, not 0), and levels do not top out near a
+success rate of 0.5. An improvement-rate bandit, run with the paper's grader only, fails because the level it
+trains rewards itself.
 \end{abstract}
 
 \section{Problem}
