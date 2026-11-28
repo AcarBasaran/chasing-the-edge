@@ -1,0 +1,18 @@
+run,tau,trigger,step,from,to,p_two_steps_before_move,steps_at_from_level
+threshold_tau1_fixedreward_s0,0.1,0.2,2,11,12,0.742 0.783,2
+threshold_tau1_fixedreward_s0,0.1,0.2,4,12,13,0.529 0.581,2
+threshold_tau1_fixedreward_s0,0.1,0.2,7,13,14,0.307 0.357,3
+threshold_tau1_fixedreward_s0,0.1,0.2,12,14,15,0.282 0.343,5
+threshold_tau1_fixedreward_s0,0.1,0.2,15,15,16,0.224 0.274,3
+threshold_tau1_fixedreward_s0,0.1,0.2,26,16,17,0.201 0.219,11
+threshold_tau1_fixedreward_s0,0.1,0.2,43,17,18,0.203 0.201,17
+threshold_tau1_fixedreward_s0,0.1,0.2,53,18,19,0.202 0.213,10
+threshold_tau3_s0_fixedreward,0.3,0.4,2,11,12,0.742 0.783,2
+threshold_tau3_s0_fixedreward,0.3,0.4,4,12,13,0.536 0.592,2
+threshold_tau3_s0_fixedreward,0.3,0.4,9,13,14,0.428 0.47,5
+threshold_tau3_s0_fixedreward,0.3,0.4,15,14,15,0.406 0.404,6
+threshold_tau3_s0_fixedreward,0.3,0.4,23,15,16,0.407 0.405,8
+threshold_tau5_s0_fixedreward,0.5,0.6,2,11,12,0.742 0.783,2
+threshold_tau5_s0_fixedreward,0.5,0.6,6,12,13,0.618 0.696,4
+threshold_tau5_s0_fixedreward,0.5,0.6,23,13,14,0.617 0.606,17
+threshold_tau5_s0_fixedreward,0.5,0.6,82,14,15,0.604 0.617,59

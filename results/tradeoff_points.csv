@@ -1,0 +1,8 @@
+label,run,newly,med_p1,n_hard,seed_spread_x,seed_spread_y
+"paper's fixed band
+(op 11–14)",fixed_band_fixedreward_s0,59,74.009765625,204,4,0.69
+τ = 0.5,threshold_tau5_s0_fixedreward,88,72.0625,204,4,0.69
+τ = 0.3,threshold_tau3_s0_fixedreward,109,71.439453125,204,4,0.69
+uniform 2–20,uniform_s0_fixedreward,101,69.849609375,204,4,0.69
+τ = 0.1,threshold_tau1_fixedreward_s0,115,65.671875,204,4,0.69
+window,window_next_fixedreward_s0,120,65.119140625,204,4,0.69

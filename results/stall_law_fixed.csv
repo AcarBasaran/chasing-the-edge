@@ -1,0 +1,4 @@
+run,tau,trigger_up,start_level,final_level,arrival_step,steps_climbing,steps_at_final,share_at_final,n_moves,moves_refused_by_memory,plateau_p_last20,sd_last20,max_p_at_final,steps_above_trigger_at_final,longest_streak_above_trigger,slope_last30_per10steps,plateau_minus_trigger
+threshold_tau1_fixedreward_s0,0.1,0.2,11,19,53,53,47,0.47,8,0,0.105,0.006,0.116,0,0,0.0052,-0.095
+threshold_tau3_s0_fixedreward,0.3,0.4,11,16,23,23,77,0.77,6,0,0.388,0.016,0.406,5,2,0.0178,-0.012
+threshold_tau5_s0_fixedreward,0.5,0.6,11,15,82,82,18,0.18,4,0,0.554,0.018,0.582,0,0,0.0283,-0.046

@@ -1077,3 +1077,197 @@ not from the climb itself, whose lead had vanished by step 50. That concentratio
 **After:**
 
 > Total ≈ 10:00.
+
+# Round 5 (2026-11-28): the fixed grader (column B) changes the headline
+
+The paper's grader rejects correct equation-style answers (PR #32). Every arm was rerun with the bug fixed in
+both reward and scoring (column B, `docs/results_fixed_reward.md`). New headline, set by Acar: **every sampler
+that climbs past the paper's band roughly doubles it, and climbing deeper trades reliability for reach.** Retired
+claims: "headroom wins / our sampler wins" (window, τ=0.1 and τ=0.3 tie in column B), "τ=0.5 learns nothing new"
+(88 in column B), "a level's success rate tops out near 0.5" (op 11 reaches 0.86). Reliability costs are always
+against the same column's fixed band. The body of `docs/progress_report.md` and `report/main.tex` still carries
+column-A claims and needs its own pass.
+
+## docs/progress_report.md: abstract
+
+**Before:**
+
+> Zhang, Neubig and Yue (2025) show that reinforcement learning gives a small language model genuinely new
+> reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one band of
+> difficulty for the whole run. We replace the fixed band with samplers that choose the difficulty of every
+> batch as the model learns, keeping everything else identical. Of three adaptive objectives (maximising the
+> share of informative gradient, maximising measured learning speed, and maximising headroom), headroom wins
+> clearly. A threshold sampler that moves to the next level as soon as the model's success rate on the current one
+> exceeds 0.2 (τ=0.1)
+> newly solves 95 ± 1.7 of 204 hard problems the base model never solved, against 48 for the paper's fixed band.
+> On the three hardest levels, which it never trained on, it solves 27.7 ± 0.6 of 102, against 20.0 ± 1.0 for
+> uniform sampling over all levels (p = 0.002). A control that samples τ=0.1's range uniformly from the start
+> recovers 81% of that gain, so **training on the right range is most of the win, and the schedule adds a small
+> margin** (+8.7 problems, p = 0.017). τ=0.1 is adaptive mainly early: it climbs while
+> levels are learnable and stops at op 17, the first level whose success rate stays below its 0.2 move-up
+> trigger, for the last 46–55% of the run. Its main contribution is that it found that range without being told:
+> the paper's hand-picked band was too low. Two further findings correct our own proposal.
+> The sampler with the most informative gradient (τ=0.5, 40% of groups) learns nothing new, because a level's
+> success rate tops out near 0.5 under this setup and learning is fastest near 0.1–0.2. And an improvement-rate
+> bandit fails for a structural reason: the level it trains improves because it is trained, so its choice pays
+> for itself and it never moves on.
+
+**After:**
+
+> Zhang, Neubig and Yue (2025) show that reinforcement learning gives a small language model genuinely new
+> reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one band of
+> difficulty (op 11–14) for the whole run. We replace the fixed band with samplers that choose the difficulty of
+> every batch as the model learns, keeping everything else identical. Reproducing the paper, we found that its
+> grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
+> training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
+> both ways. **Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
+> climbing deeper trades reliability for reach.** With the fixed grader, three samplers that reach op 16 or beyond newly
+> solve 109–120 of 204 hard problems the base model never solved, against 59 for the paper's band. They are
+> threshold samplers with target success rates 0.1 and 0.3 and a look-ahead window, and they tie: none is best.
+> Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond. The two arms that climb to
+> op 19–20 lose about 9 points of medium-set reliability against the fixed band. The arm that stops at op 16 loses
+> under 3, with the same reward and compute, so depth alone accounts for the cost. On normal problems, which both
+> graders score identically, the τ=0.1 sampler's lead over the fixed band is the same with and without the bug
+> (+36 and +35 problems), so the core result does not depend on it. Two conclusions we drew with the paper's grader
+> were artefacts. The sampler with the most informative gradient (τ=0.5) does learn new problems (88, not 0). And
+> levels do not top out near a success rate of 0.5 (op 11 reaches 0.86). An improvement-rate bandit, run with the
+> paper's grader only, fails because the level it trains rewards itself. One seed per arm with the fixed grader.
+>
+> *(Pending, 19:00: range vs climb with the fixed grader, from the control over op 11–19.)*
+
+## report/main.tex: LaTeX abstract
+
+**Before:**
+
+> \citet{zhang2025interplay} show that reinforcement learning (RL) with GRPO gives a small language model
+> genuinely new reasoning ability only when it trains on problems at its \emph{edge of competence}, and they
+> fix that edge at one difficulty band for the whole run. The edge moves as the model learns. We replace the
+> fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
+> identical, and compare three objectives: maximise the share of informative gradient, maximise measured
+> learning speed, or maximise headroom. Headroom wins. A threshold sampler that moves up as soon as the
+> model solves more than 20\% of the current level newly solves $95.0\pm1.7$ of 204 hard problems the base
+> model never solved, against 48 for the paper's band; on the three hardest levels, which it never trained
+> on, it beats uniform sampling over all levels ($27.7$ vs $20.0$ of 102, $p=0.002$). A control that samples
+> the range it discovered uniformly recovers 81\% of the gain: the right range is most of the win, and the
+> adaptive sampler is what found it. It does not track the edge for the whole run: it climbs while levels are
+> learnable and stops at the first level whose success rate stays below its move-up trigger, for the last
+> 46--55\% of the run. The arm with the most informative gradient learns nothing new, and an
+> improvement-rate bandit fails because the level it trains rewards itself.
+
+**After:**
+
+> \citet{zhang2025interplay} show that reinforcement learning (RL) with GRPO gives a small language model
+> genuinely new reasoning ability only when it trains on problems at its \emph{edge of competence}, and they
+> fix that edge at one difficulty band for the whole run. The edge moves as the model learns. We replace the
+> fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
+> identical. Reproducing the paper, we found that its grader rejects almost every correct answer to
+> equation-style problems, about half of every test set, in both the training reward and the evaluation; we
+> fixed it and ran every arm both ways.
+> \textbf{Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
+> climbing deeper trades reliability for reach.} With the fixed grader, three samplers that reach op 16 or beyond
+> newly solve 109--120 of 204 hard problems the base model never solved, against 59 for the paper's band, and
+> they tie: none is best. Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond.
+> The two arms that climb to op 19--20 lose about 9 points of medium-set reliability against the fixed band; the
+> arm that stops at op 16 loses under 3, with the same reward and compute. On normal problems, which both
+> graders score identically, the lead of the $\tau=0.1$ sampler over the fixed band is the same with and
+> without the bug (+36 and +35 problems). Two conclusions we drew with the paper's grader were artefacts: the
+> arm with the most informative gradient does learn new problems (88, not 0), and levels do not top out near a
+> success rate of 0.5. An improvement-rate bandit, run with the paper's grader only, fails because the level it
+> trains rewards itself.
+
+## report/main.tex: body rewritten on column B
+
+The whole LaTeX body (Problem through Limitations and Plan) was rewritten to match `docs/progress_report.md`
+§1–§10: column B (fixed reward + fixed grader, one seed per arm) is the main result, column A the
+reproduction. The previous version is in git at commit bbfb8c5. The abstract is unchanged from the entry above.
+
+**Retired claims** (all reached with the paper's grader):
+
+* "Headroom wins" / τ=0.1 is the best sampler. Now τ=0.1, τ=0.3 and the window tie (115 / 109 / 120 newly
+  solved in column B), on the flat part of a saturating depth curve.
+* τ=0.5, the arm with the most informative gradient (40.1%), learns nothing new. In column B it climbs to op 15
+  and newly solves 88.
+* A level's success rate tops out at 0.35–0.58, so p = 0.5 is the ceiling. Op 11 levels off at 0.86.
+* τ=0.3 is no better than the fixed band (51 vs 48). In column B it newly solves 109.
+* The stall law's stopping levels (op 17 / 14 / 11). Its shape holds; the levels become op 19 / 16 / 15.
+* The 3-seed column-A main table (`tables/main_results.tex`), the column-A decomposition table
+  (`tables/decomposition.tex`) and the column-A figure `hard_by_level.png` are no longer referenced. The files
+  are kept. Column A's 64 / 18 / 18% split stays in the text, labelled as column A; column B's split is pending.
+* The reliability cost is now always against the same column's fixed band: τ=0.1 costs 8.3 points of medium
+  pass@1 in column B against 2.3 in column A, and τ=0.3 costs 2.6.
+
+**New body structure:** Problem; Related Work; Methodology (setting, samplers incl. the look-ahead window and
+the range control, two columns); Experimental Evaluation (test sets and metrics, seeds and statistics);
+Preliminary Results: reproduction (column A); the grading bug hurt the grading, not the learning; main
+results (Table 1, both columns); the result that survives the bug; climbing pays until op 16, then flattens;
+τ=0.3 vs τ=0.1: depth alone costs reliability (Table 2); more informative gradient did not mean more
+learning; where a level learns fastest; the stall law under both graders (Table 3); range or climb; success
+rate alone does not predict learning speed; the bandit (column A); Correcting Our Conclusions (Table 4);
+Limitations and Plan (with compute). `\pending` marks results still finishing on Nov 28. The build is 7 pages
+including references (previously 6).
+
+# Round 6 (2026-11-28 evening): the range control lands; the headline moves to range vs climb
+
+The column-B range control (uniform over op 11–19 from step 0, τ=0.1 B's levels) landed at 20:17. It newly solves
+113 hard problems against τ=0.1 B's 115, and loses 0.9 points of medium pass@1 against the fixed band where τ=0.1
+loses 8.3. New headline, set by Acar: **an adaptive sampler finds the right range without being told; once you
+know the range, uniform over it does as well and keeps reliability.** Applied to `docs/results_fixed_reward.md`
+(headline, §2–§4, §6–§9, caveats), `docs/progress_report.md` (abstract, contributions, §5.2, §6, §7, §8, §9),
+`report/main.tex` (abstract, Table 1, results subsections, Table 4, limitations, plan) and
+`docs/slides_outline_v2.md` (spine, slides 2, 7, 10–15, backup). README.md was updated separately.
+
+## Headline
+
+**Before:** every sampler that climbs past the paper's band roughly doubles it, and climbing deeper trades
+reliability for reach.
+
+**After:** an adaptive sampler finds the right range of difficulty without being told; once you know the range,
+sampling it uniformly from step 0 does as well and keeps reliability. In column B the climb adds 4% of τ=0.1's
+gain over the fixed band (+2 problems; 9 vs 7 problems only one of them solves, p = 0.80; 44 vs 44 at op 18–20),
+against 18% in column A (3 seeds). "Every sampler that reaches op 16 roughly doubles the band" and "climbing deeper
+costs reliability" stay as supporting results; the control shows the order, not the depth, causes the cost.
+
+## Range vs climb, column B
+
+**Before:** pending; column A's split was 64 / 18 / 18% (3 seeds), 63 / 24 / 13% (seed 0).
+
+**After:** column B, seed 0: harder problems at all 75% (+42), the right range 21% (+12), the climb 4% (+2) of a
+56-problem gain. Normal problems 77 / 20 / 3%; op 18–20 69 / 31 / 0%. Caveats stated with it: the range was chosen
+after seeing τ=0.1's run (an optimistic estimate), and there are no column-B checkpoints of the control, so whether the
+climb is faster early on in column B is not measured.
+
+## The three-way tie
+
+**Before:** window 120, τ=0.1 115 and τ=0.3 109 "tie within seed noise".
+
+**After:** the three are close and one seed cannot order them; the window's lead over τ=0.3 is significant before
+correction, not after. Problems only one arm of a pair solves: window vs τ=0.1 8 vs 3 (p = 0.23), τ=0.1 vs τ=0.3
+14 vs 8 (p = 0.29), window vs τ=0.3 16 vs 5 (p = 0.03; about 0.08 after Bonferroni over the three pairs). The
+spread of 11 problems is about four times column A's τ=0.1 seed spread (3), so "within seed noise" was wrong.
+
+## τ=0.3 as the best balance
+
+**Before:** τ=0.3 was the best balance in this run (picked after seeing the results, one seed, not a clean win).
+
+**After:** τ=0.3 is the best balance among the samplers, not overall: the range control beats it on both reach
+and medium reliability (113 vs 109; 73.1% vs 71.4%), but its range was chosen after seeing τ=0.1's run.
+
+## Slide 10 title
+
+**Before:** "Every climber doubles the band; none is best". τ=0.5 climbs and gets 1.5× the band (88 vs 59).
+
+**After:** "Every sampler that reaches op 16 roughly doubles the band".
+
+## Smaller corrections
+
+* τ=0.1 B left op 11–14 at **step 12**, not step 7 (it reached op 14 at step 7).
+* Op 12 at the end of the fixed-band run, column B, is **0.79** (0.795), not 0.80.
+* "A level improves fastest at about 40% of where it levels off, in both columns" holds for column B (op 13 and
+  op 14) and column A's op 13; column A's op 14 is 31% (32% with a last-10-step plateau). Now stated as about
+  40% in column B, looser in column A.
+* "Medium-set cost grows with every level of depth" is scoped to the five climbers; the range control trains up
+  to op 19 and costs 0.9 points.
+* Depth predictor with the control: steps at op ≥ 15, rank correlation +0.93 over seven column-B arms
+  (p = 0.003); highest level +0.71.
+* Stall-law predictions from the control's op 15–19 values (0.56 / 0.33 / 0.27 / 0.23 / 0.09): τ=0.1 stops at
+  op 19 and τ=0.3 at op 16, both as observed; τ=0.5's prediction (op 14, 0.58 < 0.6) stays one level short.

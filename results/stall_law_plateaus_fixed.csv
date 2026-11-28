@@ -1,0 +1,5 @@
+run,level,plateau_p_last20,slope_last30_per10steps
+fixed_band_fixedreward_s0,11,0.865,-0.0065
+fixed_band_fixedreward_s0,12,0.791,0.0063
+fixed_band_fixedreward_s0,13,0.657,0.0109
+fixed_band_fixedreward_s0,14,0.571,-0.0058
