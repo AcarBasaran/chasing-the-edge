@@ -1121,7 +1121,7 @@ column-A claims and needs its own pass.
 > grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
 > training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
 > both ways. **Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
-> climbing deeper trades reliability for reach.** With the fixed grader, three samplers that climb past op 16 newly
+> climbing deeper trades reliability for reach.** With the fixed grader, three samplers that reach op 16 or beyond newly
 > solve 109–120 of 204 hard problems the base model never solved, against 59 for the paper's band. They are
 > threshold samplers with target success rates 0.1 and 0.3 and a look-ahead window, and they tie: none is best.
 > Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond. The two arms that climb to
@@ -1164,7 +1164,7 @@ column-A claims and needs its own pass.
 > equation-style problems, about half of every test set, in both the training reward and the evaluation; we
 > fixed it and ran every arm both ways.
 > \textbf{Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
-> climbing deeper trades reliability for reach.} With the fixed grader, three samplers that climb past op 16
+> climbing deeper trades reliability for reach.} With the fixed grader, three samplers that reach op 16 or beyond
 > newly solve 109--120 of 204 hard problems the base model never solved, against 59 for the paper's band, and
 > they tie: none is best. Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond.
 > The two arms that climb to op 19--20 lose about 9 points of medium-set reliability against the fixed band; the
@@ -1174,3 +1174,34 @@ column-A claims and needs its own pass.
 > arm with the most informative gradient does learn new problems (88, not 0), and levels do not top out near a
 > success rate of 0.5. An improvement-rate bandit, run with the paper's grader only, fails because the level it
 > trains rewards itself.
+
+## report/main.tex: body rewritten on column B
+
+The whole LaTeX body (Problem through Limitations and Plan) was rewritten to match `docs/progress_report.md`
+§1–§10: column B (fixed reward + fixed grader, one seed per arm) is the main result, column A the
+reproduction. The previous version is in git at commit bbfb8c5. The abstract is unchanged from the entry above.
+
+**Retired claims** (all reached with the paper's grader):
+
+* "Headroom wins" / τ=0.1 is the best sampler. Now τ=0.1, τ=0.3 and the window tie (115 / 109 / 120 newly
+  solved in column B), on the flat part of a saturating depth curve.
+* τ=0.5, the arm with the most informative gradient (40.1%), learns nothing new. In column B it climbs to op 15
+  and newly solves 88.
+* A level's success rate tops out at 0.35–0.58, so p = 0.5 is the ceiling. Op 11 levels off at 0.86.
+* τ=0.3 is no better than the fixed band (51 vs 48). In column B it newly solves 109.
+* The stall law's stopping levels (op 17 / 14 / 11). Its shape holds; the levels become op 19 / 16 / 15.
+* The 3-seed column-A main table (`tables/main_results.tex`), the column-A decomposition table
+  (`tables/decomposition.tex`) and the column-A figure `hard_by_level.png` are no longer referenced. The files
+  are kept. Column A's 64 / 18 / 18% split stays in the text, labelled as column A; column B's split is pending.
+* The reliability cost is now always against the same column's fixed band: τ=0.1 costs 8.3 points of medium
+  pass@1 in column B against 2.3 in column A, and τ=0.3 costs 2.6.
+
+**New body structure:** Problem; Related Work; Methodology (setting, samplers incl. the look-ahead window and
+the range control, two columns); Experimental Evaluation (test sets and metrics, seeds and statistics);
+Preliminary Results: reproduction (column A); the grading bug hurt the grading, not the learning; main
+results (Table 1, both columns); the result that survives the bug; climbing pays until op 16, then flattens;
+τ=0.3 vs τ=0.1: depth alone costs reliability (Table 2); more informative gradient did not mean more
+learning; where a level learns fastest; the stall law under both graders (Table 3); range or climb; success
+rate alone does not predict learning speed; the bandit (column A); Correcting Our Conclusions (Table 4);
+Limitations and Plan (with compute). `\pending` marks results still finishing on Nov 28. The build is 7 pages
+including references (previously 6).

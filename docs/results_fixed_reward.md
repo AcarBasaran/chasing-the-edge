@@ -24,7 +24,7 @@ configs diffed). Hard set = 204 problems at op 15–20, 105 NF and 99 equation.
 ## Headline
 
 **Every sampler that climbs past the paper's band roughly doubles it, and climbing deeper trades reliability for
-reach.** With the bug fixed (column B), three samplers that climb past op 16 newly solve 109–120 of the 204 hard
+reach.** With the bug fixed (column B), three samplers that reach op 16 or beyond newly solve 109–120 of the 204 hard
 problems, against 59 for the paper's fixed band. They are τ=0.3, τ=0.1 and Turan's look-ahead window, and they tie.
 How many problems an arm newly solves rises with how far it climbs, steeply up to op 16 and barely beyond (§3). The
 two arms that climb to op 19–20 pay about 9 points of medium-set reliability against the fixed band. τ=0.3, which
@@ -43,13 +43,13 @@ Hard set, newly solved (base 0/128 → >0/128), each column against its own base
 | **τ=0.1** | **72** | **70** | 94 | 115 |
 | τ=0.3 | 35 | 68 | 51 | 109 |
 | τ=0.5 | 0 | 56 | 0 | 88 |
-| window (Turan) | (13:25) | 74 | (13:25) | 120 |
-| uniform 2–20 | 59 | (16:30) | 77 | (16:30) |
+| window (Turan) | 74 | 74 | 96 | 120 |
+| uniform 2–20 | 59 | 62 | 77 | 101 |
 | uniform over τ=0.1's range | 67 (op 11–17) | (19:00, op 11–19) | 88 | (19:00) |
 | bandit | 29 | not run | 41 | not run |
 
-* **τ=0.1 vs the fixed band is the one comparison the bug leaves untouched.** The fixed band also gives 36 vs 35 on
-  NF, so neither arm's normal-problem learning depended on the reward bug.
+* **The adaptive arms' lead over the fixed band on NF is the same in both columns:** τ=0.1 +36 / +35, window +38 /
+  +39. The fixed band itself gives 36 vs 35, so neither arm's normal-problem learning depended on the reward bug.
 * **τ=0.3 and τ=0.5 do depend on it.** In column A they stopped early, at op 14 and op 11 (§7). In column B they
   climb further: τ=0.3 roughly doubles (51 → 109) and τ=0.5 goes from 0 to 88.
 * "All" counts move across columns mostly through equation problems that the fixed scorer can now pass, so only
@@ -67,9 +67,12 @@ Hard set, newly solved (base 0/128 → >0/128), each column against its own base
 
 * **Window, τ=0.1 and τ=0.3 tie.** Their totals span 11 problems and their NF counts span 6. Column A's three τ=0.1
   seeds span 3 (94 / 94 / 97). The window and τ=0.1 share 112 newly solved problems: 8 are solved only by the
-  window, 3 only by τ=0.1. Our sampler does not win. Every sampler that climbs past op 16 roughly doubles the paper's
+  window, 3 only by τ=0.1. Our sampler does not win. Every sampler that reaches op 16 or beyond roughly doubles the paper's
   band.
+* **The tie holds in column A too:** window A 96, τ=0.1 A 94 (87 shared; 9 vs 7 unique, McNemar p = 0.80).
 * **τ=0.5 is clearly behind** (88; 21–32 below the three). It climbs least of the adaptive arms.
+* **Uniform 2–20 B, which does not climb, newly solves 101** (NF 62, op 18–20 33): below the three tied climbers,
+  above τ=0.5. In column A it was 77, also below τ=0.1 (94).
 
 ## 3. Depth predicts reach, with steep diminishing returns
 
@@ -94,8 +97,13 @@ batch, or the batch-weighted mean level per step averaged over the run (both fro
 * **Caveats.** Five arms, one seed each, so each depth is one run. The rank correlation of +1.0 over five points
   has p ≈ 0.02 and says nothing about the shape. "Highest level" fails for arms that touch a level without
   training on it. In column A, uniform 2–20 and the bandit both reach op 20 but solve 77 and 41. There, steps
-  spent at op ≥ 15 predicts better (rank correlation +0.82 over seven arms). Uniform 2–20 B (16:30) is the next
-  check: its highest level is 20, but its mean level is about 11.
+  spent at op ≥ 15 predicts better (rank correlation +0.82 over seven arms).
+* **Uniform 2–20 B breaks "highest level" the same way.** It touches op 20 but newly solves 101, fewer than τ=0.3 at
+  op 16 (109). Over six arms the rank correlation with highest level drops to +0.75; with steps at op ≥ 15 it is
+  +0.94, and its only inversion is inside the τ=0.1 / window tie. In both columns, then, reach follows training
+  time on hard levels, not the highest level touched. For the five samplers that climb, the two move together, so
+  the op 14 → 16 → 20 curve above stands for them. Time saturates too: 31 steps at op ≥ 15 (uniform) buy 101,
+  85–88 steps buy 109–120.
 
 ## 4. τ=0.3 vs τ=0.1: depth alone costs reliability
 
@@ -103,22 +111,26 @@ batch, or the batch-weighted mean level per step averaged over the run (both fro
 and the other climbs to op 19. τ=0.3 B spent 85 steps on op 15–17, the same as τ=0.1 in column A (84). It keeps
 that reliability; τ=0.1 B does not. Every number is against the same column's fixed band:
 
-| vs own fixed band | A τ=0.1 | B τ=0.3 | B τ=0.1 | B window | B τ=0.5 |
-|---|---|---|---|---|---|
-| highest level | op 17 | op 16 | op 19 | op 19–20 | op 15 |
-| steps on op 11–14 / 15–17 / 18–20 | 16 / 84 / 0 | 15 / 85 / 0 | 12 / **31** / **57** | 14 / 17 / 69 | 82 / 18 / 0 |
-| medium pass@1 | −2.3 pts | −2.6 | **−8.3** | −8.9 | −1.9 |
-| medium NF pass@1 | −3.4 | −2.5 | **−8.6** | −9.5 | −1.6 |
-| easy pass@1 | −1.5 | −1.1 | −2.4 | −2.6 | −1.9 |
-| hard NF pass@1 | +24.6 | +22.3 | **+13.5** | +14.7 | +12.6 |
-| hard NF pass@1 at op 15 / 16 / 17 | +13.7 / +23.4 / +52.7 | +10.7 / +28.6 / +45.1 | **−3.4** / +4.8 / +32.7 | −8.2 / +6.1 / +38.9 | +9.2 / +14.8 / +29.9 |
-| hard NF pass@1 at op 18 / 19 / 20 | +42.2 / +11.6 / +0.9 | +36.6 / +9.2 / +0.1 | +37.2 / +10.8 / +0.7 | +41.5 / +10.4 / +1.3 | +14.9 / +4.6 / 0.0 |
-| newly solved (op 18–20) | 94 (27) | 109 (32) | 115 (44) | 120 (46) | 88 (16) |
+| vs own fixed band | A τ=0.1 | A window | B τ=0.3 | B τ=0.1 | B window | B τ=0.5 |
+|---|---|---|---|---|---|---|
+| highest level | op 17 | op 19–20 | op 16 | op 19 | op 19–20 | op 15 |
+| steps on op 11–14 / 15–17 / 18–20 | 16 / 84 / 0 | 16 / 22 / 62 | 15 / 85 / 0 | 12 / **31** / **57** | 14 / 17 / 69 | 82 / 18 / 0 |
+| medium pass@1 | −2.3 pts | −5.2 | −2.6 | **−8.3** | −8.9 | −1.9 |
+| medium NF pass@1 | −3.4 | −8.3 | −2.5 | **−8.6** | −9.5 | −1.6 |
+| easy pass@1 | −1.5 | −2.7 | −1.1 | −2.4 | −2.6 | −1.9 |
+| hard NF pass@1 | +24.6 | +18.4 | +22.3 | **+13.5** | +14.7 | +12.6 |
+| hard NF pass@1 at op 15 / 16 / 17 | +13.7 / +23.4 / +52.7 | −0.8 / +13.3 / +45.6 | +10.7 / +28.6 / +45.1 | **−3.4** / +4.8 / +32.7 | −8.2 / +6.1 / +38.9 | +9.2 / +14.8 / +29.9 |
+| hard NF pass@1 at op 18 / 19 / 20 | +42.2 / +11.6 / +0.9 | +40.5 / +9.1 / +1.6 | +36.6 / +9.2 / +0.1 | +37.2 / +10.8 / +0.7 | +41.5 / +10.4 / +1.3 | +14.9 / +4.6 / 0.0 |
+| newly solved (op 18–20) | 94 (27) | 96 (30) | 109 (32) | 115 (44) | 120 (46) | 88 (16) |
 
 * **Depth alone costs reliability.** τ=0.3 B and τ=0.1 B have the same reward. τ=0.3 B keeps τ=0.1 A's cost profile
   (medium −2.6 vs −2.3, hard-NF gain +22.3 vs +24.6). τ=0.1 B passes op 15–17 in 31 steps and spends 57 at op 18–19.
   It ends 8.3 points down on medium, and its hard-NF gain shrinks to +13.5. At op 15 it is now *below* the fixed
   band. The window, which climbs as deep, has the same profile.
+* **It replicates under the paper's grader.** Window A climbs to op 19–20 too (62 steps at op 18–20). Against τ=0.1 A,
+  same reward, it ties on reach (96 vs 94 newly solved; 87 shared, 9 vs 7 unique, McNemar p = 0.80) and pays the same
+  deep-climb cost: medium NF −8.3 vs −3.4, hard-NF gain +18.4 vs +24.6. Medium pass@1 over all problems is −5.2, smaller
+  only because the paper's grader passes almost no equation answers on either arm.
 * **It is not the reward.** The fixed bands train the same levels under the two rewards and end equally reliable
   on NF problems (medium 0.806 vs 0.813, hard 0.192 vs 0.208).
 * **What the deep steps bought.** 57 steps at op 18–19 buy new problems there (op 18–20 newly 44 vs 32; on NF 24 vs
@@ -129,14 +141,39 @@ that reliability; τ=0.1 B does not. Every number is against the same column's f
 * **The trade, τ=0.1 B vs τ=0.3 B:** +6 newly solved (NF +2) and +12 on op 18–20, for −8.8 points of hard-NF pass@1
   and −5.7 points of medium pass@1. One seed each.
 
-**Open: frozen or forgotten?** In column A, τ=0.1's op 15–17 NF reliability kept rising until step 100 (step 50:
-0.669 / 0.307 / 0.487; step 100: 0.775 / 0.405 / 0.693; `results/per_problem_ckpt/`). τ=0.1 B's final values are
-close to A's at step 50, when A had spent a similar number of steps there. That fits "too little time there", but
-it does not rule out forgetting. τ=0.1 B's tracking set (32 problems per level, T = 1) shows op 15 at 0.36 at step
-40, 0.26–0.31 during steps 50–90 and 0.34 at step 100: a dip at most, within its noise. **Decisive test, running
-(approved):** τ=0.1 B's step-25/50/75 checkpoints graded on the hard and medium sets (`results/per_problem_ckpt_fixed/`,
-~14:00). The matched control (uniform op 11–19, 19:00) adds a second test: it trains the same levels without
-leaving any behind.
+**Left early, not forgotten.** τ=0.1 B's step-25/50/75 checkpoints, graded on the hard and medium sets
+(`results/per_problem_ckpt_fixed/`), normal-problem pass@1:
+
+| τ=0.1 B checkpoint (level trained then) | medium, op 11–14 | op 15 | op 16 | op 17 | op 18 | hard newly solved |
+|---|---|---|---|---|---|---|
+| step 25 (op 16) | 0.528 | 0.496 | 0.186 | 0.273 | 0.220 | 73 |
+| step 50 (op 18) | 0.638 | 0.400 | 0.245 | 0.460 | 0.459 | 106 |
+| step 75 (op 19) | 0.684 | 0.549 | 0.151 | 0.343 | 0.405 | 111 |
+| step 100 (op 19) | 0.727 | 0.643 | 0.232 | 0.513 | 0.483 | 115 |
+| *τ=0.3 B, step 100* | *0.788* | *0.784* | *0.470* | *0.637* | *0.477* | *109* |
+| *fixed band B, step 100* | *0.813* | *0.677* | *0.184* | *0.186* | *0.111* | *59* |
+
+* **Nothing it learned was lost.** Medium reliability rises at every checkpoint after τ=0.1 left op 11–14 at step 7
+  (0.53 → 0.64 → 0.68 → 0.73), through transfer from the harder levels it trains. At op 15–17 the final values are
+  the highest of the run or within 0.02 of it. Two dips (op 15 at step 50, op 16–17 at step 75) recover by step 100.
+* **It never built the reliability in the first place.** τ=0.1 B left each level after a few steps (31 on op 15–17
+  in total), and transfer from above closes only part of the gap. τ=0.3, with 85 steps there, ends far higher at
+  op 15–17. The cost of depth is reliability not built, not reliability lost. That matters for the fix: replaying
+  earlier levels helps only as extra training on them, not as protection against forgetting.
+* **The climb's speed replicates.** At step 25, a quarter of the compute, τ=0.1 B has newly solved 73 hard
+  problems, more than the fixed band's 59 after all 100 steps (column A: 56 vs 48).
+
+**Reach against reliability in one picture** (`results/tradeoff_slide.png`, from `eval/plot_tradeoff.py`).
+Column B, hard newly solved against medium pass@1. From the fixed band, τ=0.5 adds 29 problems for −1.9 points
+and τ=0.3 another 21 for −0.6. Past that, τ=0.1 adds 6 more for −5.8 and the window 11 for −6.3. Uniform 2–20
+sits inside the curve: τ=0.3 beats it on both axes (109 vs 101, 71.4% vs 69.8%). On hard pass@1 the order flips:
+every arm beats the band, and τ=0.3 is highest (0.321 vs 0.167).
+
+* **τ=0.3 was the best balance in this run, not a clean win.** We picked it after seeing these results; column B
+  has one seed per arm; and its reach ties τ=0.1 and the window within seed noise.
+* **What the gaps are worth.** The medium-reliability gaps behind the bend (5.8–6.3 points) are about eight
+  times column A's widest 3-seed spread (0.7 points). The reach gaps among the top three (6–11) are 1.5–3 times
+  its widest spread (4 problems). Column A's spread may not carry over to column B.
 
 ## 5. The bug mainly hurt the grading, not the learning (fixed band, seed 0)
 
@@ -209,7 +246,12 @@ answers were not all equal, whole run, under the arm's own training reward.
 | τ=0.3 | B | 11 → 16 | 109 | 32 | 68 | 0.534 | 0.321 | 0.431 | 0.509 | 0.714 | 41.2% |
 | τ=0.5 | A | 11 only | 0 | 0 | 0 | 0.000 | 0.000 | 0.000 | 0.343 | 0.332 | 40.1% |
 | τ=0.5 | B | 11 → 15 | 88 | 16 | 56 | 0.431 | 0.260 | 0.334 | 0.461 | 0.721 | 42.3% |
+| window | A | 10–12 → 19–20 | 96 | 30 | 74 | 0.471 | 0.197 | 0.376 | 0.410 | 0.440 | 17.3% |
 | window | B | 10–12 → 19–20 | 120 | 46 | 74 | 0.588 | 0.284 | 0.355 | 0.473 | 0.651 | 22.9% |
+| uniform 2–20 | A | 2–20 | 77 | 19 | 59 | 0.377 | 0.163 | 0.310 | 0.464 | 0.473 | 18.8% |
+| uniform 2–20 | B | 2–20 | 101 | 33 | 62 | 0.495 | 0.271 | 0.351 | 0.470 | 0.698 | 16.3% |
+| range control | A | 11–17 | 88 | 24 | 67 | 0.431 | 0.203 | 0.388 | 0.452 | 0.491 | 28.6% |
+| range control | B | 11–19 | PENDING | | | | | | | | |
 
 * **More usable signal still does not mean more new ability, but the dramatic version is gone.** In A, τ=0.5 had
   the most informative groups (40%) and solved nothing new. In B, τ=0.5 (42%) solves 88, below τ=0.1 (26%, 115) and
@@ -277,7 +319,7 @@ Same method as `eval/scurve.py`: per-step batch p of each level that starts at p
 * **Where levels plateau (fixed band B, last 20 steps, flat):** op 11 0.86, op 12 0.79, op 13 0.66, op 14 0.57
   (A: 0.57 / 0.54 / 0.46 / 0.35). Above op 14 we have only lower bounds from arms trained on one level: op 15
   ≥ 0.57 (τ=0.5, still rising), op 16 ≥ 0.40 (τ=0.3, still rising), op 19 ≈ 0.105 (τ=0.1, flat). Real plateaus for
-  op 15–20 come from uniform 2–20 B (16:30) and the control (19:00, op 11–19).
+  op 15–20 come from uniform 2–20 B (in) and the control (~20:15, op 11–19).
 * **Harder levels still learn slower at the same p.** At p ≈ 0.1–0.2 in τ=0.1 B: op 14 +0.72 per 10 steps,
   op 16 +0.12, op 17 +0.04, op 18 +0.05, op 19 +0.008.
 * **What it means for τ.** In A the steep part sat in τ=0.1's band [0.05, 0.2]; in B it sits in τ=0.3's band
@@ -290,7 +332,8 @@ Same method as `eval/scurve.py`: per-step batch p of each level that starts at p
 
 Column A's split of τ=0.1's gain over the fixed band (3-seed means, `docs/results_seeds.md` §3): 64% from
 training on harder problems at all (uniform 2–20), 18% from the right range (uniform op 11–17), 18% from the climb.
-The column-B split needs uniform 2–20 B (16:30) and uniform op 11–19 B (19:00). Pending.
+Uniform 2–20 B is in (101 newly solved, vs fixed band 59 and τ=0.1 115). The split needs uniform op 11–19 B
+(~20:15). Pending.
 
 ## Caveats
 
