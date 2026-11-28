@@ -1,0 +1,16 @@
+col,arm,steps,newly
+B,fixed_band,0.0,59
+B,tau5,18.0,88
+B,uniform,31.154296875,101
+B,control,55.2373046875,113
+B,tau3,85.0,109
+B,window,85.9619140625,120
+B,tau1,88.0,115
+A,fixed_band,0.0,48
+A,tau3,0.0,51
+A,tau5,0.0,0
+A,bandit,9.8193359375,41
+A,uniform,31.154296875,77
+A,control,42.662109375,88
+A,window,83.251953125,96
+A,tau1,84.0,94

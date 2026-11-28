@@ -4,14 +4,13 @@
 > Methodology, Experimental evaluation, Preliminary results, overview figure). Conversion to the LaTeX template and
 > trimming to 4–6 pages come after the prose edits.
 
-**COMP550 progress report** · Eren Acar Basaran, Turan Berke Yakarer · draft of 2026-11-28, due Dec 6
+**COMP550 progress report** · Eren Acar Basaran, Turan Berke Yakarer · draft of 2026-11-28, due Dec 12
 
 *Two columns (§3). Column B, the paper's setup with its grading bug fixed in both the training reward and the
 evaluation, is the main result: one seed per arm. Column A, the paper's setup as published, is the reproduction:
 1–3 seeds per arm, compared at seed 0 whenever it sits beside column B. Reliability costs are always measured
 against the fixed band of the same column. Paired tests use the problem as the unit and are not corrected for
-multiple comparisons. Source tables: docs/results_fixed_reward.md (column B), docs/results_seeds.md (column A).
-"PENDING" marks the runs that finish on Nov 28.*
+multiple comparisons. Source tables: docs/results_fixed_reward.md (column B), docs/results_seeds.md (column A).*
 
 ## Abstract
 
@@ -21,20 +20,21 @@ difficulty (op 11–14) for the whole run. We replace the fixed band with sample
 every batch as the model learns, keeping everything else identical. Reproducing the paper, we found that its
 grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
 training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
-both ways. **Every sampler that climbs past the paper's band roughly doubles the new ability it creates, and
-climbing deeper trades reliability for reach.** With the fixed grader, three samplers that reach op 16 or beyond newly
-solve 109–120 of 204 hard problems the base model never solved, against 59 for the paper's band. They are
-threshold samplers with target success rates 0.1 and 0.3 and a look-ahead window, and they tie: none is best.
-Newly solved rises with how far an arm climbs, steeply up to op 16 and barely beyond. The two arms that climb to
-op 19–20 lose about 9 points of medium-set reliability against the fixed band. The arm that stops at op 16 loses
-under 3, with the same reward and compute, so depth alone accounts for the cost. On normal problems, which both
-graders score identically, the τ=0.1 sampler's lead over the fixed band is the same with and without the bug
-(+36 and +35 problems), so the core result does not depend on it. Two conclusions we drew with the paper's grader
-were artefacts. The sampler with the most informative gradient (τ=0.5) does learn new problems (88, not 0). And
-levels do not top out near a success rate of 0.5 (op 11 reaches 0.86). An improvement-rate bandit, run with the
-paper's grader only, fails because the level it trains rewards itself. One seed per arm with the fixed grader.
-
-*(Pending, 19:00: range vs climb with the fixed grader, from the control over op 11–19.)*
+both ways. **An adaptive sampler finds the right range of difficulty without being told; once you know the
+range, sampling it uniformly from step 0 does as well and keeps reliability.** With the fixed grader, a threshold
+sampler with target success rate 0.1 climbs to op 19 and newly solves 115 of 204 hard problems the base model never
+solved, against 59 for the paper's band. A control that samples the same levels (op 11–19) uniformly from step 0
+newly solves 113: the climb itself adds 4% of the gain (+2 problems, p = 0.80), against 18% with the paper's grader.
+Same levels and compute, only the order differs, and the order costs reliability: against the fixed band the
+control loses 0.9 points of medium-set pass@1 and the climbing sampler 8.3. The control's range was chosen after
+seeing the climbing run, so finding the range is the sampler's contribution. Every sampler that reaches op 16 or
+beyond roughly doubles the band (109–120 newly solved); the three are close and one seed cannot order them. On
+normal problems, which both graders score identically, the τ=0.1 sampler's lead over the fixed band is the same
+with and without the bug (+36 and +35 problems), so the core result does not depend on it. Two conclusions we drew
+with the paper's grader were artefacts. The sampler with the most informative gradient (τ=0.5) does learn new
+problems (88, not 0). And levels do not top out near a success rate of 0.5 (op 11 reaches 0.86). An
+improvement-rate bandit, run with the paper's grader only, fails because the level it trains rewards itself. One
+seed per arm with the fixed grader.
 
 **Contributions.**
 
@@ -43,22 +43,27 @@ paper's grader only, fails because the level it trains rewards itself. One seed 
    about half of every test set, in the training reward and in the evaluation. We fixed it and ran every arm
    twice: as published (column A, the reproduction) and fixed (column B, the main result). Normal problems,
    which both graders score identically, compare the two directly.
-2. **Every sampler that climbs past the paper's band roughly doubles it.** With the fixed grader, three samplers
-   newly solve 109–120 of 204 hard problems against the fixed band's 59, and they tie. The τ=0.1 sampler's lead
-   over the fixed band on normal problems is the same with and without the bug (+36 and +35).
-3. **Climbing pays until op 16, then flattens.** Across five compute-matched arms, newly solved rises with how
-   far the sampler climbs. Op 14 → 16 adds 50 problems and op 16 → 20 adds 11, which is within seed noise.
-4. **Depth alone costs reliability.** τ=0.3 and τ=0.1 share the reward and compute. τ=0.3 stops at op 16 and
-   costs 2.6 points of medium reliability against the fixed band; τ=0.1 climbs to op 19 and costs 8.3.
-5. **Learning curves, measured per level.** A level improves fastest at about 40% of where it levels off, in
-   both columns, and at the same success rate harder levels learn far more slowly. Two claims we made with the
-   paper's grader do not survive the fix: that levels top out near p = 0.5, and that the arm with the most
+2. **An adaptive sampler finds the right range; uniform over that range does as well and keeps reliability.**
+   With the fixed grader, uniform sampling over τ=0.1's levels (op 11–19) from step 0 newly solves 113 hard problems
+   against τ=0.1's 115. The climb adds 4% of τ=0.1's gain over the fixed band (18% with the paper's grader). The
+   control loses 0.9 points of medium reliability against the fixed band; τ=0.1 loses 8.3.
+3. **Every sampler that reaches op 16 roughly doubles the band.** τ=0.3, τ=0.1 and the window newly solve 109–120
+   of 204 hard problems against the fixed band's 59; the three are close and one seed cannot order them. The τ=0.1
+   sampler's lead on normal problems is the same with and without the bug (+36 and +35).
+4. **Reach follows training time on hard levels, and saturates.** Across seven compute-matched arms, newly solved
+   follows the steps spent on op ≥ 15 (rank correlation +0.93); the first ~30 steps buy most of the gain.
+5. **Climbing deeper costs reliability, and the order is the cause.** τ=0.3 (stops at op 16) costs 2.6 points of
+   medium reliability against the fixed band and τ=0.1 (op 19) 8.3; the range control, which trains up to op 19 in
+   no order, costs 0.9.
+6. **Learning curves, measured per level.** A level improves fastest at about 40% of where it levels off (column B;
+   looser in column A), and at the same success rate harder levels learn far more slowly. Two claims we made with
+   the paper's grader do not survive the fix: that levels top out near p = 0.5, and that the arm with the most
    informative gradient learns nothing.
-6. **A stall law for threshold curricula, tested under both graders.** Its shape holds; the levels it stopped
+7. **A stall law for threshold curricula, tested under both graders.** Its shape holds; the levels it stopped
    at under the paper's grader were artefacts.
-7. **A structural failure mode of learning-progress curricula under GRPO** (column A): the trained level
+8. **A structural failure mode of learning-progress curricula under GRPO** (column A): the trained level
    generates its own reward. An ablation with 2.5× faster probes rules out measurement lag as the main cause.
-8. **A reusable pipeline**: samplers that plug into verl's curriculum hook without modifying it, a
+9. **A reusable pipeline**: samplers that plug into verl's curriculum hook without modifying it, a
    simulated-model harness, every job pinned to a commit, and 25 completed runs with every sampler decision
    logged.
 
@@ -363,7 +368,7 @@ Retraining the fixed band with the fixed reward (column B) shows what the bug di
 * **The grading moved.** Hard newly solved 48 → 59, pass@128 0.235 → 0.289, medium pass@1 0.492 → 0.740, easy
   0.855 → 0.966. All of it is equation problems that the fixed grader now passes.
 * **Correctly graded, the paper's band sits below the edge.** Training success over the last 10 steps rises from
-  0.57 / 0.55 / 0.46 / 0.35 at op 11–14 to 0.86 / 0.80 / 0.67 / 0.57. Op 11–12 end the run mostly solved: 76–78% of
+  0.57 / 0.55 / 0.46 / 0.35 at op 11–14 to 0.86 / 0.79 / 0.67 / 0.57. Op 11–12 end the run mostly solved: 76–78% of
   their groups give no gradient. The paper chose op 11–14 as the edge through a grader that hid about half of the
   correct answers. That strengthens the case for a sampler that moves.
 * **The fix is incomplete.** Under the fixed grader, equation pass@1 on the hard set (0.124 for the fixed band)
@@ -372,7 +377,7 @@ Retraining the fixed band with the fixed reward (column B) shows what the bug di
 ## 6. Preliminary results II: adaptive samplers
 
 Column B is the main result, one seed per arm. Column A is the reproduction, at seed 0 for every cross-column
-comparison. Uniform 2–20 B is in; the range control B finishes on Nov 28 (PENDING).
+comparison. Every arm is in.
 
 ### 6.1 Main results
 
@@ -384,7 +389,7 @@ comparison. Uniform 2–20 B is in; the range control B finishes on Nov 28 (PEND
 | threshold τ=0.5 | 11 only / 11 → 15 | 0 | **88** | 0 / 56 | 16 | 0.260 | −1.9 | 42.3% |
 | fixed band (paper) | 11–14 | 48 | **59** | 36 / 35 | 8 | 0.167 | – | 31.9% |
 | uniform 2–20 | 2–20 | 77 | **101** | 59 / 62 | 33 | 0.271 | −4.2 | 16.3% |
-| range control | 11–17 / 11–19 | 88 | PENDING | 67 / PENDING | | | | |
+| range control (no climb) | 11–17 / 11–19 | 88 | **113** | 67 / 69 | 44 | 0.314 | −0.9 | 27.9% |
 | bandit | 12–14 | 41 | not run | 29 / – | | | | |
 
 (Each column against its own base model. "Normal newly" is the grader-independent count. Column-A values are
@@ -394,12 +399,12 @@ seed 0; their 3-seed means are τ=0.1 95.0 ± 1.7, range control 86.3 ± 2.1, un
 
 **On normal problems, which both graders score identically, τ=0.1 newly solves 36 more hard problems than the
 fixed band with the paper's grader (72 vs 36) and 35 more with the fixed one (70 vs 35).** The look-ahead window's
-lead is the same too (+38 and +39). Neither arm's normal-problem learning depended on the bug, and neither did the
+lead is the same too (+38 and +39), and so is the range control's (+31 and +34). Neither arm's normal-problem learning depended on the bug, and neither did the
 gap between them. The other arms' results
 did: in column A, τ=0.3 and τ=0.5 stopped at op 14 and op 11 (§6.7) and did no better than the fixed band.
 With the fixed grader they climb further, and τ=0.3 roughly doubles it (109).
 
-### 6.3 Climbing pays until op 16, then flattens
+### 6.3 Every sampler that reaches op 16 roughly doubles the band; reach saturates
 
 **How many hard problems an arm newly solves rises with how far it climbs, steeply up to op 16 and barely
 beyond.** Column B, all five arms with results:
@@ -413,45 +418,53 @@ beyond.** Column B, all five arms with results:
 | window | 20 | 17.9 | 120 | +5 | 74 | 46 |
 
 * **Op 14 → 16 adds 50 problems; op 16 → 20 adds 11.** Every deeper arm solves more: rank correlation +1.0
-  with either depth measure, for all problems, normal problems and op 18–20. But the curve saturates. Past op 16
-  the gains are within seed noise (column A's τ=0.1 seeds span 94–97).
-* **The three samplers that reach op 16 or beyond tie because they sit on the flat part.** Window 120, τ=0.1 115 and
-  τ=0.3 109 span 11 problems; on normal problems 74, 70 and 68. The window and τ=0.1 share 112 of their newly
-  solved problems (8 only by the window, 3 only by τ=0.1). In column A they tie as well (96 vs 94; McNemar
-  p = 0.80), with the window at op 19–20 and τ=0.1 at op 17. Our sampler does not win; climbing past the paper's
-  band does, and every sampler that does it roughly doubles the band.
+  with either depth measure, for the five climbers, for all problems, normal problems and op 18–20. But the curve
+  saturates. Past op 16 the gains (+6 to +11) are not significant after correcting for multiple comparisons.
+* **The three are close and one seed cannot order them; the window's lead over τ=0.3 is significant before
+  correction, not after.** Window 120, τ=0.1 115 and τ=0.3 109 span 11 problems; on normal problems 74, 70 and 68.
+  Counting problems only one arm of a pair solves: window vs τ=0.1 8 vs 3 (p = 0.23), τ=0.1 vs τ=0.3 14 vs 8
+  (p = 0.29), window vs τ=0.3 16 vs 5 (p = 0.03 uncorrected, ≈ 0.08 after Bonferroni over the three pairs). In
+  column A window and τ=0.1 are close as well (96 vs 94; McNemar p = 0.80). The range control (113) sits in the
+  same group: vs τ=0.1 7 vs 9 (p = 0.80), vs the window 5 vs 12 (p = 0.14), vs τ=0.3 13 vs 9 (p = 0.52). Our
+  sampler does not win; every sampler that reaches op 16 roughly doubles the band.
 * **What depth past op 16 still buys is op 18–20:** 32 problems at op 16, 44–46 at op 19–20.
 * **Caveats.** Five arms, one seed each, so each depth is one run. A rank correlation of +1.0 over five points has
   p ≈ 0.02 and says nothing about the shape. "Highest level" fails for arms that touch a level without training
   there: in column A, uniform 2–20 and the bandit reach op 20 but newly solve 77 and 41. There, steps spent at
   op ≥ 15 predicts better (rank correlation +0.82 over seven arms). Uniform 2–20 B breaks "highest level" the
   same way: it touches op 20 but newly solves 101, fewer than τ=0.3 at op 16 (109). Over six arms the rank
-  correlation with highest level drops to +0.75; with steps at op ≥ 15 it is +0.94, its only inversion inside the
-  τ=0.1 / window tie. In both columns reach follows training time on hard levels, not the highest level touched.
-  For the five samplers that climb the two move together, so the curve above stands for them.
+  correlation with highest level drops to +0.75; with steps at op ≥ 15 it is +0.94. With the range control, over
+  all seven arms: steps at op ≥ 15 +0.93 (p = 0.003), highest level +0.71. In both columns reach follows training
+  time on hard levels, not the highest level touched, and it saturates: 31 steps at op ≥ 15 (uniform) buy 101, 55
+  (range control) 113, 85–88 (τ=0.3, window, τ=0.1) 109–120. For the five samplers that climb, the two measures
+  move together, so the curve above stands for them.
 
-### 6.4 τ=0.3 vs τ=0.1: depth alone costs reliability
+### 6.4 τ=0.3 vs τ=0.1: climbing deeper costs reliability
 
 **The best-controlled comparison in the project.** τ=0.3 and τ=0.1 in column B share the reward, the compute
 and the rule; only the trigger differs. τ=0.3 stops at op 16 after 85 steps on op 15–17, the same as τ=0.1 in
-column A (84). τ=0.1 passes op 15–17 in 31 steps and spends 57 at op 18–19. Every number is against the same
-column's fixed band:
+column A (84). τ=0.1 passes op 15–17 in 31 steps and spends 57 at op 18–19. The range control trains τ=0.1 B's
+levels in no order. Every number is against the same column's fixed band:
 
-| vs own fixed band | A τ=0.1 | B τ=0.3 | B τ=0.1 | B window |
-|---|---|---|---|---|
-| highest level | op 17 | op 16 | op 19 | op 19–20 |
-| steps on op 11–14 / 15–17 / 18–20 | 16 / 84 / 0 | 15 / 85 / 0 | 12 / 31 / 57 | 14 / 17 / 69 |
-| medium pass@1 | −2.3 pts | −2.6 | **−8.3** | −8.9 |
-| medium pass@1, normal problems | −3.4 | −2.5 | **−8.6** | −9.5 |
-| easy pass@1 | −1.5 | −1.1 | −2.4 | −2.6 |
-| hard pass@1, normal problems | +24.6 | +22.3 | **+13.5** | +14.7 |
-| same, at op 15 / 16 / 17 | +13.7 / +23.4 / +52.7 | +10.7 / +28.6 / +45.1 | −3.4 / +4.8 / +32.7 | −8.2 / +6.1 / +38.9 |
-| newly solved (op 18–20) | 94 (27) | 109 (32) | 115 (44) | 120 (46) |
+| vs own fixed band | A τ=0.1 | B τ=0.3 | B τ=0.1 | B window | B range control |
+|---|---|---|---|---|---|
+| highest level | op 17 | op 16 | op 19 | op 19–20 | op 11–19 from step 0 |
+| steps on op 11–14 / 15–17 / 18–20 | 16 / 84 / 0 | 15 / 85 / 0 | 12 / 31 / 57 | 14 / 17 / 69 | 45 / 33 / 22 |
+| medium pass@1 | −2.3 pts | −2.6 | **−8.3** | −8.9 | **−0.9** |
+| medium pass@1, normal problems | −3.4 | −2.5 | **−8.6** | −9.5 | −1.0 |
+| easy pass@1 | −1.5 | −1.1 | −2.4 | −2.6 | −0.1 |
+| hard pass@1, normal problems | +24.6 | +22.3 | **+13.5** | +14.7 | +19.9 |
+| same, at op 15 / 16 / 17 | +13.7 / +23.4 / +52.7 | +10.7 / +28.6 / +45.1 | −3.4 / +4.8 / +32.7 | −8.2 / +6.1 / +38.9 | +8.5 / +16.1 / +43.1 |
+| newly solved (op 18–20) | 94 (27) | 109 (32) | 115 (44) | 120 (46) | 113 (44) |
 
-* **Depth alone costs reliability.** τ=0.3 keeps the cost profile of τ=0.1 in column A: medium −2.6 against
+* **Climbing deeper costs reliability.** τ=0.3 keeps the cost profile of τ=0.1 in column A: medium −2.6 against
   −2.3, and a hard-normal gain of +22.3 against +24.6. τ=0.1 in column B loses 8.3 points of medium reliability,
   and its hard-normal gain shrinks to +13.5. At op 15 it is below the fixed band. The window, which climbs as
   deep, has the same profile.
+* **The order, not the depth, is what costs.** The range control trains the same levels as τ=0.1 B (op 11–19) with
+  the same compute, from step 0 and in no order. It ends −0.9 on medium (τ=0.1 −8.3) and +19.9 on hard normal
+  problems (τ=0.1 +13.5), and newly solves 113 (τ=0.1 115). It keeps op 11–14 in every batch (45 of its 100
+  steps' worth); τ=0.1 left them at step 12.
 * **It replicates under the paper's grader.** Window A also climbs to op 19–20 (62 steps at op 18–20). Against
   τ=0.1 A, with the same reward, it ties on reach (96 vs 94 newly solved; 87 shared, 9 vs 7 unique, McNemar
   p = 0.80) and pays the same deep-climb cost: medium normal-problem pass@1 −8.3 vs −3.4, hard-normal gain +18.4 vs
@@ -471,23 +484,28 @@ column's fixed band:
 pass@1 rises at every checkpoint after it left op 11–14 at step 12 (0.53 → 0.64 → 0.68 → 0.73), and at op 15–17
 the final values are the highest of the run or within 0.02 of it (two dips at steps 50 and 75 recover by step
 100). It never built the reliability: 31 steps on op 15–17, against τ=0.3's 85, and transfer from the harder
-levels closes only part of the gap. The cost of depth is reliability not built, not reliability lost. The climb's
+levels closes only part of the gap. The cost of depth is reliability not built, not reliability lost; the range
+control, which never leaves op 11–14, keeps it. The climb's
 speed replicates too: at step 25, τ=0.1 B has newly solved 73 hard problems, more than the fixed band's 59 after
 100 steps (column A: 56 vs 48).
 
-**Reach against reliability** (`results/tradeoff_slide.png`). From the fixed band, τ=0.5 adds 29 newly solved
-problems for −1.9 points of medium pass@1, and τ=0.3 another 21 for −0.6. Past that, τ=0.1 adds 6 for −5.8 and the
-window 11 for −6.3. τ=0.3 beats uniform 2–20 on both (109 vs 101; 71.4% vs 69.8%). On hard pass@1 the order flips:
-every arm beats the band and τ=0.3 is highest (0.321). τ=0.3 was the best balance in this run, not a clean win: we
-picked it after seeing the results, column B has one seed per arm, and its reach ties τ=0.1 and the window within
-seed noise. The medium gaps (5.8–6.3 points) are about eight times column A's widest seed spread (0.7); the reach
-gaps among the top three (6–11) are 1.5–3 times it (4 problems).
+**Reach against reliability** (`results/deck/s02_reach_vs_reliability.png`). From the fixed band, τ=0.5 adds 29
+newly solved problems for −1.9 points of medium pass@1, and τ=0.3 another 21 for −0.6. Past that, τ=0.1 adds 6 for
+−5.8 and the window 11 for −6.3. The range control sits above and to the right of τ=0.3 (113, 73.1%). τ=0.3 beats
+uniform 2–20 on both (109 vs 101; 71.4% vs 69.8%). On hard pass@1 the order flips: every arm beats the band, τ=0.3
+is highest (0.321) and the range control second (0.314). **τ=0.3 is the best balance among the samplers, not
+overall, and not a clean win:** the range control beats it on both axes (113 vs 109; 73.1% vs 71.4%), but its range
+was chosen after seeing τ=0.1's run. We picked τ=0.3 after seeing the results; column B has one seed per arm; its
+reach is not distinguishable from τ=0.1's, and the window's lead over it is significant before correction, not
+after. The medium gaps behind the bend (5.8–6.3 points) are about eight times column A's widest seed spread (0.7);
+the reach gaps among the top arms (2–11) are at most three times it (4 problems).
 
 ### 6.5 More informative gradient did not mean more learning
 
 The share of training groups with a nonzero gradient does not predict new ability in either column. Column A:
 τ=0.5 has the most (40.1%) and newly solves 0; τ=0.1 has 25.0% and newly solves 94. Column B: τ=0.5 42.3% → 88,
-τ=0.3 41.2% → 109, τ=0.1 25.8% → 115, window 22.9% → 120, fixed band 31.9% → 59. The dramatic version (most
+τ=0.3 41.2% → 109, τ=0.1 25.8% → 115, window 22.9% → 120, fixed band 31.9% → 59, range control 27.9% → 113,
+uniform 2–20 16.3% → 101. The dramatic version (most
 gradient, nothing learned) was an artefact of the bug: with the fixed grader, τ=0.5's op 11 starts at a success
 rate of 0.74–0.78, above its 0.6 trigger, so it moves at step 2 instead of never. What predicts new ability is
 where the gradient lands (§6.3).
@@ -504,12 +522,13 @@ p ≈ 0 and is trained long enough to show its peak (training reward, T = 1.0, 5
 | **B fixed band** | op 13 | +0.43 | **0.27** | 0.66 | 41% |
 | **B fixed band** | op 14 | +0.36 | **0.23** | 0.57 | 40% |
 
-* **A level improves fastest at about 40% of where it levels off, in both columns.** The absolute p moves with
-  the grader (0.11–0.21 in A, 0.23–0.27 in B); the ratio does not.
+* **A level improves fastest at about 40% of where it levels off** in column B (40–41%) and for column A's op 13
+  (41%); column A's op 14 is lower (31%). The absolute p moves with the grader (0.11–0.21 in A, 0.23–0.27 in B);
+  the ratio moves much less.
 * **Plateaus are not near 0.5.** With the fixed grader, op 11–14 level off at 0.86 / 0.79 / 0.66 / 0.57 (A:
   0.57 / 0.54 / 0.46 / 0.35). Our earlier claim that levels top out at 0.35–0.58, so that τ=0.5 targets the
-  ceiling, was an artefact of the bug. Plateaus at op 15–20 come from uniform 2–20 B and the range control B
-  (PENDING).
+  ceiling, was an artefact of the bug. The range control B, which trains op 11–19 together, ends at op 15 0.56,
+  op 16 0.33, op 17 0.27, op 18 0.23 and op 19 0.09 (last 10 steps, nearly flat).
 * **Implication for τ.** In column A, the steep part sat inside τ=0.1's band [0.05, 0.2]. In column B it sits
   inside τ=0.3's band [0.2, 0.4], and τ=0.3 has the best hard-set reliability of any arm (pass@1 0.321). That fits
   the curve, but it is one seed.
@@ -536,8 +555,9 @@ first level whose success rate stays below it.**
   its move to op 17 on its last two steps, and τ=0.5 reached op 15 only 18 steps before the end and was still
   rising. Their endpoints are set by the 100-step budget. The law's prediction from independently measured
   plateaus also misses τ=0.5 by one level: the fixed band's op-14 plateau (0.57) predicts a stop at op 14, but
-  op 14 trained alone reached 0.60–0.62. Op 15–19 plateaus from the range control test the τ=0.1 and τ=0.3
-  predictions (PENDING).
+  op 14 trained alone reached 0.60–0.62. The range control's op 15–19 values confirm the other two predictions:
+  the first level below 0.2 is op 19 (0.09), where τ=0.1 stopped, and the first below 0.4 is op 16 (0.33), where
+  τ=0.3 stopped.
 
 ### 6.8 Range or climb?
 
@@ -554,7 +574,15 @@ a quarter of the compute, τ=0.1 has newly solved 54 hard problems, more than th
 steps, while the control has 33. The control catches up by step 50. **In column A the climb buys
 compute-efficiency; final quality comes mostly from the range.** Seed 0 alone gives 63 / 24 / 13%.
 
-**Column B (seed 0): PENDING** (needs uniform 2–20 B and the op 11–19 control).
+**Column B (seed 0): the climb adds 4%.** Splitting τ=0.1's gain of 56 hard problems over the fixed band:
+harder problems at all (uniform 2–20) 42 (75%), the right range (op 11–19) 12 (21%), the climb 2 (4%). On normal
+problems 77 / 20 / 3%; on op 18–20 69 / 31 / 0%. τ=0.1 and the control newly solve 115 vs 113 (9 vs 7 problems
+only one of them solves, p = 0.80) and 44 vs 44 at op 18–20. **An adaptive sampler finds the right range without
+being told; once you know the range, uniform over it does as well and keeps reliability**: against the fixed band
+the control loses 0.9 points of medium pass@1 and τ=0.1 8.3, and hard pass@1 is 0.314 vs 0.278. The right range
+matters beyond harder problems at all: control 113 vs uniform 101 (16 vs 4, p = 0.01). Caveats: the control's
+range was chosen from τ=0.1's run, so its share is an upper bound; one seed; and with no column-B checkpoints of
+the control we cannot say whether the climb is still faster early on, as it was in column A.
 
 Column A also tested headroom directly: neither τ=0.1 nor the fixed band trained on op 18–20, but uniform did,
 with 16% of its prompts there. τ=0.1 still newly solves 27.7 ± 0.6 of those 102 problems against uniform's
@@ -589,14 +617,15 @@ a snapshot and it does not last: training on op 11–12 generalises upward, op 1
 informative groups by step 20. The band's real limitation is the other end. It never moves past op 14 while
 op 15–17 become learnable. Correctly graded, it is worse than that: op 11–12 end the run mostly solved (§5.2).
 
-The grading bug also overturned four conclusions of our earlier draft, all reached with the paper's grader:
+The grading bug also overturned five conclusions of our earlier draft, all reached with the paper's grader:
 
 | earlier claim (column A) | with the fixed grader (column B) |
 |---|---|
-| "Headroom wins": τ=0.1 is the best sampler | τ=0.1, τ=0.3 and the window tie; climbing to op 16 is what matters (§6.3) |
+| "Headroom wins": τ=0.1 is the best sampler | τ=0.1, τ=0.3 and the window are close and one seed cannot order them; reaching op 16 is what matters (§6.3) |
 | τ=0.5, with the most informative gradient, learns nothing new | it climbs to op 15 and newly solves 88 (§6.5) |
 | a level's success rate tops out near 0.5, so p = 0.5 is the ceiling | op 11 levels off at 0.86 (§6.6) |
-| τ=0.3 is no better than the fixed band (51 vs 48) | it newly solves 109 and has the best hard-set reliability in this run (one seed; §6.4) |
+| τ=0.3 is no better than the fixed band (51 vs 48) | it newly solves 109 and has the best hard-set reliability (one seed); the best balance among the samplers, not overall (§6.4) |
+| the climb itself adds 18% of τ=0.1's gain | 4% (+2 problems, p = 0.80); uniform over the range does as well and keeps reliability (§6.8) |
 
 The comparison that survived, τ=0.1 against the fixed band on normal problems (§6.2), is the one that does not
 depend on where the grader puts the edge.
@@ -604,12 +633,13 @@ depend on where the grader puts the edge.
 ## 8. Limitations
 
 * **One seed per arm in column B.** Column A's seed spread (τ=0.1: 94 / 94 / 97) is our only noise yardstick.
-  The three-way tie, the saturating depth curve and the τ=0.3 vs τ=0.1 reliability gap all rest on single runs.
+  The order among the top arms, the saturating depth curve, the τ=0.3 vs τ=0.1 reliability gap and the
+  range-vs-climb split all rest on single runs.
 * **The grader fix is incomplete.** Equation pass@1 on the hard set (0.124 for the fixed band) is far below
   final-answer accuracy (0.439).
 * **100 steps.** Half of the paper's run length. τ=0.3 and τ=0.5 were still climbing at step 100 in column B, so
   their endpoints, and the reliability trade of §6.4, are budget-limited.
-* **The depth curve has five points**, each a different sampler, so depth and sampler identity are confounded.
+* **The depth curve has seven points**, each a different sampler, so depth and sampler identity are confounded.
 * **The range control's range is chosen in hindsight**, from τ=0.1's own trajectory, so its share of the gain is
   an upper bound on what a range chosen in advance would achieve.
 * **The bandit was run with the paper's grader only.**
@@ -618,16 +648,19 @@ depend on where the grader puts the edge.
 
 ## 9. Plan for the final report (January)
 
-1. **Seeds for column B.** Three per arm, starting with τ=0.1, τ=0.3, the window and the fixed band: the tie
-   and the depth curve (§6.3) need them before anything else. About 9 GPU-hours per run.
+1. **Seeds for column B.** Three per arm, starting with τ=0.1, the range control, τ=0.3, the window and the fixed
+   band: the order among the top arms, the range-vs-climb split and the depth curve need them before anything else. About 9 GPU-hours per run.
 2. **τ = 0.15 and τ = 0.2 with the fixed grader.** Their triggers (0.25, 0.30) should stop them between op 16
    and op 19, filling in the flat part of the depth curve and the reliability trade between τ=0.3 and τ=0.1.
 3. **A climb that keeps training earlier levels.** The cost of depth is reliability never built on the levels
    left behind, not reliability forgotten (§6.4). Keeping a share of them in every batch, or a longer stay per
-   level, should build it without losing reach.
+   level, should build it without losing reach. The range control is the extreme case: all levels in every batch,
+   and it kept reliability (§6.8).
 4. **200-step runs** of τ=0.1, τ=0.3 and the fixed band. With the fixed grader, τ=0.3 and τ=0.5 were still
    climbing at step 100.
-5. **Range-finding as a method.** Run a threshold sampler briefly, then train uniformly on the range it found.
+5. **Range-finding as a method.** Run a threshold sampler briefly, then train uniformly on the range it found. In
+   column B, uniform over τ=0.1's range matched τ=0.1 without its reliability cost (§6.8); the open question is how
+   short the finding run can be.
 6. **The bandit in column B, and its fixes**: softmax selection instead of argmax, optimistic initialisation,
    and a reward that excludes the improvement an arm receives from its own training.
 7. **Learning speed at equal success rate**: test a rule that moves up when the current level's rise has

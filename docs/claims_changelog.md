@@ -1205,3 +1205,69 @@ learning; where a level learns fastest; the stall law under both graders (Table 
 rate alone does not predict learning speed; the bandit (column A); Correcting Our Conclusions (Table 4);
 Limitations and Plan (with compute). `\pending` marks results still finishing on Nov 28. The build is 7 pages
 including references (previously 6).
+
+# Round 6 (2026-11-28 evening): the range control lands; the headline moves to range vs climb
+
+The column-B range control (uniform over op 11–19 from step 0, τ=0.1 B's levels) landed at 20:17. It newly solves
+113 hard problems against τ=0.1 B's 115, and loses 0.9 points of medium pass@1 against the fixed band where τ=0.1
+loses 8.3. New headline, set by Acar: **an adaptive sampler finds the right range without being told; once you
+know the range, uniform over it does as well and keeps reliability.** Applied to `docs/results_fixed_reward.md`
+(headline, §2–§4, §6–§9, caveats), `docs/progress_report.md` (abstract, contributions, §5.2, §6, §7, §8, §9),
+`report/main.tex` (abstract, Table 1, results subsections, Table 4, limitations, plan) and
+`docs/slides_outline_v2.md` (spine, slides 2, 7, 10–15, backup). README.md was updated separately.
+
+## Headline
+
+**Before:** every sampler that climbs past the paper's band roughly doubles it, and climbing deeper trades
+reliability for reach.
+
+**After:** an adaptive sampler finds the right range of difficulty without being told; once you know the range,
+sampling it uniformly from step 0 does as well and keeps reliability. In column B the climb adds 4% of τ=0.1's
+gain over the fixed band (+2 problems; 9 vs 7 problems only one of them solves, p = 0.80; 44 vs 44 at op 18–20),
+against 18% in column A (3 seeds). "Every sampler that reaches op 16 roughly doubles the band" and "climbing deeper
+costs reliability" stay as supporting results; the control shows the order, not the depth, causes the cost.
+
+## Range vs climb, column B
+
+**Before:** pending; column A's split was 64 / 18 / 18% (3 seeds), 63 / 24 / 13% (seed 0).
+
+**After:** column B, seed 0: harder problems at all 75% (+42), the right range 21% (+12), the climb 4% (+2) of a
+56-problem gain. Normal problems 77 / 20 / 3%; op 18–20 69 / 31 / 0%. Caveats stated with it: the range was chosen
+after seeing τ=0.1's run (an upper bound), and there are no column-B checkpoints of the control, so whether the
+climb is faster early on in column B is not measured.
+
+## The three-way tie
+
+**Before:** window 120, τ=0.1 115 and τ=0.3 109 "tie within seed noise".
+
+**After:** the three are close and one seed cannot order them; the window's lead over τ=0.3 is significant before
+correction, not after. Problems only one arm of a pair solves: window vs τ=0.1 8 vs 3 (p = 0.23), τ=0.1 vs τ=0.3
+14 vs 8 (p = 0.29), window vs τ=0.3 16 vs 5 (p = 0.03; about 0.08 after Bonferroni over the three pairs). The
+spread of 11 problems is about four times column A's τ=0.1 seed spread (3), so "within seed noise" was wrong.
+
+## τ=0.3 as the best balance
+
+**Before:** τ=0.3 was the best balance in this run (picked after seeing the results, one seed, not a clean win).
+
+**After:** τ=0.3 is the best balance among the samplers, not overall: the range control beats it on both reach
+and medium reliability (113 vs 109; 73.1% vs 71.4%), but its range was chosen after seeing τ=0.1's run.
+
+## Slide 10 title
+
+**Before:** "Every climber doubles the band; none is best". τ=0.5 climbs and gets 1.5× the band (88 vs 59).
+
+**After:** "Every sampler that reaches op 16 roughly doubles the band".
+
+## Smaller corrections
+
+* τ=0.1 B left op 11–14 at **step 12**, not step 7 (it reached op 14 at step 7).
+* Op 12 at the end of the fixed-band run, column B, is **0.79** (0.795), not 0.80.
+* "A level improves fastest at about 40% of where it levels off, in both columns" holds for column B (op 13 and
+  op 14) and column A's op 13; column A's op 14 is 31% (32% with a last-10-step plateau). Now stated as about
+  40% in column B, looser in column A.
+* "Medium-set cost grows with every level of depth" is scoped to the five climbers; the range control trains up
+  to op 19 and costs 0.9 points.
+* Depth predictor with the control: steps at op ≥ 15, rank correlation +0.93 over seven column-B arms
+  (p = 0.003); highest level +0.71.
+* Stall-law predictions from the control's op 15–19 values (0.56 / 0.33 / 0.27 / 0.23 / 0.09): τ=0.1 stops at
+  op 19 and τ=0.3 at op 16, both as observed; τ=0.5's prediction (op 14, 0.58 < 0.6) stays one level short.
