@@ -30,7 +30,7 @@ of the 204 hard problems, against 59 for the paper's fixed band. The range contr
 solved by only one of the two, p = 0.80; 44 vs 44 at op 18–20). In column A the climb added 18% (3 seeds). Same
 levels, same compute, only the order differs, and the order costs reliability: against the fixed band the control
 loses 0.9 points of medium pass@1 and τ=0.1 loses 8.3; hard pass@1 is 0.314 vs 0.278 (§9). The control's range was
-chosen after seeing τ=0.1's run, so it is an upper bound on a range picked in advance. Finding the range is what the
+chosen after seeing τ=0.1's run, so it is an optimistic estimate of what a range picked in advance would achieve. Finding the range is what the
 adaptive sampler did.
 
 Supporting results. Every sampler that reaches op 16 or beyond roughly doubles the band: τ=0.3, τ=0.1 and Turan's
@@ -385,7 +385,7 @@ Split of τ=0.1's gain over the fixed band:
   and 0.1 on easy (τ=0.1: 2.4), and gains +19.9 on hard NF pass@1 (τ=0.1: +13.5). Hard pass@1 0.314 vs 0.278.
 * **The right range matters beyond "harder problems at all":** control 113 vs uniform 2–20 101 (16 vs 4, p = 0.01);
   at op 18–20 44 vs 33 (13 vs 2, p = 0.007).
-* **Caveats.** The control's range was chosen after seeing τ=0.1's run, so its share is an upper bound for a range
+* **Caveats.** The control's range was chosen after seeing τ=0.1's run, so its share is an optimistic estimate for a range
   picked in advance; the climb is what found the range. One seed in B. In column A the climb also got there faster
   (step 25: 54 vs 33 newly solved, 3-seed means); we have no column-B checkpoints of the control, so whether that
   holds in B is unmeasured.
@@ -393,7 +393,7 @@ Split of τ=0.1's gain over the fixed band:
 ## Caveats
 
 * **One seed per arm in column B.** Column A's seed spread (τ=0.1: 94 / 94 / 97) is the only noise yardstick.
-* **The range control's range is hindsight.** It is τ=0.1 B's range, so the control is an upper bound on uniform
+* **The range control's range is hindsight.** It is τ=0.1 B's range, so the control is an optimistic estimate of uniform
   sampling over a range picked in advance.
 * **The fix is incomplete.** Under the fixed scorer, equation pass@1 on hard (0.124 for the fixed band) is still
   far below final-answer accuracy (0.439). The fix does not recover everything; this is open.

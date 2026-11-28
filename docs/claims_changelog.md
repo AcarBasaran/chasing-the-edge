@@ -1233,7 +1233,7 @@ costs reliability" stay as supporting results; the control shows the order, not 
 
 **After:** column B, seed 0: harder problems at all 75% (+42), the right range 21% (+12), the climb 4% (+2) of a
 56-problem gain. Normal problems 77 / 20 / 3%; op 18–20 69 / 31 / 0%. Caveats stated with it: the range was chosen
-after seeing τ=0.1's run (an upper bound), and there are no column-B checkpoints of the control, so whether the
+after seeing τ=0.1's run (an optimistic estimate), and there are no column-B checkpoints of the control, so whether the
 climb is faster early on in column B is not measured.
 
 ## The three-way tie

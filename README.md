@@ -256,7 +256,7 @@ Column B on normal problems only: 77 / 20 / 3%; on op 18–20: 69 / 31 / 0%.
 * **In column A the climb did more:** a small but consistent edge over the control (17 vs 5 problems only one of
   them solves, 3 seeds pooled, p = 0.02), and it got there faster (at step 25: 54 vs 33 newly solved). We have no
   column-B checkpoints of the control, so whether the climb is still faster in B is not measured.
-* **Caveat:** the control's range was chosen after seeing τ=0.1's run, so 96% is an upper bound on what a range
+* **Caveat:** the control's range was chosen after seeing τ=0.1's run, so 96% is an optimistic estimate of what a range
   picked in advance would get. One seed in column B.
 
 ## Smaller findings

@@ -52,7 +52,7 @@ seed per arm with the fixed grader.
    sampler's lead on normal problems is the same with and without the bug (+36 and +35).
 4. **Reach follows training time on hard levels, and saturates.** Across seven compute-matched arms, newly solved
    follows the steps spent on op ≥ 15 (rank correlation +0.93); the first ~30 steps buy most of the gain.
-5. **Climbing deeper costs reliability, and the order is the cause.** τ=0.3 (stops at op 16) costs 2.6 points of
+5. **Climbing deeper costs reliability.** τ=0.3 (stops at op 16) costs 2.6 points of
    medium reliability against the fixed band and τ=0.1 (op 19) 8.3; the range control, which trains up to op 19 in
    no order, costs 0.9.
 6. **Learning curves, measured per level.** A level improves fastest at about 40% of where it levels off (column B;
@@ -581,7 +581,7 @@ only one of them solves, p = 0.80) and 44 vs 44 at op 18–20. **An adaptive sam
 being told; once you know the range, uniform over it does as well and keeps reliability**: against the fixed band
 the control loses 0.9 points of medium pass@1 and τ=0.1 8.3, and hard pass@1 is 0.314 vs 0.278. The right range
 matters beyond harder problems at all: control 113 vs uniform 101 (16 vs 4, p = 0.01). Caveats: the control's
-range was chosen from τ=0.1's run, so its share is an upper bound; one seed; and with no column-B checkpoints of
+range was chosen from τ=0.1's run, so its share is an optimistic estimate; one seed; and with no column-B checkpoints of
 the control we cannot say whether the climb is still faster early on, as it was in column A.
 
 Column A also tested headroom directly: neither τ=0.1 nor the fixed band trained on op 18–20, but uniform did,
@@ -641,7 +641,7 @@ depend on where the grader puts the edge.
   their endpoints, and the reliability trade of §6.4, are budget-limited.
 * **The depth curve has seven points**, each a different sampler, so depth and sampler identity are confounded.
 * **The range control's range is chosen in hindsight**, from τ=0.1's own trajectory, so its share of the gain is
-  an upper bound on what a range chosen in advance would achieve.
+  an optimistic estimate of what a range chosen in advance would achieve.
 * **The bandit was run with the paper's grader only.**
 * **Multiple comparisons** are not corrected.
 * **One model and one task family**: the paper's 100M-parameter model on synthetic arithmetic graphs.

@@ -429,7 +429,7 @@ gives 63 / 24 / 13\%. \textbf{Column B (seed 0): the climb adds 4\%.} Of \tauone
 all account for 42 (75\%), the right range (op 11--19) for 12 (21\%), and the climb for 2 (4\%; 9 vs.\ 7 problems,
 $p=0.80$; 44 vs.\ 44 at op 18--20). \textbf{An adaptive sampler finds the right range without being told; once you
 know the range, uniform over it does as well and keeps reliability} (medium $-0.9$ vs.\ $-8.3$ against the band).
-The control's range is chosen in hindsight, so its share is an upper bound, and we have no column-B checkpoints of
+The control's range is chosen in hindsight, so its share is an optimistic estimate, and we have no column-B checkpoints of
 it, so whether the climb is still faster early on is unmeasured. Column A also tested headroom directly: neither
 \tauone\ nor the fixed band trained on op 18--20, but uniform did, with 16\% of its prompts there. \tauone\ still
 newly solves $27.7\pm0.6$ of those 102 problems against uniform's $20.0\pm1.0$ (15 vs.\ 2 problems, $p=0.002$):
@@ -489,7 +489,7 @@ reliability gap and the range-vs-climb split all rest on single runs. The grader
 accuracy 0.439). Runs are 100 steps, half the paper's length; \tauthree\ and \taufive\ were still climbing at
 step 100 in column B, so their endpoints and the reliability trade are budget-limited. The depth curve has seven
 points, each a different sampler, so depth and sampler identity are confounded. The range control's range is
-chosen in hindsight, so its share of the gain is an upper bound on a range chosen in advance. The bandit was run
+chosen in hindsight, so its share of the gain is an optimistic estimate of what a range chosen in advance would achieve. The bandit was run
 with the paper's grader only. Tests are uncorrected. One model and one task family.
 
 \paragraph{Plan for the final report.} (1) Three seeds per arm in column B, starting with \tauone, the range control, \tauthree,
