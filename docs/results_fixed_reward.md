@@ -153,7 +153,7 @@ that reliability; τ=0.1 B does not. Every number is against the same column's f
 | *τ=0.3 B, step 100* | *0.788* | *0.784* | *0.470* | *0.637* | *0.477* | *109* |
 | *fixed band B, step 100* | *0.813* | *0.677* | *0.184* | *0.186* | *0.111* | *59* |
 
-* **Nothing it learned was lost.** Medium reliability rises at every checkpoint after τ=0.1 left op 11–14 at step 7
+* **Nothing it learned was lost.** Medium reliability rises at every checkpoint after τ=0.1 left op 11–14 at step 12
   (0.53 → 0.64 → 0.68 → 0.73), through transfer from the harder levels it trains. At op 15–17 the final values are
   the highest of the run or within 0.02 of it. Two dips (op 15 at step 50, op 16–17 at step 75) recover by step 100.
 * **It never built the reliability in the first place.** τ=0.1 B left each level after a few steps (31 on op 15–17

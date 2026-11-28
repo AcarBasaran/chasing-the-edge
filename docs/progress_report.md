@@ -468,7 +468,7 @@ column's fixed band:
   op 17 48 → 17.
 
 **Left early, not forgotten.** τ=0.1 B's step-25/50/75 checkpoints show nothing lost. Its medium normal-problem
-pass@1 rises at every checkpoint after it left op 11–14 at step 7 (0.53 → 0.64 → 0.68 → 0.73), and at op 15–17
+pass@1 rises at every checkpoint after it left op 11–14 at step 12 (0.53 → 0.64 → 0.68 → 0.73), and at op 15–17
 the final values are the highest of the run or within 0.02 of it (two dips at steps 50 and 75 recover by step
 100). It never built the reliability: 31 steps on op 15–17, against τ=0.3's 85, and transfer from the harder
 levels closes only part of the gap. The cost of depth is reliability not built, not reliability lost. The climb's
