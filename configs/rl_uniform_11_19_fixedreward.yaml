@@ -1,0 +1,20 @@
+# Column-B range control (2026-11-28): UNIFORM over op 11-19, trained with the FIXED strict reward
+# (reward/reward_fn_fixed.py, eval/parser_fix.py). Matched to threshold_tau1_fixedreward_s0, which trained on
+# exactly op 11-19 (sampler_log: steps per level 11:2 12:2 13:3 14:5 15:3 16:11 17:17 18:10 19:47) in a moving
+# schedule. This arm trains on the same range uniformly from step 0, with no timing: the column-B counterpart of
+# rl_uniform_11_17.yaml (column A's tau=0.1 visited op 11-17). Same sampler class as the fixed band.
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - rl_base
+  - _self_
+
+data:
+  sampler:
+    method: fixed_band
+    method_kwargs: {levels: [11, 12, 13, 14, 15, 16, 17, 18, 19]}
+custom_reward_function:
+  path: ${oc.env:EDGE_REPO}/reward/reward_fn_fixed.py
+  name: compute_score_with_step_process
