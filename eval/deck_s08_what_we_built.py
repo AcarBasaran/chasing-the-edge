@@ -1,5 +1,7 @@
-"""Slide 8: what we built. The sampler is the one component we replace; verl's GRPO step is untouched.
-Columns A and B (the same loop; the columns differ only in the grader inside the reward).
+"""Slide 8 figure: what we built. The sampler is the one component we replace; verl's GRPO step is untouched.
+Columns A and B (the same loop; the columns differ only in the grader inside the reward). One visual element for the
+PowerPoint slide: no title, subtitle or footnote (the slide carries those); panel and box labels only. The canvas is
+the diagram's own extent (12.95 x 5.6 in) at true size, so 14 pt stays 14 pt at full slide width.
 
 Facts drawn (checked against the code and configs, 2026-11-29):
   * samplers/verl_adapter.py: plugs into verl's data.sampler hook (AbstractCurriculumSampler), no patching; every
@@ -20,18 +22,18 @@ from matplotlib.path import Path
 
 import deck_style as ds
 
-W, H = 13.33, 7.5
+X0, X1, Y0, Y1 = 0.25, 13.2, 0.85, 6.45     # the diagram's extent, in inches (1 data unit = 1 inch)
 HILITE = "#fff4c2"           # highlighter behind the one changed component
 GREY_BG, GREY_BOX = "#f3f4f6", "#eaecef"
 PHAT = r"$\hat{p}$"
 
 
 def main():
-    fig = ds.figure()[0]
+    fig = ds.figure(w=X1 - X0, h=Y1 - Y0)[0]
     fig.clf()
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W)
-    ax.set_ylim(0, H)
+    ax.set_xlim(X0, X1)
+    ax.set_ylim(Y0, Y1)
     ax.axis("off")
     r = fig.canvas.get_renderer()
 
@@ -47,11 +49,6 @@ def main():
         path = Path(pts, [Path.MOVETO] + [Path.LINETO] * (len(pts) - 1))
         ax.add_patch(FancyArrowPatch(path=path, arrowstyle="-|>", mutation_scale=20, color=color, lw=lw,
                                      joinstyle="miter", zorder=z))
-
-    ax.text(0.35, 7.25, "We change one thing: the batch sampler · columns A and B", fontsize=24, fontweight="bold",
-            color=ds.INK, va="top")
-    ax.text(0.35, 6.76, "Grey is verl's GRPO step, untouched. Within a column, two arms differ only in the level "
-                        "choice ③.", fontsize=16, color=ds.INK2, va="top")
 
     B0, T0 = 0.95, 6.35
     # ---- left: the sampler ------------------------------------------------------------------------------------
@@ -104,7 +101,7 @@ def main():
         arrow([(xc, ya), (xc, yb)], ds.INK, lw=2.0)
 
     # ---- right: verl, unchanged ---------------------------------------------------------------------------------
-    R0, R1 = 8.3, 13.0
+    R0, R1 = 8.3, 13.1
     box(R0, B0, R1 - R0, T0 - B0, GREY_BG, ds.MUTED, 1.4, ls=(0, (5, 3)), z=0)
     ax.text(R0 + 0.25, T0 - 0.17, "verl's GRPO step: unchanged", fontsize=19, fontweight="bold", color=ds.INK2,
             va="top")
@@ -148,10 +145,7 @@ def main():
     ax.text(xm + 0.22, (y_rew + y_probe) / 2, "rewards, by level", rotation=90, fontsize=14, color=ds.INK,
             ha="center", va="center")
 
-    ds.footer(fig, "Same in every arm: model, problem pool, reward, and 100 steps × 1,024 problems × 6 answers."
-                   "\nMoves need two measurements in a row; τ arms go down "
-                   "if p̂ < max(τ − 0.1, τ/2), the window if p̂ at k < 0.05.\nThe bandit (column A, backup) also probes "
-                   "every level, 4 problems each, every 25 steps, inside the same 1,024.")
+    ds.assert_inside(fig)
     for ext in ["png", "pdf"]:
         fig.savefig(ds.OUT / f"s08_what_we_built.{ext}", facecolor=ds.SURF)
     print(ds.OUT / "s08_what_we_built.png")

@@ -14,9 +14,11 @@ FILES = ["s02_reach_vs_reliability", "s03_the_paper", "s04_why_the_edge_matters"
 
 
 def main(width: int = 1000, cols: int = 3) -> None:
+    cell_h = round(width * 7.5 / 13.33)           # a 16:9 cell; each figure is scaled to fit inside it
     ims = [Image.open(ds.OUT / f"{f}.png").convert("RGB") for f in FILES]
-    ims = [i.resize((width, int(i.height * width / i.width))) for i in ims]
-    h = max(i.height for i in ims) + 40
+    ims = [i.resize((round(i.width * k), round(i.height * k)))
+           for i in ims for k in [min(width / i.width, cell_h / i.height)]]
+    h = cell_h + 40
     rows = (len(ims) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * width + (cols - 1) * 16, rows * h), "white")
     draw = ImageDraw.Draw(sheet)

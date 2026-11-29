@@ -6,6 +6,11 @@ per figure, direct labels in ink (never in the series colour), recessive grid, n
 Every title states its column: "column B", "column A", or "columns A and B".
 Outputs go to results/deck/ (new path; the older figures in results/ stay as they are).
 
+FROM 2026-11-29 (Acar builds the slides in PowerPoint): a new figure is ONE visual element. No figure title, no
+subtitle, no footnote paragraph (do not call title() or footer()); axis labels and in-figure annotations only. The
+slide carries the title, the column and the notes. Size the canvas to its place on the slide so 14 pt stays 14 pt,
+and call assert_inside(fig) before saving so no text clips at the edge. (s03_the_paper, s08_what_we_built.)
+
     import deck_style as ds          (with eval/ on sys.path)
     fig, ax = ds.figure();  ds.title(ax, "Where each sampler trained", "B");  ds.save(fig, "s09_staircase")
 """
@@ -155,6 +160,21 @@ def title(ax, text: str, column: str, sub: str | None = None) -> None:
 
 def footer(fig, text: str) -> None:
     fig.text(0.012, 0.012, text, fontsize=14, color=INK2, ha="left", va="bottom")
+
+
+def assert_inside(fig, tol_px: float = 1.0) -> None:
+    """Fail if any visible text sticks out of the canvas (it would be clipped in the PNG and on the slide)."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    W, H = fig.bbox.width, fig.bbox.height
+    bad = []
+    for t in fig.findobj(matplotlib.text.Text):
+        if not t.get_visible() or not t.get_text().strip():
+            continue
+        b = t.get_window_extent(r)
+        if b.x0 < -tol_px or b.y0 < -tol_px or b.x1 > W + tol_px or b.y1 > H + tol_px:
+            bad.append(f"{t.get_text()[:40]!r} at x {b.x0:.0f}-{b.x1:.0f}, y {b.y0:.0f}-{b.y1:.0f} (canvas {W:.0f}x{H:.0f})")
+    assert not bad, "text outside the canvas:\n  " + "\n  ".join(bad)
 
 
 def save(fig, name: str, footer_room: float = 0.04) -> Path:
