@@ -20,11 +20,14 @@ difficulty (op 11–14) for the whole run. We replace the fixed band with sample
 every batch as the model learns, keeping everything else identical. Reproducing the paper, we found that its
 grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
 training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
-both ways. **An adaptive sampler finds the right range of difficulty without being told; once you know the
-range, sampling it uniformly from step 0 does as well and keeps reliability.** With the fixed grader, a threshold
+both ways. **An adaptive sampler finds the right range of difficulty without being told. Once you know the
+range, sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb
+gets there much sooner.** With the fixed grader, a threshold
 sampler with target success rate 0.1 climbs to op 19 and newly solves 115 of 204 hard problems the base model never
 solved, against 59 for the paper's band. A control that samples the same levels (op 11–19) uniformly from step 0
-newly solves 113: the climb itself adds 4% of the gain (+2 problems, p = 0.80), against 18% with the paper's grader.
+newly solves 113: by the end the climb adds only 4% of the gain (+2 problems, p = 0.80; 18% with the paper's
+grader). It gets there much sooner: at step 25 the climbing sampler has newly solved 73 against the control's 47
+(p < 0.001), already more than the paper's band after all 100 steps; the gap is +10 at step 50 and gone by step 75.
 Same levels and compute, only the order differs, and the order costs reliability: against the fixed band the
 control loses 0.9 points of medium-set pass@1 and the climbing sampler 8.3. The control's range was chosen after
 seeing the climbing run, so finding the range is the sampler's contribution. Every sampler that reaches op 16 or
@@ -43,10 +46,11 @@ seed per arm with the fixed grader.
    about half of every test set, in the training reward and in the evaluation. We fixed it and ran every arm
    twice: as published (column A, the reproduction) and fixed (column B, the main result). Normal problems,
    which both graders score identically, compare the two directly.
-2. **An adaptive sampler finds the right range; uniform over that range does as well and keeps reliability.**
-   With the fixed grader, uniform sampling over τ=0.1's levels (op 11–19) from step 0 newly solves 113 hard problems
-   against τ=0.1's 115. The climb adds 4% of τ=0.1's gain over the fixed band (18% with the paper's grader). The
-   control loses 0.9 points of medium reliability against the fixed band; τ=0.1 loses 8.3.
+2. **An adaptive sampler finds the right range; uniform over that range ends as well and keeps reliability, but
+   the climb gets there much sooner.** With the fixed grader, uniform sampling over τ=0.1's levels (op 11–19) from
+   step 0 newly solves 113 hard problems against τ=0.1's 115: at the end the climb adds 4% of τ=0.1's gain over the
+   fixed band (18% with the paper's grader). At step 25 it is worth +26 (73 vs 47, p < 0.001), at step 50 +10, by
+   step 75 nothing. The control loses 0.9 points of medium reliability against the fixed band; τ=0.1 loses 8.3.
 3. **Every sampler that reaches op 16 roughly doubles the band.** τ=0.3, τ=0.1 and the window newly solve 109–120
    of 204 hard problems against the fixed band's 59; the three are close and one seed cannot order them. The τ=0.1
    sampler's lead on normal problems is the same with and without the bug (+36 and +35).
@@ -574,15 +578,16 @@ a quarter of the compute, τ=0.1 has newly solved 54 hard problems, more than th
 steps, while the control has 33. The control catches up by step 50. **In column A the climb buys
 compute-efficiency; final quality comes mostly from the range.** Seed 0 alone gives 63 / 24 / 13%.
 
-**Column B (seed 0): the climb adds 4%.** Splitting τ=0.1's gain of 56 hard problems over the fixed band:
+**Column B (seed 0): the climb adds 4% by step 100, but gets there much sooner.** Splitting τ=0.1's gain of 56 hard problems over the fixed band:
 harder problems at all (uniform 2–20) 42 (75%), the right range (op 11–19) 12 (21%), the climb 2 (4%). On normal
 problems 77 / 20 / 3%; on op 18–20 69 / 31 / 0%. τ=0.1 and the control newly solve 115 vs 113 (9 vs 7 problems
 only one of them solves, p = 0.80) and 44 vs 44 at op 18–20. **An adaptive sampler finds the right range without
-being told; once you know the range, uniform over it does as well and keeps reliability**: against the fixed band
+being told; once you know the range, uniform over it does as well by step 100 and keeps reliability**: against the fixed band
 the control loses 0.9 points of medium pass@1 and τ=0.1 8.3, and hard pass@1 is 0.314 vs 0.278. The right range
 matters beyond harder problems at all: control 113 vs uniform 101 (16 vs 4, p = 0.01). Caveats: the control's
-range was chosen from τ=0.1's run, so its share is an optimistic estimate; one seed; and with no column-B checkpoints of
-the control we cannot say whether the climb is still faster early on, as it was in column A.
+range was chosen from τ=0.1's run, so its share is an optimistic estimate; one seed. **The climb is still faster
+early on, as in column A:** at step 25 τ=0.1 has newly solved 73 hard problems against the control's 47 (28 vs 2
+problems only one of them solves, p < 0.001) and the fixed band's 37; +10 at step 50 (p = 0.06); +2 at step 75.
 
 Column A also tested headroom directly: neither τ=0.1 nor the fixed band trained on op 18–20, but uniform did,
 with 16% of its prompts there. τ=0.1 still newly solves 27.7 ± 0.6 of those 102 problems against uniform's
@@ -625,7 +630,7 @@ The grading bug also overturned five conclusions of our earlier draft, all reach
 | τ=0.5, with the most informative gradient, learns nothing new | it climbs to op 15 and newly solves 88 (§6.5) |
 | a level's success rate tops out near 0.5, so p = 0.5 is the ceiling | op 11 levels off at 0.86 (§6.6) |
 | τ=0.3 is no better than the fixed band (51 vs 48) | it newly solves 109 and has the best hard-set reliability (one seed); the best balance among the samplers, not overall (§6.4) |
-| the climb itself adds 18% of τ=0.1's gain | 4% (+2 problems, p = 0.80); uniform over the range does as well and keeps reliability (§6.8) |
+| the climb itself adds 18% of τ=0.1's gain | 4% at step 100 (+2 problems, p = 0.80), but +26 at step 25 (p < 0.001): uniform over the range ends as well and keeps reliability; the climb gets there sooner (§6.8) |
 
 The comparison that survived, τ=0.1 against the fixed band on normal problems (§6.2), is the one that does not
 depend on where the grader puts the edge.

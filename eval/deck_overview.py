@@ -9,7 +9,8 @@ import deck_style as ds
 FILES = ["s02_reach_vs_reliability", "s03_the_paper", "s04_why_the_edge_matters", "s05_grading_bug",
          "s06_grading_not_learning", "s07_edge_above_band", "s08_what_we_built", "s09_staircase",
          "s10_every_climber_doubles", "s11_steps_vs_reach", "s12_depth_costs_reliability", "s13_where_levels_learn",
-         "s14_range_vs_climb", "backup_every_arm", "backup_left_early", "backup_bandit_q",
+         "s14_range_vs_climb", "s15_success_by_level",
+         "timeline_table_B", "backup_every_arm", "backup_left_early", "backup_bandit_q",
          "backup_informative_over_training"]
 
 

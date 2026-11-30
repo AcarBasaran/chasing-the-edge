@@ -39,11 +39,14 @@ fixed band with samplers that choose the difficulty of every batch, keeping mode
 identical. Reproducing the paper, we found that its grader rejects almost every correct answer to
 equation-style problems, about half of every test set, in both the training reward and the evaluation; we
 fixed it and ran every arm both ways.
-\textbf{An adaptive sampler finds the right range of difficulty without being told; once you know the range,
-sampling it uniformly from step 0 does as well and keeps reliability.} With the fixed grader, a threshold sampler
+\textbf{An adaptive sampler finds the right range of difficulty without being told. Once you know the range,
+sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb gets
+there much sooner.} With the fixed grader, a threshold sampler
 ($\tau=0.1$) climbs to op 19 and newly solves 115 of 204 hard problems the base model never solved, against 59 for
-the paper's band. A control that samples the same levels (op 11--19) uniformly from step 0 newly solves 113: the
-climb itself adds 4\% of the gain (+2 problems, $p=0.80$), against 18\% with the paper's grader. Same levels and
+the paper's band. A control that samples the same levels (op 11--19) uniformly from step 0 newly solves 113: by
+the end the climb adds only 4\% of the gain (+2 problems, $p=0.80$; 18\% with the paper's grader). It gets there
+much sooner: at step 25 the climbing sampler has newly solved 73 against the control's 47 ($p<0.001$), already more
+than the paper's band after all 100 steps; the gap is +10 at step 50 and gone by step 75. Same levels and
 compute, only the order differs, and the order costs reliability: against the fixed band the control loses 0.9
 points of medium-set pass@1, the climbing sampler 8.3. The control's range was chosen after seeing the climbing
 run, so finding the range is the sampler's contribution. Every sampler that reaches op 16 or beyond roughly doubles
@@ -425,12 +428,13 @@ consistent on the whole hard set (17 vs.\ 5 problems, $p=0.017$) and not signifi
 $p=0.11$). At step 25 \tauone\ has already newly solved 54 hard problems, more than the fixed band's 48 after 100 steps,
 while the control has 33 and catches up by step 50: in column A the climb buys compute-efficiency, and final
 quality comes mostly from the range. Seed 0 alone
-gives 63 / 24 / 13\%. \textbf{Column B (seed 0): the climb adds 4\%.} Of \tauone's gain of 56, harder problems at
+gives 63 / 24 / 13\%. \textbf{Column B (seed 0): the climb adds 4\% by step 100, but gets there much sooner.} Of \tauone's gain of 56, harder problems at
 all account for 42 (75\%), the right range (op 11--19) for 12 (21\%), and the climb for 2 (4\%; 9 vs.\ 7 problems,
 $p=0.80$; 44 vs.\ 44 at op 18--20). \textbf{An adaptive sampler finds the right range without being told; once you
-know the range, uniform over it does as well and keeps reliability} (medium $-0.9$ vs.\ $-8.3$ against the band).
-The control's range is chosen in hindsight, so its share is an optimistic estimate, and we have no column-B checkpoints of
-it, so whether the climb is still faster early on is unmeasured. Column A also tested headroom directly: neither
+know the range, uniform over it does as well by step 100 and keeps reliability} (medium $-0.9$ vs.\ $-8.3$ against the band).
+The control's range is chosen in hindsight, so its share is an optimistic estimate. The climb is still faster early on,
+as in column A: at step 25 \tauone\ has newly solved 73 against the control's 47 (28 vs.\ 2 problems, $p<0.001$) and
+the fixed band's 37; +10 at step 50 ($p=0.06$); +2 at step 75. Column A also tested headroom directly: neither
 \tauone\ nor the fixed band trained on op 18--20, but uniform did, with 16\% of its prompts there. \tauone\ still
 newly solves $27.7\pm0.6$ of those 102 problems against uniform's $20.0\pm1.0$ (15 vs.\ 2 problems, $p=0.002$):
 97\% of uniform's groups at op 18--20 had no gradient.
@@ -473,7 +477,7 @@ earlier claim (column A) & with the fixed grader (column B) \\
 \taufive, with the most informative gradient, learns nothing new & it climbs to op 15 and newly solves 88 \\
 a level tops out near $p=0.5$, so 0.5 is the ceiling & op 11 levels off at 0.86 \\
 \tauthree\ is no better than the fixed band (51 vs.\ 48) & it newly solves 109; best balance among the samplers, not overall \\
-the climb adds 18\% of \tauone's gain & 4\%; uniform over the range does as well \\
+the climb adds 18\% of \tauone's gain & 4\% at step 100, but +26 at step 25; uniform ends as well \\
 \bottomrule
 \end{tabular}
 \caption{Conclusions of our earlier draft that the fixed grader overturned.}
