@@ -1,4 +1,4 @@
-# Chasing the Edge: Adaptive Difficulty for GRPO
+# Chasing the Edge: Adaptive Difficulty for RL on Reasoning Language Models
 
 > Longer working draft in Markdown. Sections follow the course's required structure (Abstract, Problem, Related
 > work, Methodology, Experimental evaluation, Preliminary results, overview figure). The submitted version is
@@ -24,8 +24,8 @@ right range of difficulty without being told. Once you know the range, sampling 
 well by the end of training and keeps reliability, but the climb gets there much sooner.** With the fixed grader, a
 threshold sampler newly solves 115 of 204 hard problems the base model never solved, against 59 for the paper's
 band. A control that samples the same levels, chosen in hindsight, uniformly from step 0 reaches 113 by step 100,
-but has 47 at step 25 against the climb's 73 (p < 0.001). Climbing deeper costs reliability, and two conclusions we
-drew with the paper's grader were artefacts of the bug.
+but has 47 at step 25 against the climb's 73 (p < 0.001). Climbing deeper costs reliability, and the bug overturned
+five conclusions of our earlier draft.
 
 **Contributions.**
 
