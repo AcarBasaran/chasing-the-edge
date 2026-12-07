@@ -1,8 +1,8 @@
 # Chasing the Edge: Adaptive Difficulty for GRPO
 
-> Working draft in Markdown. Sections follow the course's required structure (Abstract, Problem, Related work,
-> Methodology, Experimental evaluation, Preliminary results, overview figure). Conversion to the LaTeX template and
-> trimming to 4–6 pages come after the prose edits.
+> Longer working draft in Markdown. Sections follow the course's required structure (Abstract, Problem, Related
+> work, Methodology, Experimental evaluation, Preliminary results, overview figure). The submitted version is
+> report/main.tex: the course template (comp550.sty), 6 pages plus references, abstract identical to the one below.
 
 **COMP550 progress report** · Eren Acar Basaran, Turan Berke Yakarer · draft of 2026-11-28, due Dec 12
 
@@ -14,30 +14,18 @@ multiple comparisons. Source tables: docs/results_fixed_reward.md (column B), do
 
 ## Abstract
 
-Zhang, Neubig and Yue (2025) show that reinforcement learning gives a small language model genuinely new
-reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one band of
-difficulty (op 11–14) for the whole run. We replace the fixed band with samplers that choose the difficulty of
-every batch as the model learns, keeping everything else identical. Reproducing the paper, we found that its
-grader rejects almost every correct answer to equation-style problems, about half of every test set, in both the
-training reward and the evaluation: it reads letters inside words as variables. We fixed it and ran every arm
-both ways. **An adaptive sampler finds the right range of difficulty without being told. Once you know the
-range, sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb
-gets there much sooner.** With the fixed grader, a threshold
-sampler with target success rate 0.1 climbs to op 19 and newly solves 115 of 204 hard problems the base model never
-solved, against 59 for the paper's band. A control that samples the same levels (op 11–19) uniformly from step 0
-newly solves 113: by the end the climb adds only 4% of the gain (+2 problems, p = 0.80; 18% with the paper's
-grader). It gets there much sooner: at step 25 the climbing sampler has newly solved 73 against the control's 47
-(p < 0.001), already more than the paper's band after all 100 steps; the gap is +10 at step 50 and gone by step 75.
-Same levels and compute, only the order differs, and the order costs reliability: against the fixed band the
-control loses 0.9 points of medium-set pass@1 and the climbing sampler 8.3. The control's range was chosen after
-seeing the climbing run, so finding the range is the sampler's contribution. Every sampler that reaches op 16 or
-beyond roughly doubles the band (109–120 newly solved); the three are close and one seed cannot order them. On
-normal problems, which both graders score identically, the τ=0.1 sampler's lead over the fixed band is the same
-with and without the bug (+36 and +35 problems), so the core result does not depend on it. Two conclusions we drew
-with the paper's grader were artefacts. The sampler with the most informative gradient (τ=0.5) does learn new
-problems (88, not 0). And levels do not top out near a success rate of 0.5 (op 11 reaches 0.86). An
-improvement-rate bandit, run with the paper's grader only, fails because the level it trains rewards itself. One
-seed per arm with the fixed grader.
+Zhang, Neubig and Yue (2025) show that reinforcement learning (RL) with GRPO gives a small language model
+genuinely new reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one
+difficulty band for the whole run. The edge moves as the model learns. We extend their method by replacing the
+fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
+identical. Reproducing the paper, we found that its grader rejects almost every correct answer to equation-style
+problems, about half of every test set; we fixed it and ran every arm both ways. **An adaptive sampler finds the
+right range of difficulty without being told. Once you know the range, sampling it uniformly from step 0 does as
+well by the end of training and keeps reliability, but the climb gets there much sooner.** With the fixed grader, a
+threshold sampler newly solves 115 of 204 hard problems the base model never solved, against 59 for the paper's
+band. A control that samples the same levels, chosen in hindsight, uniformly from step 0 reaches 113 by step 100,
+but has 47 at step 25 against the climb's 73 (p < 0.001). Climbing deeper costs reliability, and two conclusions we
+drew with the paper's grader were artefacts of the bug.
 
 **Contributions.**
 

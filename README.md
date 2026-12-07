@@ -308,8 +308,9 @@ Column B on normal problems only: 77 / 20 / 3%; on op 18–20: 69 / 31 / 0%.
 * **Deck (Dec 3):** [docs/slides_outline_v2.md](docs/slides_outline_v2.md), 15 slides built on column B with
   column A as the reproduction. Figures are rebuilt in one pass once the control lands; the old figures in
   `results/` (staircase, hard_by_level, timeline table, S-curve) are column A.
-* **Report (Dec 6):** [report/main.tex](report/main.tex), build with `report/build.sbatch`. Currently 8 pages
-  against a 6-page limit; being cut.
+* **Report (due Dec 12):** [report/main.tex](report/main.tex), in the course template (`comp550.sty`), build with
+  `report/build.sbatch`. 6 pages plus references. Figures are slots for PNGs from `results/deck/` (see the comment
+  at the top of main.tex).
 * **Longer write-ups:** [docs/progress_report.md](docs/progress_report.md) (the report in Markdown),
   [docs/claims_changelog.md](docs/claims_changelog.md) (every claim we changed and why).
 
