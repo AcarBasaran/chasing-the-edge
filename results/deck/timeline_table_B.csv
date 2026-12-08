@@ -1,0 +1,5 @@
+step,tau1,control,fixed_band,tau1_minus_control,only_tau1,only_control,sign_p,phase
+25,73,47,37,26,28,2,8.67992639541626e-07,"climbing, at op 16"
+50,106,96,47,10,17,7,0.06391465663909912,"climbing, at op 18"
+75,111,109,54,2,12,10,0.8318119049072266,reached op 19 at step 54
+100,115,113,59,2,9,7,0.803619384765625,stalled at op 19
