@@ -297,14 +297,16 @@ in points against the fixed band of column B.}
 \label{tab:main}
 \end{table*}
 
-% ===== FIGURE SLOT 3 (where each sampler went): results/deck/s09_staircase.png =====
-\begin{figure*}[t]
+% ===== FIGURE SLOT 3 (where each sampler went): results/deck/s09_staircase_column.png =====
+% Column-width, decluttered redraw of slide 9 (eval/report_s09_staircase.py); the slide version is s09_staircase.png.
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{s09_staircase.png}
-\caption{Level trained at every step, seed 0. Solid: column B (fixed grader); faded: column A (paper's grader). The
-fixed band stays on op 11--14 (shaded); every adaptive arm leaves it, and lower $\tau$ climbs higher.}
+\includegraphics[width=\columnwidth]{s09_staircase_column.png}
+\caption{Level trained at every step, column B, seed 0. The fixed band stays on op 11--14 (shaded); every adaptive
+arm leaves it, and lower $\tau$ climbs higher. The window is drawn at its centre level $k$ (it trains $k{-}1$, $k$,
+$k{+}1$ at 25/50/25\%). Column A's levels are in Table~\ref{tab:main}.}
 \label{fig:staircase}
-\end{figure*}
+\end{figure}
 
 Table~\ref{tab:main} gives the hard-set results of every arm and Figure~\ref{fig:staircase} where each sampler
 went. \textbf{On normal problems, which both graders score identically, \tauone\ newly solves 36 more hard
@@ -313,7 +315,7 @@ the look-ahead window's lead is the same too ($+38$ and $+39$). Neither lead dep
 did: in column A \tauthree\ and \taufive\ stopped at op 14 and op 11, the first levels whose success rate could not reach their trigger $\tau+\delta$, and did no better than the
 fixed band; with the fixed grader \tauthree\ roughly doubles it (109).
 
-\subsection{Every sampler that reaches op 16 roughly doubles the band}
+\subsection{Climbing to op 16 roughly doubles the band}
 \label{sec:depth}
 
 \textbf{How many hard problems an arm newly solves rises with how far it climbs, steeply up to op 16 and barely
@@ -323,9 +325,9 @@ goes 59, 88, 109, 115, 120: op 14 $\to$ 16 adds 50 problems, op 16 $\to$ 20 adds
 arms are close and one seed cannot order them}: counting problems only one arm of a pair solves, window vs.\
 \tauone\ 8 vs.\ 3 ($p=0.23$), \tauone\ vs.\ \tauthree\ 14 vs.\ 8 ($p=0.29$), window vs.\ \tauthree\ 16 vs.\ 5
 ($p=0.03$, about 0.08 after Bonferroni); the range control (113) sits in the same group. Our sampler does not
-win; reaching op 16 does. Training time on hard levels predicts reach better than the highest level touched: over
-the seven column-B arms the rank correlation with steps at op $\ge15$ is $+0.93$ ($p=0.003$), with the highest
-level $+0.71$ (uniform op 2--20 touches op 20 but newly solves 101).
+win; time spent at op $\ge15$ does: over the seven column-B arms the rank correlation of reach with steps at op
+$\ge15$ is $+0.93$ ($p=0.003$), with the highest level touched only $+0.71$ (uniform op 2--20 touches op 20 but
+newly solves 101).
 
 \subsection{\texorpdfstring{\tauthree\ vs.\ \tauone}{tau=0.3 vs. tau=0.1}: climbing deeper costs reliability}
 \label{sec:depthcost}
@@ -364,15 +366,18 @@ same compute but keeps op 11--14 in every batch, ends $-0.9$ on medium and $+19.
 \tauone\ B left op 11--14 early rather than forgetting it: its medium normal-problem pass@1 rises at every
 checkpoint after step 12 (0.53, 0.64, 0.68, 0.73).
 
-% ===== FIGURE SLOT 4 (reach against reliability): results/deck/s02_reach_vs_reliability.png =====
-\begin{figure*}[t]
+% ===== FIGURE SLOT 4 (reach against reliability): results/deck/s02_reach_vs_reliability_column.png =====
+% Column-width, decluttered redraw of slide 2 (eval/report_s02_reach_vs_reliability.py); slide: s02_reach_vs_reliability.png.
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{s02_reach_vs_reliability.png}
-\caption{Reach against reliability, column B, seed 0. Every sampler that climbs past the band gains reach and loses
-some reliability; the range control, whose levels were
-chosen after seeing \tauone's run, keeps the band's reliability with \tauone's reach.}
+\includegraphics[width=\columnwidth]{s02_reach_vs_reliability_column.png}
+\caption{Reach (hard problems newly solved, of 204; the base model solves none) against reliability (medium
+pass@1), column B, seed 0; up and to the right is better. Every sampler that climbs past the band gains reach and
+loses some reliability. The range control, whose levels were chosen after seeing \tauone's run, reaches $+54$
+problems over the band for $-0.9$ points; climbing the same levels in order (\tauone) adds 2 more problems and costs
+7.4 points. Column A's widest three-seed spread is 4 problems and 0.7 points.}
 \label{fig:tradeoff}
-\end{figure*}
+\end{figure}
 
 \textbf{Reach against reliability} (Figure~\ref{fig:tradeoff}). Up to \tauthree, reach is cheap ($+50$ problems
 for $-2.6$ points of medium pass@1); past it, \tauone\ adds 6 more for $-5.8$. The range control beats \tauthree\ on both
@@ -382,16 +387,15 @@ axes (113 problems, $-0.9$), though its range was chosen in hindsight.
 \label{sec:range}
 
 \tauone\ differs from the fixed band in two ways: it trains on a different range of levels, and it visits them in
-order. The range control has the range without the climb. \textbf{Column B (seed 0): the climb adds 4\% by step
-100, but gets there much sooner.} Of \tauone's gain of 56 hard problems over the fixed band, harder problems at all
-(uniform op 2--20) account for 42 (75\%), the right range (op 11--19) for 12 (21\%), and the climb for 2 (4\%; 9 vs.\
-7 problems only one of the two solves, $p=0.80$). \textbf{An adaptive sampler finds the
-right range without being told; once you know the range, uniform over it does as well by step 100 and keeps
-reliability} (medium $-0.9$ vs.\ $-8.3$ against the band). The control's range is chosen in hindsight, so its share
-is an optimistic estimate of what a range chosen in advance would achieve. The climb is faster early on: at step 25
-\tauone\ has newly solved 73 against the control's 47 (28 vs.\ 2 problems, $p<0.001$) and the fixed band's 37,
-already more than the fixed band's 59 after all 100 steps; the gap is $+10$ at step 50 ($p=0.06$) and $+2$ at step
-75. \textbf{Column A (3 seeds)} splits the gain of 47 as 64 / 18 / 18\%: the climb's final margin over the control
+order. The range control has the range without the climb. \textbf{Column B (seed 0): the climb gets there much
+sooner, but adds 4\% by step 100.} At step 25 \tauone\ has newly solved 73 against the control's 47 (28 vs.\ 2
+problems, $p<0.001$) and the fixed band's 37, already more than the fixed band's 59 after all 100 steps; the gap is
+$+10$ at step 50 ($p=0.06$) and $+2$ at step 75. By step 100, of \tauone's gain of 56 hard problems over the fixed
+band, harder problems at all (uniform op 2--20) account for 42 (75\%), the right range (op 11--19) for 12 (21\%),
+and the climb for 2 (4\%; 9 vs.\ 7 problems only one of the two solves, $p=0.80$). \textbf{An adaptive sampler
+finds the right range without being told; once you know the range, uniform over it does as well by step 100 and
+keeps reliability} (medium $-0.9$ vs.\ $-8.3$ against the band). The control's range is chosen in hindsight, so its
+share is an optimistic estimate of what a range chosen in advance would achieve. \textbf{Column A (3 seeds)} splits the gain of 47 as 64 / 18 / 18\%: the climb's final margin over the control
 is small but consistent (17 vs.\ 5 problems, $p=0.017$), and at step 25 \tauone\ has 54 against the control's 33.
 
 \subsection{Other findings}
