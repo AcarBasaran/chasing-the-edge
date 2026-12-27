@@ -1,14 +1,18 @@
 # Bandit v2: corrected account of the old bandit, design of the new arms (2026-12-13)
 
-Branch `sampler/bandit-v2`. Status: design approved by Acar 2026-12-13; mock first; **no GPU run until Acar
-approves after the mock.** The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
+Branch `sampler/bandit-v2`. Status: design approved by Acar 2026-12-13; mock done 2026-12-13 (section 4);
+**Stage 1 approved 2026-12-27**: one seed each of bandit-exp3, bandit-exp3-cap and the old bandit under the
+fixed grader (section 5, whose reading was written and committed before the jobs started). Seeds only after
+Acar has seen Stage 1. The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
 own arm.
 
 ## 1. What actually happened to the old bandit (correction for the final report)
 
 The submitted progress report (§5.7 and "Changes since the proposal") says the bandit spends rollouts on probes
 that the threshold sampler no longer needs. **That overstates the probe cost.** From the three paper-grader run
-logs (`outputs/runs/bandit_s{0,1,2}/sampler_log.jsonl`):
+logs (`outputs/runs/bandit_s{0,1,2}/sampler_log.jsonl`, deleted in the 2026-12-23 scratch reset; the same numbers
+follow from the derived tables kept in home: `results/bandit_q.csv`, `results/bandit_phases.csv`,
+`results/sampler_levels.csv`):
 
 * **Probes cost 0.30% of the budget, and were trained on.** 4 probe steps (0, 25, 50, 75) x 4 prompts x 19 levels
   = 304 of 102,400 prompts. Probe prompts are ordinary members of the training batch
@@ -18,7 +22,8 @@ logs (`outputs/runs/bandit_s{0,1,2}/sampler_log.jsonl`):
 * **The first quarter of the run is uniform over op 2-20.** All Q = 0 until step 25 and ties are broken at
   random for every prompt, so steps 0-24 sample uniformly; 47% of those prompts went to op 2-10 (base success
   >= 0.59), about 12% of the whole run's budget.
-* **Argmax is winner-take-all.** From step 26 the greedy level gets ~90% of every batch (909-951 of 1,024 prompts).
+* **Argmax is winner-take-all.** From step 26 the greedy level gets ~90% of every batch (900-957 of 1,024 prompts
+  across the three seeds; 909-951 in seed 2).
   op 15+ gets 3.2% of prompts after the first update, exactly the epsilon floor; the greedy choice was never
   op 15+ (0 of 72 steps, all seeds).
 * **The decisions were inside the measurement noise.** At a probe step, levels other than the greedy one are
@@ -125,3 +130,108 @@ Reading:
 * Mock limits: it cannot show the reliability cost (op 11-14 reach their ceilings in every arm, because
   training harder levels fully helps easier ones, k_dn ~1), and its reach is a success rate, not newly-solved
   counts. It is fitted to the same seven runs, so it can only say what follows from their dynamics.
+
+## 5. Stage 1: pre-registered reading (written 2026-12-27, committed before any Stage 1 job started)
+
+Approved by Acar 2026-12-27. One seed (0) per arm, fixed grader, the same budget as every arm (100 steps x 1,024
+prompts x 6 answers, probes inside the batch), one pinned commit, one A40 per run, about 27 GPU-h with evals.
+Seeds come only after Acar has seen what the arms do.
+
+| run id | config | differs from |
+|---|---|---|
+| `bandit_fixedreward_s0` | `rl_bandit_fixedreward.yaml` | column-A `bandit_s0` in the reward only |
+| `bandit_exp3_fixedreward_s0` | `rl_bandit_exp3_fixedreward.yaml` | the old bandit under B in the design (mechanics) |
+| `bandit_exp3_cap_fixedreward_s0` | `rl_bandit_exp3_cap_fixedreward.yaml` | bandit-exp3 in the cap only |
+
+### 5.1 Measures, fixed now
+
+Behaviour, from `sampler_log.jsonl` (`chosen` = prompts per level each step; the **top level** of a step is the
+level with the most prompts, ties going to the lower level):
+* **op 15+ share**: share of prompts at op >= 15 over steps 50-99. The floors are 3.2% for the old bandit
+  (epsilon spread over 19 levels) and 6% for the new arms (1% x 6 arms).
+* **End level**: median top level over steps 90-99.
+* **Locked**: top level in op 11-14 at >= 80% of steps 25-99, and op 15+ share < 20%.
+* **Drifted back**: not locked; the top level was >= 15 for >= 5 consecutive steps at some point; end level <= 13.
+* **Climbed**: not locked; end level >= 15.
+* **Wandered**: anything else (described, not classified further).
+
+Outcomes, from pass@128 with the fixed grader, the columns of the report's main table (column B):
+* **Newly solved**: hard-set problems (op 15-20, 204 problems) at 0/128 for the base model and > 0/128 after.
+* **op 18-20 newly solved**: how far up the gain reaches.
+* **Medium pass@1 vs the fixed band (B)**, in points: the reliability cost.
+* The grader-independent "normal newly" count, as a check.
+
+References (column B, seed 0; newly solved / op 18-20 / medium vs band): fixed band 59 / 8 / -; tau=0.5
+88 / 16 / -1.9; uniform op 2-20 101 / 33 / -4.2; tau=0.3 109 / 32 / -2.6; range control 113 / 44 / -0.9;
+tau=0.1 115 / 44 / -8.3; window 120 / 46 / -8.9. The old bandit under the paper grader (column A): 41
+(3 seeds 40.7 +/- 3.5), against the band's 48.
+
+**Noise rule.** Stage 1 is one seed per arm, and the column-B references are also one seed each. In column A's
+three-seed arms the hard newly-solved count varies by at most 7 between seeds (tau=0.1 94/94/97, old bandit
+41/37/44, uniform 77/78/79, range control 88/84/87). So a difference of **<= 8 counts as no difference, 9-15 as
+suggestive (needs seeds), > 15 as likely real (still to be confirmed with seeds)**. tau=0.1 and tau=0.3 differ by
+6 in column B, so they are one group: **"close to tau=0.1/0.3" means 101-123 newly solved.** "Nearer the band"
+means <= 80 (the midpoint between the band's 59 and the group's 101).
+
+### 5.2 bandit-exp3-cap
+
+Prediction (mock): it climbs to op 17-19 with about 95% of its prompts at op 15+, and its mock reach equals
+tau=0.1's. On the real model: newly solved in the tau group (101-123), medium cost between tau=0.3's and
+tau=0.1's.
+
+| outcome | what we conclude |
+|---|---|
+| **Climbs, newly solved 101-123: close to tau=0.1/0.3** (the prediction) | The cap does the work. "Stop paying a level once its success passes 0.3" is a threshold rule in bandit form, and a learning-progress bandit with it lands where the threshold samplers land. For the report: the edge-tracking result does not depend on the sampler family, and the bandit adds machinery, not reach. We do not claim the bandit beats the threshold. If its medium cost is >= 3 points smaller than tau=0.1's (it keeps a 1% floor on op 11-14 and spreads its batch), add "same reach, smaller reliability cost" as suggestive, pending seeds. |
+| **Beats them: newly solved >= 124** (more than 8 above tau=0.1; would also top the window's 120) | Suggestive at 124-130, likely real from 131, but one seed against one seed either way. The candidate explanation: spreading the batch over several hard levels in proportion to progress beats concentrating on one level. Before claiming it we need seeds of this arm and of tau=0.1 under the fixed grader (tau=0.1's B number is also one seed). First check that the gain sits at op 15-20 and not in one level. |
+| **Stuck anyway: locked, or newly solved <= 80** | The mock got the real dynamics wrong, and a progress bandit with correct mechanics and a cap still does not find the edge in 100 steps. The log says which mechanism: (i) the higher levels show no measurable slope (their success stays near 0 on the 60 floor answers a step until spill-over arrives) while the trained level stays below 0.3, so the cap never fires; or (ii) the slope estimates are noise-dominated and the weights random-walk. Either way the report says the threshold sampler's success-rate signal is more robust than a learning-progress signal at this budget, and names the measured reason. That is a negative result about the bandit family, not a bug. |
+| In between (81-100, not locked) | Partial. Describe where it trained; no claim either way until seeds. |
+
+### 5.3 bandit-exp3
+
+Prediction (mock): it never fully locks and spreads its batch (about 58% at op 15+), with the top level
+wandering over op 13-17 and newly solved near tau=0.3 under the fitted transfer. If self-reward is strong (mock
+k_up 0.1), it drifts back to op 12-13 (4 of 5 seeds) and falls below tau=0.3.
+
+| outcome | what we conclude |
+|---|---|
+| **Climbs or spreads without drifting back, newly solved 101-123** | The old bandit's failure was mechanical (section 1): three updates per run, argmax, 12% of the budget on op 2-10. Fixing those is enough; the self-reward bias exists but softmax dilutes it on the real model. The cap is then not needed for reach, and exp3 vs cap is compared on medium cost and op 18-20 depth. |
+| **Drifts back to op 12-13** (as in the strong-self-reward mock), newly solved between the band and the tau group (about 60-100) | The self-reward pull is real: a level rises because it is trained, so a learning-progress reward keeps paying the level being trained. Graves's prediction gain is also a self-progress signal, and on a moving edge such a signal favours whatever is being trained. If the cap arm climbs at the same time, the cap is the ingredient that matters (a one-variable comparison, like tau=0.3 vs tau=0.1). That is the cleanest bandit result we could get, and the first to confirm with seeds. |
+| **Locks on op 12-14 like the old bandit** (locked; op 15+ share near the 6% floor) | Fixing the mechanics does not fix the bandit: the self-reward dominates. Then section 1's "mostly mechanical" wording is wrong, and the final report must say "both the mechanics and the reward": the old bandit would have locked in with any update rule. |
+| **Beats the tau group (>= 124)** | As for the cap: suggestive, and needs seeds of exp3 and of tau=0.1 under B. |
+| Wanders, newly solved 81-100 | Partial, like tau=0.5 (88). Describe; no claim until seeds. |
+
+### 5.4 The old bandit under the fixed grader
+
+Prediction: the same as its paper-grader runs. Uniform over op 2-20 until step 25, then argmax on op 12-14 for
+the rest of the run, op 15+ share about 3%, newly solved at or below the fixed band's 59 (it spends 12% of the
+budget on op 2-10).
+
+| outcome | what we conclude |
+|---|---|
+| **Locks on op 12-14, newly solved <= 70** | The lock-in is the design, not the grader. Old vs new compare cleanly within column B. |
+| **Does not lock: the top level reaches op 15+** | The grader contributed to the old lock-in: the paper grader zeroes some correct solutions (the parser bug behind column B), so progress at op 15+ may have been invisible to it. Section 1 then needs that caveat, the column-A bandit result cannot be called a design failure alone, and old vs new are compared only within column B. |
+
+### 5.5 What Stage 1 cannot settle
+
+One seed per arm, against one-seed references. Any reach difference of 15 newly solved or less is a hypothesis
+for Stage 2, not a result. Stage 1 settles behaviour (locked, drifted back, climbed) more firmly than outcome
+counts, because the sampler log shows it step by step.
+
+## 6. Notes for the final report
+
+* **Untuned rates.** eta = sqrt(8 ln K / T) = 0.43 and fixed share alpha = 1/T = 0.01 (K = 10, T = 100) are
+  standard choices, fixed before any data and never tuned. Keep them untuned and say so: every other arm runs
+  with one setting, and tuning the bandit on our runs would make it the only arm fitted to the data. One
+  precision for the write-up: sqrt(8 ln K / T) is the standard Hedge rate for rewards in [0, 1], while our
+  rescaled rewards lie in [-1, 1] (scaling by the range would give 0.21). Call it "the standard Hedge rate"; do
+  not claim it is optimal for our reward range.
+* **Methodology sentence (draft):** "Because the 1% floor puts every level in every batch, every arm is
+  observed at every step, so the importance weight of Exp3.S (one over the probability of observing an arm) is 1
+  and its update reduces to its full-information form, Hedge with fixed share (Freund and Schapire, 1997;
+  Herbster and Warmuth, 1998), run with the standard rates eta = sqrt(8 ln K / T) = 0.43 and alpha = 1/T = 0.01
+  for K = 10 levels and T = 100 steps, untuned." Needs bib entries for Freund & Schapire 1997, Herbster &
+  Warmuth 1998 and Auer et al. 2002 (Exp3 / Exp3.S).
+* **Sources after the scratch reset (2026-12-23).** The raw sampler logs and checkpoints of every run before
+  Stage 1 were deleted with `outputs/`. Section 1's numbers follow from the derived tables in home (checked
+  2026-12-27). The mock (section 4) can no longer be re-fitted, because its fit read the column-B sampler logs;
+  its numbers stand as recorded on 2026-12-13.
