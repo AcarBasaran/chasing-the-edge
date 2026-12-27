@@ -211,7 +211,27 @@ budget on op 2-10).
 | **Locks on op 12-14, newly solved <= 70** | The lock-in is the design, not the grader. Old vs new compare cleanly within column B. |
 | **Does not lock: the top level reaches op 15+** | The grader contributed to the old lock-in: the paper grader zeroes some correct solutions (the parser bug behind column B), so progress at op 15+ may have been invisible to it. Section 1 then needs that caveat, the column-A bandit result cannot be called a design failure alone, and old vs new are compared only within column B. |
 
-### 5.5 What Stage 1 cannot settle
+### 5.5 What the runs record (decided 2026-12-27, before launch)
+
+Checkpoints live on scratch, which was wiped once already, so everything a later question could need is produced
+by the chain (`slurm/stage1_chain.sh`) and copied to home, instead of planning to go back:
+
+| what | why | where it ends up |
+|---|---|---|
+| hard-set pass@128 at steps 25, 50, 75 (plus the step-100 easy/medium/hard eval) | the speed table of the progress report (`results/deck/timeline_table_B.csv`) for the bandit arms; `eval/stage1_timeline.py` builds it and first reproduces the published tau=0.1 / control / band numbers | `results/stage1/timeline_hard_B.csv`; per-problem tables `results/stage1/<run>/` |
+| merged models at steps 25, 50, 75, 100 (0.4 GB each) | any evaluation we have not thought of (another test set, temperature, k > 128, easy/medium timelines, informative share on a common probe set) stays possible, at GPU cost | `../chasing-the-edge-artifacts/stage1/<run>/hf/` (outside git) |
+| every eval's generations, gzipped | re-grading on CPU with any scorer (paper grader, answer-only, a future parser fix), output-length and truncation checks, error analysis | `../chasing-the-edge-artifacts/stage1/<run>/eval*/` |
+| sampler log, train log (incl. the per-level tracking sweep), resolved config, git.txt, timing, edge speed | level trajectories, per-level success and informative share per step, Exp3 weights and rewards, provenance | `results/stage1/<run>/` |
+
+Not kept: the FSDP training checkpoints (optimizer state). Training past step 100 would not be a faithful resume
+anyway, because verl's checkpoint does not carry our sampler's state (Exp3 weights and windows, the old bandit's
+Q values), so it would be a new run either way.
+
+GPU cost: training 3 x ~9 GPU-h, step-100 evals 3 x 0.5, timeline evals 9 hard-set evals at ~0.12-0.15 each:
+about 30 GPU-h, up from about 28.5 without the timeline (+1.1-1.4). Evaluating easy and medium at steps 25/50/75
+as well would add about 3.4 more; the saved models keep that possible later.
+
+### 5.6 What Stage 1 cannot settle
 
 One seed per arm, against one-seed references. Any reach difference of 15 newly solved or less is a hypothesis
 for Stage 2, not a result. Stage 1 settles behaviour (locked, drifted back, climbed) more firmly than outcome
@@ -235,3 +255,33 @@ counts, because the sampler log shows it step by step.
   Stage 1 were deleted with `outputs/`. Section 1's numbers follow from the derived tables in home (checked
   2026-12-27). The mock (section 4) can no longer be re-fitted, because its fit read the column-B sampler logs;
   its numbers stand as recorded on 2026-12-13.
+
+## 7. What the 2026-12-23 scratch reset made impossible (do not plan these)
+
+Gone: every earlier run's checkpoints and merged models, eval generations, sampler logs, train logs, edge-speed
+and timing logs, resolved configs. What survives is in home: the per-problem tables (`results/per_problem*`, with
+n, c_eval, c_train, c_answer per problem) and the derived CSVs in `results/`. Still possible: anything computed
+from those tables (pass@k for any k <= 128, newly solved by level, normal-problem counts, seed statistics, McNemar
+and sign tests), the base model and the released RL checkpoint (re-downloaded from HuggingFace, test split
+byte-identical), and new runs of any arm. Permanently impossible for the earlier runs:
+
+1. **Any new evaluation of an earlier model**: another or bigger test set, another temperature, k > 128, the
+   informative share on a fixed probe set at other steps, a second look at any checkpoint.
+2. **Timelines beyond the ones already evaluated.** Step 25/50/75 results exist only for column-B tau=0.1, range
+   control and fixed band, and column-A tau=0.1 and op 11-17 control (3 seeds each), all hard set only. No
+   timeline for tau=0.3, tau=0.5, window, uniform or the old bandit, and no easy/medium timeline for any run.
+3. **Re-grading earlier outputs**: no other scorer or criterion beyond the three stored per problem (eval, train,
+   answer-only), no future parser fix, no output-length or truncation check on RL checkpoints, no error analysis or
+   example outputs.
+4. **Per-step training detail not already tabulated.** Column A keeps per-step level shares and the trained
+   batch's mean success and informative share (`sampler_levels.csv`), the old bandit's Q per probe step
+   (`bandit_q.csv`), and per-level S-curves for fixed band and uniform (`scurve.csv`). Column B keeps only the
+   threshold runs' level segments (`stall_law_*_fixed.csv`). Gone for every run: per-level success and n at each
+   step, the per-level tracking-sweep curves from train.log, the samplers' internal state; and for column B also
+   the window, uniform and control trajectories.
+5. **Redrawing figures that read sampler logs** (`eval/deck_style.py` reads `outputs/runs/*/sampler_log.jsonl`):
+   the staircase (report Figure 3) and the "what tau=0.1 was doing" column of the speed table cannot be regenerated,
+   nor redrawn with the bandit arms on the same axes. The existing PNG/PDF files stay usable; a new figure for the
+   bandit arms can plot the old threshold runs from their segments (item 4).
+6. **Run-level provenance files** (`resolved_config.yaml`, `git.txt`, job host and GPU). The configs and the
+   pinned commits (d7ab4b5, 62470e3) are in git, so what each run used can still be stated.
