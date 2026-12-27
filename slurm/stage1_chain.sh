@@ -10,9 +10,15 @@
 # Every job runs from a pinned copy of this worktree's HEAD (slurm/pin.sh), so later edits cannot change a job.
 # Prerequisites (login node, downloads only): $EDGE_SCRATCH/wheelhouse (see slurm/stage1_setup_env_offline.sh) and
 # the model/data snapshots (eval/download_assets.py --with-rl).
-#   bash slurm/stage1_chain.sh [--no-hold]      (login node: only calls sbatch)
+#   bash slurm/stage1_chain.sh [--no-hold] [--skip-setup]      (login node: only calls sbatch)
+#   --skip-setup: the env is already built and was verified by a gate (re-running setup rebuilds flash-attn, 23 min).
+# The three runs start 75 s apart (START_DELAY_S 0/75/150, read by slurm/rl_run.sbatch): simultaneous Ray head starts
+# pushed the dashboard agent past the raylet's wait on 2026-12-27.
 set -euo pipefail
-HOLD=(--hold); [[ "${1:-}" == --no-hold ]] && HOLD=()
+HOLD=(--hold); SKIP_SETUP=0
+for a in "$@"; do
+  case "${a}" in --no-hold) HOLD=() ;; --skip-setup) SKIP_SETUP=1 ;; *) echo "unknown option ${a}"; exit 2 ;; esac
+done
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 set +u; module load git 2>/dev/null || true; set -u     # jobs inherit PATH: git.txt records the commit
 [[ -z "$(git -C "${HERE}" status --porcelain --untracked-files=no)" ]] || { echo "commit first"; exit 1; }
@@ -29,9 +35,15 @@ mkdir -p "${EDGE_SCRATCH}/logs" "${EDGE_SCRATCH}/outputs"
 bash slurm/stall_watchdog.sh --submit >/dev/null 2>&1 || true     # second line of defence, as in drain_queue.sh
 
 K=(--kill-on-invalid-dep=yes)
-setup=$(sbatch --parsable --job-name=c-setup-offline --cpus-per-task=32 --mem=160G --time=03:00:00 \
-        slurm/run_cpu.sbatch 'bash slurm/stage1_setup_env_offline.sh')
-pool=$(sbatch --parsable "${K[@]}" --dependency="afterok:${setup}" --job-name=c-pool --time=03:00:00 \
+if (( SKIP_SETUP )); then
+  [[ -x "${EDGE_PY}" ]] || { echo "--skip-setup but no env at ${EDGE_PY}"; exit 1; }
+  setup="skipped"; PDEP=()
+else
+  setup=$(sbatch --parsable --job-name=c-setup-offline --cpus-per-task=32 --mem=160G --time=03:00:00 \
+          slurm/run_cpu.sbatch 'bash slurm/stage1_setup_env_offline.sh')
+  PDEP=(--dependency="afterok:${setup}")
+fi
+pool=$(sbatch --parsable "${K[@]}" "${PDEP[@]}" --job-name=c-pool --time=03:00:00 \
        slurm/run_cpu.sbatch '[[ -s $EDGE_SCRATCH/data/pool_50k/manifest.json ]] && echo "pool_50k exists (the gate checks it)" || $EDGE_PY samplers/build_pool.py --per-level 50000 --filter-max-prompt-len 1024 --drop-val')
 gate=$(sbatch --parsable "${K[@]}" --dependency="afterok:${pool}" --job-name=c-gate --time=02:00:00 \
        slurm/run_cpu.sbatch 'bash slurm/stage1_gate.sh')
@@ -42,9 +54,10 @@ gate=$(sbatch --parsable "${K[@]}" --dependency="afterok:${pool}" --job-name=c-g
 RUN_OPTS=(--gres=gpu:1 --cpus-per-task=12 --mem=40G --time=16:00:00)   # = slurm/drain_queue.sh (every 1-GPU run)
 declare -A TRAIN
 FINAL_DEPS=()
+i=0
 for arm in bandit_exp3_fixedreward bandit_exp3_cap_fixedreward bandit_fixedreward; do
   run="${arm}_s0"; R="${EDGE_SCRATCH}/outputs/runs/${run}"
-  j=$(sbatch --parsable "${HOLD[@]}" "${K[@]}" --dependency="afterok:${gate}" --job-name="rl-${arm}" "${RUN_OPTS[@]}" \
+  j=$(START_DELAY_S=$(( 75 * i )) sbatch --parsable "${HOLD[@]}" "${K[@]}" --dependency="afterok:${gate}" --job-name="rl-${arm}" "${RUN_OPTS[@]}" \
         slurm/rl_run.sbatch "${arm}" 0 trainer.total_training_steps=100)
   TRAIN[${arm}]="${j}"
   line="$(bash slurm/post_run.sh "${run}" "${j}" 100)"          # step 100: merge -> eval 19-21 -> analyse
@@ -68,7 +81,8 @@ for arm in bandit_exp3_fixedreward bandit_exp3_cap_fixedreward bandit_fixedrewar
   c1=$(sbatch --parsable --dependency="afterany:${j}" --job-name="c-copy-${arm}" --time=00:30:00 slurm/run_cpu.sbatch \
        "bash slurm/stage1_copyback.sh ${run} || true; s=\$(sacct -n -X -j ${j} -o State | head -1 | tr -d ' '); if [[ \${s} != COMPLETED ]]; then echo \"training ${j} ended \${s}: cancelling ${down}\"; scancel ${down}; fi")
   FINAL_DEPS+=("${an}" "${xck}")
-  echo "${run}: train ${j} | step 100: merge ${m100} -> eval ${e100} -> analyse ${an} | steps 25/50/75: merge ${mck} -> eval ${ev[*]} -> export ${xck} | logs to home ${c1}" \
+  i=$(( i + 1 ))
+  echo "${run}: train ${j} (start delay $(( 75 * (i - 1) )) s) | step 100: merge ${m100} -> eval ${e100} -> analyse ${an} | steps 25/50/75: merge ${mck} -> eval ${ev[*]} -> export ${xck} | logs to home ${c1}" \
     | tee -a "${STAGE1_HOME}/chain.txt"
 done
 fin=$(sbatch --parsable --dependency="afterany:$(IFS=:; echo "${FINAL_DEPS[*]}")" --job-name=c-stage1-final --time=03:00:00 \

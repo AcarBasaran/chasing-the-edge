@@ -47,14 +47,47 @@ trap 'cp -r "${RAY_TMPDIR}/session_latest/logs" "${RUN_DIR}/ray_logs_${SLURM_JOB
 # does not, and is refused (InvalidAuthToken, job 2067027). Set it explicitly for head, driver and workers.
 export RAY_AUTH_MODE=token
 PORT_BASE=$(( 20000 + (SLURM_JOB_ID % 200) * 200 ))
-"$(dirname "${EDGE_PY}")/ray" start --head --node-ip-address=127.0.0.1 --port="${PORT_BASE}" \
-    --num-cpus="${SLURM_CPUS_PER_TASK}" --num-gpus="${NGPU}" --temp-dir="${RAY_TMPDIR}" \
-    --node-manager-port=$((PORT_BASE + 1)) --object-manager-port=$((PORT_BASE + 2)) \
-    --dashboard-agent-grpc-port=$((PORT_BASE + 3)) --dashboard-agent-listen-port=$((PORT_BASE + 4)) \
-    --metrics-export-port=$((PORT_BASE + 5)) --runtime-env-agent-port=$((PORT_BASE + 6)) \
-    --ray-client-server-port=$((PORT_BASE + 7)) --min-worker-port=$((PORT_BASE + 10)) \
-    --max-worker-port=$((PORT_BASE + 199)) \
-    --object-store-memory=$((10 * 1024**3)) --include-dashboard=false --disable-usage-stats
+# >>> ray head start (staggered, retried; tests extract the block between these markers)
+# 2026-12-27: all three Stage 1 jobs (2401306/16/26) died in `ray start`. On the rebuilt env the dashboard agent takes
+# 14-17 s to come up (~11 s of it Python imports from beegfs), against the raylet's fixed ~30 s wait for the agent's
+# port file (RAY_agent_register_timeout_ms does not change that wait), and three heads starting together pushed it
+# past. START_DELAY_S (set per run by the submitter, e.g. slurm/stage1_chain.sh) spreads simultaneous starts; then up
+# to 3 attempts. Every attempt is logged with its number, duration and failure reason to git.txt (full output in
+# ray_start.log, a failed attempt's Ray logs in ray_logs_<job>_attempt<N>); after 3 failures the job exits non-zero,
+# so its afterok jobs never start.
+RAY_BIN="$(dirname "${EDGE_PY}")/ray"
+if (( ${START_DELAY_S:-0} > 0 )); then
+  echo "[rl_run] start delay ${START_DELAY_S} s (stagger)" | tee -a "${RUN_DIR}/git.txt"
+  sleep "${START_DELAY_S}"
+fi
+for attempt in 1 2 3; do
+  t0=$(date +%s)
+  if "${RAY_BIN}" start --head --node-ip-address=127.0.0.1 --port="${PORT_BASE}" \
+      --num-cpus="${SLURM_CPUS_PER_TASK}" --num-gpus="${NGPU}" --temp-dir="${RAY_TMPDIR}" \
+      --node-manager-port=$((PORT_BASE + 1)) --object-manager-port=$((PORT_BASE + 2)) \
+      --dashboard-agent-grpc-port=$((PORT_BASE + 3)) --dashboard-agent-listen-port=$((PORT_BASE + 4)) \
+      --metrics-export-port=$((PORT_BASE + 5)) --runtime-env-agent-port=$((PORT_BASE + 6)) \
+      --ray-client-server-port=$((PORT_BASE + 7)) --min-worker-port=$((PORT_BASE + 10)) \
+      --max-worker-port=$((PORT_BASE + 199)) \
+      --object-store-memory=$((10 * 1024**3)) --include-dashboard=false --disable-usage-stats \
+      2>&1 | tee -a "${RUN_DIR}/ray_start.log"; then
+    echo "[rl_run] ray start ok on attempt ${attempt} of 3 ($(( $(date +%s) - t0 )) s)" | tee -a "${RUN_DIR}/git.txt"
+    break
+  fi
+  why=$(grep -h "Check failed" "${RAY_TMPDIR}"/session_latest/logs/raylet.out 2>/dev/null | tail -1 \
+        | sed -E 's/.*Check failed: [^ ]+ //' | cut -c1-220 || true)
+  [[ -n "${why}" ]] || why=$(grep -E "Exception|Error" "${RUN_DIR}/ray_start.log" 2>/dev/null | tail -1 | cut -c1-220 || true)
+  echo "[rl_run] ray start FAILED on attempt ${attempt} of 3 after $(( $(date +%s) - t0 )) s: ${why:-reason not found}" \
+    | tee -a "${RUN_DIR}/git.txt"
+  cp -r "${RAY_TMPDIR}/session_latest/logs" "${RUN_DIR}/ray_logs_${SLURM_JOB_ID}_attempt${attempt}" 2>/dev/null || true
+  "${RAY_BIN}" stop --force >> "${RUN_DIR}/ray_start.log" 2>&1 || true
+  if (( attempt == 3 )); then
+    echo "[rl_run] ray start failed 3 times: exiting so that dependent jobs are cancelled" | tee -a "${RUN_DIR}/git.txt"
+    exit 1
+  fi
+  sleep 20
+done
+# <<< ray head start
 export RAY_ADDRESS="127.0.0.1:${PORT_BASE}"
 
 ARGS=(--config-path "${EDGE_REPO}/configs" --config-name "${CONFIG}"

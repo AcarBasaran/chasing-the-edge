@@ -65,8 +65,12 @@ bash slurm/build_gold.sh easy medium hard
 
 # 5. Tests: the 12 bandit-exp3 tests and the 5 Stage 1 tests (configs + canary self-test) must pass; in the full suite the only allowed
 #    failures are the 4 known ones in test_headline_numbers.py (they fail identically on 00d3c28).
-"${EDGE_PY}" -m pytest -q tests/test_bandit_exp3.py 2>&1 | tail -3 | tee /dev/stderr | grep -E "^12 passed" >/dev/null || fail "test_bandit_exp3.py"
-"${EDGE_PY}" -m pytest -q tests/test_stage1_configs.py 2>&1 | tail -3 | tee /dev/stderr | grep -E "^5 passed" >/dev/null || fail "test_stage1_configs.py"
+#    (No `tee /dev/stderr` here: in a SLURM job stderr IS the log file, and reopening it truncates the log -- the
+#    2026-12-27 gate 2401305 lost everything printed before this step that way.)
+out=$("${EDGE_PY}" -m pytest -q tests/test_bandit_exp3.py 2>&1 | tail -3 || true); echo "${out}"
+grep -E "^12 passed" <<< "${out}" >/dev/null || fail "test_bandit_exp3.py"
+out=$("${EDGE_PY}" -m pytest -q tests/test_stage1_configs.py 2>&1 | tail -3 || true); echo "${out}"
+grep -E "^5 passed" <<< "${out}" >/dev/null || fail "test_stage1_configs.py"
 "${EDGE_PY}" -m pytest -q -rfE tests > "${EDGE_SCRATCH}/outputs/stage1_pytest_full.txt" 2>&1 || true
 tail -8 "${EDGE_SCRATCH}/outputs/stage1_pytest_full.txt"
 if grep -E "^(FAILED|ERROR)" "${EDGE_SCRATCH}/outputs/stage1_pytest_full.txt" | grep -v "^FAILED tests/test_headline_numbers.py" | grep . >/dev/null; then
