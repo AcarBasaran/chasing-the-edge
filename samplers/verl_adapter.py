@@ -111,6 +111,8 @@ class EdgeCurriculumSampler(_Base):
         method = str(_get(cfg, "method", "fixed_band"))
         kwargs = dict(_to_plain(_get(cfg, "method_kwargs", {})) or {})
         kwargs.setdefault("seed", self.seed)
+        if method == "bandit_exp3":                     # Hedge rate and fixed share depend on the horizon T
+            kwargs.setdefault("horizon", self.total_steps)
         self.core: DifficultySampler = make_sampler(method, **kwargs)
         self.method = method
 
@@ -164,6 +166,8 @@ class EdgeCurriculumSampler(_Base):
             if probe:
                 for L in self.core.levels:
                     levels.extend([L] * self.probe_k)
+            if hasattr(self.core, "plan_batch"):        # whole-batch allocation (bandit_exp3); others: per prompt
+                levels.extend(int(L) for L in self.core.plan_batch(self.batch_size - len(levels)))
             while len(levels) < self.batch_size:
                 levels.append(int(self.core.next_level()))
             self.rng.shuffle(levels)
@@ -198,6 +202,8 @@ class EdgeCurriculumSampler(_Base):
 
         for L, (rate, n) in per_level.items():
             self.core.update(L, rate, n=n, probe=probe)
+        if hasattr(self.core, "end_step"):              # once-per-step value update (bandit_exp3)
+            self.core.end_step()
 
         self._log({"event": "step", "step": self.step, "probe": probe,
                    "chosen": {str(L): int(c) for L, c in zip(*np.unique(plan.get("levels", []), return_counts=True))},

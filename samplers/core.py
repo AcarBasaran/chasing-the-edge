@@ -386,9 +386,186 @@ class Window(DifficultySampler):
                 "up_streak": self.up_streak, "down_streak": self.down_streak, "moves": self.moves}
 
 
+class Exp3Bandit(DifficultySampler):
+    """Learning-progress bandit after Graves et al. (2017) and Matiisen et al. (2020), rebuilt 2026-12-13.
+
+    The old `Bandit` stays unchanged as its own arm. This one fixes its mechanics:
+
+    * Arms: op 11-20 (the threshold and window samplers also start at op 11).
+    * Policy: pi = (1 - gamma) * softmax(w) + gamma / K. With gamma = 0.1 and K = 10 every arm gets at least
+      1% of every batch (10 of 1,024 prompts, 60 answers), which replaces the probes: every arm is measured
+      on the batch it is trained on, at no extra cost. The batch is allocated deterministically
+      (largest remainder of pi * B) via plan_batch(), so the floor holds exactly.
+    * Measurement: success rates read from the trained batch (rollouts made before the update on it),
+      like the threshold sampler. Per arm, the last `window` steps are kept; the arm's progress is the
+      n-weighted least-squares slope of its per-step success rate over those steps (Matiisen's "Window"
+      teacher), used only once the window pools >= min_samples answers.
+    * Raw reward: |slope| (Matiisen: the absolute value also pays for forgetting). With cap=c: 0 once the
+      arm's pooled success over the window is >= c ("stop paying a level once it passes c").
+    * Rescaling (Graves): raw rewards are clipped to the 20th-80th percentile of all past raw rewards
+      (reservoir sample) and mapped linearly to [-1, 1].
+    * Update: Exp3.S (Graves's choice) reduced to full feedback. Exp3.S importance-weights the one arm it
+      observes per round by 1 / pi; here every arm is in every batch and is observed every step, so the
+      weight is 1 and the update is Hedge with fixed share (Herbster & Warmuth), the full-information form
+      of Exp3.S:  w_i += eta * r_i;  then W_i <- (1 - alpha) W_i + alpha / (K - 1) * sum_{j != i} W_j.
+      eta defaults to the standard Hedge rate sqrt(8 ln K / T) (0.43 for K = 10, T = 100), alpha to 1 / T.
+      Neither is tuned on our data.
+    Until an arm has a full window it gets no reward, so the first `window` steps are uniform over op 11-20.
+    """
+
+    def __init__(self, levels: Sequence[int] = tuple(range(11, 21)), gamma: float = 0.1,
+                 eta: Optional[float] = None, share_alpha: Optional[float] = None, horizon: int = 100,
+                 window: int = 5, min_samples: int = 64, q_lo: float = 0.2, q_hi: float = 0.8,
+                 cap: Optional[float] = None, reservoir: int = 1000, seed: int = 0):
+        super().__init__(levels, seed)
+        K = len(self.levels)
+        self.gamma = float(gamma)
+        self.horizon = int(horizon)
+        self.eta = float(eta) if eta is not None else math.sqrt(8.0 * math.log(K) / self.horizon)
+        self.share_alpha = float(share_alpha) if share_alpha is not None else 1.0 / self.horizon
+        self.window, self.min_samples = int(window), int(min_samples)
+        self.q_lo, self.q_hi = float(q_lo), float(q_hi)
+        self.cap = None if cap is None else float(cap)
+        self.reservoir_size = int(reservoir)
+        self.w = {l: 0.0 for l in self.levels}
+        self.hist: dict[int, list[tuple[int, float, int]]] = {l: [] for l in self.levels}  # (step, succ, n)
+        self.t = 0                                      # completed steps
+        self._cur: dict[int, list[float]] = {}          # this step's [successes, n] per level
+        self._res: list[float] = []                     # reservoir of past raw rewards
+        self._seen = 0
+        self.last_raw: dict[int, float] = {}
+        self.last_r: dict[int, float] = {}
+        self.last_p: dict[int, float] = {}
+
+    def restrict_levels(self, available: Iterable[int]) -> None:
+        super().restrict_levels(available)
+        self.w = {l: self.w.get(l, 0.0) for l in self.levels}
+        self.hist = {l: self.hist.get(l, []) for l in self.levels}
+
+    # -- policy ---------------------------------------------------------------------------------------
+    def policy(self) -> dict[int, float]:
+        K = len(self.levels)
+        m = max(self.w.values())
+        e = {l: math.exp(self.w[l] - m) for l in self.levels}
+        z = sum(e.values())
+        return {l: (1.0 - self.gamma) * e[l] / z + self.gamma / K for l in self.levels}
+
+    def next_level(self) -> int:
+        pi = self.policy()
+        return self.rng.choices(list(pi), weights=list(pi.values()), k=1)[0]
+
+    def plan_batch(self, n: int) -> list[int]:
+        """Largest-remainder allocation of n prompts to arms by pi (so the 1% floor holds exactly)."""
+        pi = self.policy()
+        raw = {l: pi[l] * n for l in self.levels}
+        alloc = {l: int(math.floor(v)) for l, v in raw.items()}
+        rest = n - sum(alloc.values())
+        order = sorted(self.levels, key=lambda l: (raw[l] - alloc[l], self.rng.random()), reverse=True)
+        for l in order[:rest]:
+            alloc[l] += 1
+        out: list[int] = []
+        for l in self.levels:
+            out.extend([l] * alloc[l])
+        return out
+
+    # -- feedback -------------------------------------------------------------------------------------
+    def update(self, level: int, success_rate: float, n: Optional[int] = None, probe: bool = False) -> None:
+        level = int(level)
+        if level not in self.w or not n:
+            return
+        acc = self._cur.setdefault(level, [0.0, 0])
+        acc[0] += float(success_rate) * int(n)
+        acc[1] += int(n)
+
+    def _slope(self, level: int) -> Optional[tuple[float, float]]:
+        h = self.hist[level]
+        if len(h) < 2 or sum(x[2] for x in h) < self.min_samples:
+            return None
+        xs = [x[0] for x in h]
+        if len(set(xs)) < 2:
+            return None
+        ws = [x[2] for x in h]
+        ys = [x[1] / x[2] for x in h]
+        W = sum(ws)
+        xb = sum(w * x for w, x in zip(ws, xs)) / W
+        yb = sum(w * y for w, y in zip(ws, ys)) / W
+        sxx = sum(w * (x - xb) ** 2 for w, x in zip(ws, xs))
+        sxy = sum(w * (x - xb) * (y - yb) for w, x, y in zip(ws, xs, ys))
+        p_pool = sum(x[1] for x in h) / W
+        return sxy / sxx, p_pool
+
+    def _quantile(self, q: float) -> float:
+        s = sorted(self._res)
+        if not s:
+            return 0.0
+        pos = q * (len(s) - 1)
+        lo = int(math.floor(pos)); hi = min(lo + 1, len(s) - 1)
+        return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+    def _rescale(self, raw: float) -> Optional[float]:
+        if len(self._res) < 2:
+            return None
+        lo, hi = self._quantile(self.q_lo), self._quantile(self.q_hi)
+        if hi <= lo:      # degenerate history (e.g. most raw rewards exactly 0): sign only
+            return 1.0 if raw > hi else (-1.0 if raw < lo else 0.0)
+        if raw <= lo:
+            return -1.0
+        if raw >= hi:
+            return 1.0
+        return 2.0 * (raw - lo) / (hi - lo) - 1.0
+
+    def _add_reservoir(self, raw: float) -> None:
+        self._seen += 1
+        if len(self._res) < self.reservoir_size:
+            self._res.append(raw)
+        else:
+            j = self.rng.randrange(self._seen)
+            if j < self.reservoir_size:
+                self._res[j] = raw
+
+    def end_step(self) -> None:
+        """Called by the adapter once per step, after update() for every level in the batch."""
+        for l, (s, n) in self._cur.items():
+            self.hist[l].append((self.t, s, int(n)))
+            self.hist[l] = self.hist[l][-self.window:]
+        self._cur = {}
+        raws: dict[int, float] = {}
+        for l in self.levels:
+            sl = self._slope(l) if len(self.hist[l]) >= self.window else None
+            if sl is None:
+                continue
+            slope, p_pool = sl
+            self.last_p[l] = p_pool
+            raws[l] = 0.0 if (self.cap is not None and p_pool >= self.cap) else abs(slope)
+        r = {l: self._rescale(v) for l, v in raws.items()}      # history up to t-1 (Graves)
+        for v in raws.values():
+            self._add_reservoir(v)
+        for l, v in r.items():
+            if v is not None:
+                self.w[l] += self.eta * v
+        if any(v is not None for v in r.values()):             # fixed share (the ".S" in Exp3.S)
+            K = len(self.levels)
+            m = max(self.w.values())
+            Wt = {l: math.exp(self.w[l] - m) for l in self.levels}
+            tot = sum(Wt.values())
+            self.w = {l: math.log((1 - self.share_alpha) * Wt[l] + self.share_alpha / (K - 1) * (tot - Wt[l]))
+                      for l in self.levels}
+        self.last_raw, self.last_r = raws, {l: v for l, v in r.items() if v is not None}
+        self.t += 1
+
+    def state(self) -> dict:
+        pi = self.policy()
+        return {"pi": {str(l): round(v, 5) for l, v in pi.items()},
+                "w": {str(l): round(v, 4) for l, v in self.w.items()},
+                "raw": {str(l): round(v, 5) for l, v in self.last_raw.items()},
+                "r": {str(l): round(v, 4) for l, v in self.last_r.items()},
+                "p_window": {str(l): round(v, 4) for l, v in self.last_p.items()},
+                "greedy": max(pi, key=pi.get), "cap": self.cap, "eta": self.eta}
+
+
 REGISTRY = {"fixed_band": FixedBand, "uniform_random": UniformRandom,
             "threshold": Threshold, "bandit": Bandit,
-            "window": Window}
+            "window": Window, "bandit_exp3": Exp3Bandit}
 
 
 def make_sampler(method: str, **kwargs) -> DifficultySampler:
