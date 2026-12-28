@@ -3,7 +3,10 @@
 # gold cache; they were rebuilt by slurm/stage1_chain.sh. This job checks the rebuild and the code before the three
 # Stage 1 training jobs, which depend on it (afterok). Any failed check exits non-zero, so no GPU job starts.
 #   sbatch slurm/run_cpu.sbatch 'bash slurm/stage1_gate.sh'      (queued by slurm/stage1_chain.sh)
+# GATE_CONFIGS (optional, space-separated config names without rl_): the runs whose resolved configs check 6 compares
+# with the column-B fixed band. Default: the three Stage 1 arms. slurm/seeds_chain.sh sets it to its two arms.
 set -euo pipefail
+GATE_CONFIGS="${GATE_CONFIGS:-bandit_fixedreward bandit_exp3_fixedreward bandit_exp3_cap_fixedreward}"
 source "${EDGE_REPO:?}/slurm/env.sh"
 cd "${EDGE_REPO}"
 fail() { echo "[gate] FAIL: $*"; exit 1; }
@@ -81,11 +84,11 @@ fi
 export PYTHONPATH="${UPSTREAM}:${EDGE_REPO}:${PYTHONPATH:-}"
 OUT="${EDGE_SCRATCH}/outputs/cfgcheck_stage1"; mkdir -p "${OUT}"
 cd "${UPSTREAM}"
-for c in fixed_band_fixedreward bandit_fixedreward bandit_exp3_fixedreward bandit_exp3_cap_fixedreward; do
+for c in fixed_band_fixedreward ${GATE_CONFIGS}; do
   "${EDGE_PY}" -m verl.trainer.main_ppo --config-path "${EDGE_REPO}/configs" --config-name "rl_${c}" \
      trainer.experiment_name=cfgcheck trainer.total_training_steps=100 --cfg job --resolve > "${OUT}/${c}.yaml"
 done
-"${EDGE_PY}" - "${OUT}" <<'EOF' || fail "resolved configs differ beyond data.sampler"
+"${EDGE_PY}" - "${OUT}" ${GATE_CONFIGS} <<'EOF' || fail "resolved configs differ beyond data.sampler"
 import sys, yaml
 d = sys.argv[1]
 def load(c):
@@ -94,7 +97,7 @@ def load(c):
     return x, keep
 ref, _ = load("fixed_band_fixedreward")
 ok = True
-for c in ("bandit_fixedreward", "bandit_exp3_fixedreward", "bandit_exp3_cap_fixedreward"):
+for c in sys.argv[2:]:
     x, s = load(c)
     same = x == ref
     ok &= same
