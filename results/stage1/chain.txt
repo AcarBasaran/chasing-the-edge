@@ -1,0 +1,23 @@
+== Stage 1 chain 2026-12-27T18:41:21+03:00: commit 7f19e3a, pinned copy /scratch/ebasaran22/chasing-the-edge/code/7f19e3a
+setup_env 2400225 -> envlock 2400379 -> pool 2400380 -> gate 2400381 -> training
+bandit_exp3_fixedreward_s0: train 2400382 -> merge 2400383 -> eval 2400384 (array 19-21) -> analyse 2400385; copy to home 2400386 (after training), 2400387 (after analysis)
+bandit_exp3_cap_fixedreward_s0: train 2400388 -> merge 2400389 -> eval 2400390 (array 19-21) -> analyse 2400391; copy to home 2400392 (after training), 2400393 (after analysis)
+bandit_fixedreward_s0: train 2400394 -> merge 2400395 -> eval 2400396 (array 19-21) -> analyse 2400397; copy to home 2400399 (after training), 2400400 (after analysis)
+canary 2400401 (starts with the two bandit_exp3 runs)
+== 2026-12-27T20:28:10+03:00 the chain of 18:41 (jobs 2400379-2400401) was cancelled at 20:10: compute-node downloads too slow for setup_env (job 2400225, also cancelled); resubmitted with an offline env build and the step 25/50/75 timeline evals
+== Stage 1 chain 2026-12-27T20:28:42+03:00: commit 504182d, pinned copy /scratch/ebasaran22/chasing-the-edge/code/504182d
+setup (offline) 2401303 -> pool 2401304 -> gate 2401305 -> training (--hold)
+bandit_exp3_fixedreward_s0: train 2401306 | step 100: merge 2401307 -> eval 2401308 -> analyse 2401309 | steps 25/50/75: merge 2401310 -> eval 2401311 2401312 2401313 -> export 2401314 | logs to home 2401315
+bandit_exp3_cap_fixedreward_s0: train 2401316 | step 100: merge 2401317 -> eval 2401318 -> analyse 2401319 | steps 25/50/75: merge 2401320 -> eval 2401321 2401322 2401323 -> export 2401324 | logs to home 2401325
+bandit_fixedreward_s0: train 2401326 | step 100: merge 2401327 -> eval 2401328 -> analyse 2401329 | steps 25/50/75: merge 2401330 -> eval 2401331 2401332 2401333 -> export 2401334 | logs to home 2401335
+timeline table + full copy to home 2401336; canary 2401337
+training jobs: 2401306 2401326 2401316  (release when approved: scontrol release 2401306 2401326 2401316)
+== 2026-12-27T22:30:50+03:00 chain 504182d: gate 2401305 passed; training 2401306/16/26 FAILED in ray start (dashboard agent port-file timeout), downstream auto-cancelled. Resubmitting from 93881db (ray start stagger + retry), approved by Acar.
+== Stage 1 chain 2026-12-27T22:30:57+03:00: commit 93881db, pinned copy /scratch/ebasaran22/chasing-the-edge/code/93881db
+setup (offline) skipped -> pool 2402351 -> gate 2402352 -> training (not held)
+bandit_exp3_fixedreward_s0: train 2402353 (start delay 0 s) | step 100: merge 2402354 -> eval 2402355 -> analyse 2402356 | steps 25/50/75: merge 2402357 -> eval 2402358 2402359 2402360 -> export 2402361 | logs to home 2402362
+bandit_exp3_cap_fixedreward_s0: train 2402363 (start delay 75 s) | step 100: merge 2402364 -> eval 2402365 -> analyse 2402366 | steps 25/50/75: merge 2402367 -> eval 2402368 2402369 2402370 -> export 2402371 | logs to home 2402372
+bandit_fixedreward_s0: train 2402373 (start delay 150 s) | step 100: merge 2402374 -> eval 2402375 -> analyse 2402376 | steps 25/50/75: merge 2402377 -> eval 2402378 2402379 2402380 -> export 2402381 | logs to home 2402382
+timeline table + full copy to home 2402383; canary 2402384
+training jobs: 2402353 2402373 2402363  (release when approved: scontrol release 2402353 2402373 2402363)
+== 2026-12-28T10:00:06+03:00 re-queued failed step-100 evals (vLLM compile-cache race on first start): exp3 eval 2408672 [20] -> analyse 2408675 | cap eval 2408674 [19,21%1] -> analyse 2408676 | old eval 2408673 [20] -> analyse 2408677 | final 2408678 (old analyse 2402356/66/76 and final 2402383 cancelled)

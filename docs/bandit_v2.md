@@ -3,7 +3,7 @@
 Branch `sampler/bandit-v2`. Status: design approved by Acar 2026-12-13; mock done 2026-12-13 (section 4);
 **Stage 1 approved 2026-12-27**: one seed each of bandit-exp3, bandit-exp3-cap and the old bandit under the
 fixed grader (section 5, whose reading was written and committed before the jobs started). Seeds only after
-Acar has seen Stage 1. The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
+Acar has seen Stage 1. **Stage 1 ran 2026-12-27/28; results read against section 5 in section 8.** The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
 own arm.
 
 ## 1. What actually happened to the old bandit (correction for the final report)
@@ -288,3 +288,137 @@ byte-identical), and new runs of any arm. Permanently impossible for the earlier
    logs). What stays lost is everything else those logs held for column B (item 4).
 6. **Run-level provenance files** (`resolved_config.yaml`, `git.txt`, job host and GPU). The configs and the
    pinned commits (d7ab4b5, 62470e3) are in git, so what each run used can still be stated.
+
+## 8. Stage 1 results, read against section 5 (written 2026-12-28, after the runs; section 5 is unchanged)
+
+**Provenance.**
+- Commit 93881db (pinned copy), seed 0, fixed grader, 100 steps x 1,024 prompts x 6 answers per arm.
+- All three trainings completed (9.1 / 9.7 / 7.9 h), and none needed a Ray-start retry.
+- Four of the nine step-100 eval tasks crashed while vLLM was starting. Several eval jobs filled the empty
+  torch.compile cache at once (it was empty after the scratch reset), and one read a file another had not
+  finished writing. Those tasks were re-run unchanged.
+- Total 30.9 GPU-h, including about 0.3 for the crashed tasks.
+- `eval/stage1_timeline.py` reproduced the published τ=0.1, control and band timelines before writing. The
+  outcome metrics reproduce `results/deck/s02_points.csv` for the band, τ=0.1 and the control.
+- Data:
+  - `results/stage1/timeline_hard_B.csv` and `results/stage1/<run>/`;
+  - models and generations in `../chasing-the-edge-artifacts/stage1/`;
+  - figure `docs/figures/staircase_bandits_stage1.png`.
+
+### 8.1 Numbers
+
+Behaviour (section 5.1 rules, from `sampler_log.jsonl`):
+
+| arm | op 15+ share, steps 50-99 | end level | top level in op 11-14, steps 25-99 | longest run with top level >= 15 | branch |
+|---|---|---|---|---|---|
+| bandit-exp3-cap | 95.1% | 18 | 0% | 77 steps | **Climbed** |
+| bandit-exp3 | 44.8% | 13 | 75% | 8 steps (85-92) | **Drifted back** (borderline, see 8.3) |
+| old bandit (B) | 3.3% | 14 | 99% | 2 steps | **Locked** (op 13 at steps 26-79, op 14 at 80-99) |
+
+Outcomes (column B, step 100):
+
+| arm | hard newly solved | op 18-20 | normal problems only | medium pass@1 vs band (points) | easy pass@1 |
+|---|---|---|---|---|---|
+| fixed band | 59 | 8 | 35 | 0 (74.0%) | 96.6 |
+| τ=0.1 | 115 | 44 | 70 | -8.3 | 94.2 |
+| range control | 113 | 44 | 69 | -0.9 | 96.5 |
+| **bandit-exp3** | **114** | 39 | 70 | **-0.4** | 96.2 |
+| **bandit-exp3-cap** | **121** | 48 | 73 | **-2.8** | 95.7 |
+| **old bandit (B)** | **66** | 10 | 40 | -0.4 | 96.4 |
+
+Hard newly solved at steps 25 / 50 / 75 / 100:
+
+| arm | 25 | 50 | 75 | 100 |
+|---|---|---|---|---|
+| bandit-exp3-cap | 61 | 108 | 116 | 121 |
+| bandit-exp3 | 36 | 85 | 104 | 114 |
+| old bandit (B) | 15 | 36 | 41 | 66 |
+| τ=0.1 | 73 | 106 | 111 | 115 |
+| range control | 47 | 96 | 109 | 113 |
+| fixed band | 37 | 47 | 54 | 59 |
+
+### 8.2 bandit-exp3-cap: "Climbs, newly solved 101-123: close to τ=0.1/0.3" (the predicted branch)
+
+- **Behaviour matched the mock.** It climbed exactly as the mock predicted (95% of prompts at op 15+; end level 18, against op 17-19
+predicted). It newly solves 121: 6 above τ=0.1 and 1 above the window, which is no difference under the noise rule.
+- **Conclusion, as pre-registered.** The cap does the work. A learning-progress bandit that stops paying a level once its
+success passes 0.3 lands where the threshold samplers land. The edge-tracking result does not depend on the
+sampler family, and the bandit adds machinery, not reach. We do not claim it beats the threshold sampler.
+- **Medium cost.** It costs 2.8 points, 5.5 points less than τ=0.1's 8.3. That clears the pre-registered 3-point bar, so we
+add **"same reach, smaller reliability cost" as suggestive, pending seeds**. The cost lies within the predicted
+range, between τ=0.3's 2.6 and τ=0.1's 8.3, at the τ=0.3 end.
+- **Speed.** It is slower than τ=0.1 at step 25 (61 vs 73) and level with it from step 50.
+
+### 8.3 bandit-exp3: between two pre-registered rows
+
+**What the rule says.** By the section 5.1 rule it **drifted back**: it was not locked (75% < 80%), its top level was >= 15 for 8
+consecutive steps (85-92), and its end level is 13. Its reach, though, is **114, in the τ group (101-123)**.
+
+**Which row it fits.** The drift-back row predicted reach "between the band and the τ group (about 60-100)", so the arm matches
+that row in behaviour but not in outcome. It matches the "climbs or spreads without drifting back, 101-123" row
+in outcome but not in behaviour. The pre-registration did not foresee a drift-back with τ-group reach, so no
+row applies cleanly. What can be read off:
+
+1. **It did not lock** (row 3 ruled out). Fixing the mechanics does fix the lock-in. Section 1's "mostly
+   mechanical" stands, and the report does not need "both the mechanics and the reward".
+2. **The drift-back is borderline and late.** The end level sits exactly at the cutoff. The top level fell to 13
+   only at steps 93-99, by which time 104 of the 114 were already solved (step 75). Even then the batch kept
+   30-39% of its prompts at op 15+, and 45% over steps 50-99.
+3. **It looks more like an oscillation than a one-way drift.** The top level ran 13 (steps 10-31), 14-16
+   (32-64), 11-13 (65-70), 14 (71-75), 12-14 (76-81), 14-18 (82-92, mostly 16-18) and 13 again (93-99). "Wandered" describes it
+   better than the rule's label, but the rule was fixed in advance, so the label stays and this is the description.
+4. **exp3 vs cap (one variable).** The cap changes where the bandit trains (95% vs 45% at op 15+) but not how
+   much it solves at this budget: 121 vs 114, which is no difference. On depth, op 18-20 is 48 vs 39. That is
+   a 9-problem gap on a subset; the noise rule was set for the total, so read it as suggestive at most. On
+   reliability, the cap costs 2.4 more medium points.
+
+The drift-back row's mechanism reading ("the self-reward pull is real") is taken up in 8.5.
+
+### 8.4 Old bandit under the fixed grader: "Locks on op 12-14, newly solved <= 70" (the predicted branch)
+
+- **Behaviour.** As predicted: uniform over op 2-20 to step 25, then argmax on op 13, and on op 14 after the step-75 update.
+  op 15+ share 3.3% (the epsilon floor is 3.2%). op 2-10 took 15.9% of the run: the uniform first quarter plus the
+  epsilon spread.
+- **Reach.** Newly solved 66: 7 above the band's 59, which is no difference under the noise rule (the prediction was "at or
+  below 59").
+- **Conclusion, as pre-registered.** The lock-in is the design, not the grader, and old vs new compare cleanly within
+  column B. exp3 newly solves 48 more than the old bandit (114 vs 66), and the cap 55 more. Both gaps are above
+  the "likely real" bar, though each is one seed against one seed.
+- Exploratory: 25 of its 66 came in the last 25 steps, when it switched to op 14.
+
+### 8.5 The report's self-reward paragraph (main.tex l. 409-411)
+
+**What the report claims.** The report says the bandit "rewards itself": the level it trains improves because it is trained, so its
+learning-progress reward keeps paying for the greedy choice and it stays on op 12-14. Stage 1 bears on this as follows.
+
+- **The observation survives.** The old bandit locks on op 13-14 under the fixed grader too (8.4).
+- **The causal explanation does not survive as the reason for the lock-in.**
+  - exp3 keeps a learning-progress reward. It uses the absolute 5-step slope where the old bandit used the
+    25-step rise, so the two rewards are not identical.
+  - What exp3 changes is the mechanics: per-step updates and a softmax policy with a 1% floor.
+  - With those, it does not stay on op 12-14. It puts 45% of its prompts at op 15+ and newly solves 114.
+  - If the self-reward pull were strong enough to cause the lock-in, it should have held exp3 too (the
+    "locks like the old bandit" row). It did not.
+- **A self-reward effect exists but is small.** This is exploratory, not pre-registered. Within each step, levels that got more prompts in the 5-step
+  window had larger slopes over steps 10-49 (mean Spearman +0.52 across levels). Over steps 50-99, when the late
+  fall-back happened, the correlation is gone (-0.11, and -0.18 over 80-99).
+- **The late fall-back looks like noise rather than self-reward.** By then every level's slope is near zero
+  (median |slope| 0.007 per step over steps 80-99). The 20/80-percentile rescaling stretches those tiny
+  differences to full ±1 rewards, so the weights follow noise: the mechanism section 5.2 names under (ii) for
+  the cap arm.
+  - The cap arm's correlation is not comparable, because the cap zeroes the reward of the low-allocation easy
+    levels by construction.
+- **For the report.** Section 1's account ("mostly mechanical", with "self-reward was real but small") is what Stage 1 supports.
+  The heading "The bandit rewards itself" and the "so ... it stays on op 12-14" clause overstate the self-reward
+  part. Rewording is Acar's decision. The supporting facts are the three rows above, with the caveat that each arm
+  is one seed.
+
+### 8.6 What Stage 1 leaves open (one seed per arm; section 5.6)
+
+- **The cap's smaller reliability cost.** Is it real, and does the 1% floor on op 11-14 cause it? About 12 prompts per level
+  per step, 4.9% of the batch, against τ=0.1's 0% once it has climbed.
+- **exp3's oscillation.** Does it recur in other seeds, and at the same steps?
+- **exp3 vs the range control.** exp3 lands on the range control's numbers (114 vs 113 newly solved, -0.4 vs
+  -0.9 medium) with a similar spread over op 11-18. Exploratory: no row predicted it.
+- **Whether any arm differs from the τ group.** It would need seeds of the arm and of τ=0.1 under the fixed grader;
+  every difference above is within 8.
