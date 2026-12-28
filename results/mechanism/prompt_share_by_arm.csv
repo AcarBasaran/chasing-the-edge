@@ -1,0 +1,11 @@
+arm,run,op11_14_share_run,op11_14_share_50_99,op11_14_share_75_99,op11_14_prompts_per_step_50_99,op18_20_share_run,op18_20_share_50_99,last_step_with_op11_14,medium_p1,medium_vs_band
+band,fixed_band_fixedreward_s0,1.0,1.0,1.0,1024.0,0.0,0.0,99,74.0098,0.0
+control,uniform_11_19_fixedreward_s0,0.4444,0.4444,0.4444,455.1111,0.2222,0.2222,99,73.0791,-0.9307
+uniform,uniform_s0_fixedreward,0.2105,0.2105,0.2105,215.5789,0.1579,0.1579,99,69.8496,-4.1602
+tau5,threshold_tau5_s0_fixedreward,0.82,0.64,0.28,655.36,0.0,0.0,81,72.0625,-1.9473
+tau3,threshold_tau3_s0_fixedreward,0.15,0.0,0.0,0.0,0.0,0.0,14,71.4395,-2.5703
+tau1,threshold_tau1_fixedreward_s0,0.12,0.0,0.0,0.0,0.57,1.0,11,65.6719,-8.3379
+window,window_next_fixedreward_s0,0.135,0.0,0.0,0.0,0.6875,1.0,17,65.1191,-8.8906
+bandit_old,bandit_fixedreward_s0,0.7357,0.92,0.9202,942.06,0.0523,0.0159,99,73.6465,-0.3633
+bandit_exp3,bandit_exp3_fixedreward_s0,0.624,0.5517,0.5277,564.9,0.112,0.1428,99,73.6279,-0.3818
+bandit_cap,bandit_exp3_cap_fixedreward_s0,0.2003,0.0494,0.0491,50.58,0.3021,0.5064,99,71.1807,-2.8291
