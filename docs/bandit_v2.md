@@ -422,3 +422,118 @@ learning-progress reward keeps paying for the greedy choice and it stays on op 1
   -0.9 medium) with a similar spread over op 11-18. Exploratory: no row predicted it.
 - **Whether any arm differs from the τ group.** It would need seeds of the arm and of τ=0.1 under the fixed grader;
   every difference above is within 8.
+
+### 8.7 Reach against reliability, with the bandit arms (added 2026-12-28, after 8.1-8.6)
+
+**Figure and script.**
+- `eval/report_s02_reach_vs_reliability_bandits.py` redraws the report's Figure 4 with the three bandit arms
+  added.
+- Outputs:
+  - `results/deck/s02_reach_vs_reliability_bandits_column.{png,pdf}`, the report size;
+  - `results/deck/s02_reach_vs_reliability_bandits_slide.{png,pdf}`, the same figure ×2.94 with no title or
+    footer;
+  - the points in `results/deck/s02_points_bandits.csv`.
+- It recomputes every point from the per-problem tables and first checks the seven original arms against the
+  report's `s02_points.csv`. All seven match exactly.
+
+**Medium pass@1, exact** (800 problems x 128 answers, fixed grader):
+
+| arm | medium pass@1 | correct answers | vs band |
+|---|---|---|---|
+| fixed band | 74.0098% | 75,786 / 102,400 | 0 |
+| bandit-exp3 | 73.6279% | 75,395 | -0.38 |
+| range control | 73.0791% | 74,833 | -0.93 |
+| **bandit-exp3-cap** | **71.1807%** | 72,889 | **-2.83** |
+| τ=0.1 | 65.6719% | 67,248 | -8.34 |
+| **window** | **65.1191%** | 66,682 | **-8.89** |
+
+**Does the cap arm dominate τ=0.1 and the window?** Paired, problem by problem, seed 0. The answer is no:
+it ties them on reach and beats them on reliability.
+
+| cap vs | hard newly solved: both / only cap / only other | McNemar p | medium pass@1 difference (95% bootstrap over problems) | medium problems cap better / worse | by level, op 11 / 12 / 13 / 14 |
+|---|---|---|---|---|---|
+| τ=0.1 | 112 / 9 / 3 | 0.15 | +5.51 points (+4.48 to +6.56) | 415 / 131 | +4.1 / +4.2 / +6.3 / +7.4 |
+| window | 114 / 7 / 6 | 1.00 | +6.06 points (+4.98 to +7.19) | 432 / 128 | +4.5 / +4.6 / +6.8 / +8.3 |
+| range control | 112 / 9 / 1 | 0.02 | -1.90 points (-2.70 to -1.15) | 208 / 291 | |
+| bandit-exp3 | 111 / 10 / 3 | 0.09 | -2.45 points (-3.37 to -1.58) | 187 / 320 | |
+
+- **Reach: a tie.** The cap arm solves 6 more than τ=0.1 and 1 more than the window, within the noise rule.
+  Most of the problems are common to both arms.
+- **Reliability: better.** The cap is 5.5 and 6.1 points better, and better at every medium level, most at
+  op 13-14.
+- **What the bootstrap covers.** It covers problems and sampling within one seed, not seed-to-seed variation.
+  In column A, the widest 3-seed spread of medium pass@1 was 0.69 points (τ=0.1; 0.28 for the op 11-17 control).
+  So the gap is 8x that yardstick, but it is borrowed from column A.
+- **Where the claim stands.** "Matches the deepest climbers' reach at about a third of their reliability cost"
+  (2.83 / 8.34 = 0.34; 2.83 / 8.89 = 0.32) is what one seed shows. It is not established.
+
+## 9. main.tex changes the final report needs (recorded 2026-12-28; main.tex untouched until Acar says)
+
+Line numbers refer to `report/main.tex` as submitted (scorer/fixed-canonical, 3e925ff). Each item gives the
+current text, what is wrong with it, and the evidence. Drafts are candidates only; Acar decides the wording.
+
+1. **Probe-cost sentence, l. 199-200** ("Changes since the proposal").
+   - **Current text:** "The threshold rule reads $\hat p$ from the rewards of the batch it just trained instead of
+     from periodic probes, so it spends no extra rollouts; only the bandit probes."
+   - **What is wrong:** It implies the bandit loses budget to probes. In fact the probes were 304 of 102,400
+     prompts (0.30%), ordinary members of the training batch, and were trained on.
+   - **Evidence:** §1, from `results/bandit_q.csv`, `bandit_phases.csv` and `sampler_levels.csv`.
+   - **Draft:** "... instead of from periodic probes. (The bandit's probes are ordinary members of its batch,
+     0.3% of its prompts.)"
+2. **Self-reward heading and clause, l. 409-411** (§ other findings).
+   - **Current text:** heading "The bandit rewards itself (column A)." and the clause "The level it trains
+     improves *because* it is trained, so its learning-progress reward pays for the greedy choice and it stays on
+     op 12--14 (op 15+ gets 3.2\% of prompts)".
+   - **What is wrong:** The observation stands, but the cause is overstated. The evidence supports §1's
+     "mostly mechanical, self-reward real but small".
+   - **Evidence, Stage 1 (seed 0, fixed grader; §8):**
+     * The old bandit locks under the fixed grader too: its top level is in op 11-14 at 99% of steps 25-99, and
+       op 15+ gets 3.3%. So the observation survives.
+     * bandit-exp3 keeps a learning-progress reward (the absolute 5-step slope) but updates every step with a
+       softmax and a 1% floor. It does not lock: 45% of prompts at op 15+ over steps 50-99, and 114 newly solved
+       against the old bandit's 66.
+     * The rank-correlation numbers, exploratory and not pre-registered: for exp3, the mean per-step Spearman
+       between a level's prompts in the 5-step window and its slope reward is **+0.52 over steps 10-49**,
+       **-0.11 over steps 50-99** and **-0.18 over steps 80-99**. Median |slope| is 0.007 per step over steps
+       80-99.
+     * So self-reward is visible early and absent late, and it did not hold the bandit on op 12-14.
+   - **Evidence, column A (§1):**
+     * 3 value updates in 100 steps.
+     * argmax gives 900-957 of 1,024 prompts to the greedy level.
+     * The Q gaps are about 0.01, against probe noise of ±0.06-0.09.
+     * Over steps 25-50 (seed 0), spill-over lifted op 15 more than training lifted op 13: +0.31 from 0.00,
+       against +0.14 from 0.28 to 0.42.
+   - **Draft heading:** "The old bandit locks in, for mechanical reasons (columns A and B)." The draft clause
+     would name the three updates, argmax on gaps inside the noise, and the uniform first quarter. It would then
+     say a per-step softmax bandit on the same kind of signal does not lock (one seed).
+3. **Related lines the same facts touch** (flagged, not requested):
+   - **l. 112-113**, "our results identify a failure mode specific to it under GRPO (§other)". The failure mode
+     meant is self-reward. With Stage 1, the old bandit's failure is mechanical, and a learning-progress bandit
+     with per-step updates reaches the τ group.
+   - **l. 175**, "The bandit (the proposal's Method B; column A only)". It now has a column-B run. The two new
+     arms need the methodology sentence in §6, and the bib entries listed there.
+   - **l. 290**, the table row "bandit (column A only) ... not run". Column B now has a value for the old bandit,
+     and the new arms would be added as rows:
+
+     | arm | newly solved (B) | normal newly | op 18-20 | medium vs band |
+     |---|---|---|---|---|
+     | old bandit | 66 | 40 | 10 | -0.4 |
+     | bandit-exp3 | 114 | 70 | 39 | -0.4 |
+     | bandit-exp3-cap | 121 | 73 | 48 | -2.8 |
+
+     All are one seed. The table's informative-share column is not yet computed for them.
+   - **l. 429 and l. 431, plan items (3) and (6).**
+     * (6), "the bandit in column B, without its self-reward loop", is done. The phrase "self-reward loop"
+       presumes the explanation in item 2.
+     * (3), "a climb that keeps training earlier levels, to keep reliability without losing reach", is what the
+       cap arm does: its 1% floor keeps about 12 prompts per level per step on op 11-14. It is a one-seed
+       candidate (8.7).
+   - **l. 432**, "about 300 GPU-hours so far". sacct gives 330.6 GPU-h for this project's jobs to 2026-12-28:
+     299.7 before Stage 1 and 30.9 for Stage 1, including the 48 lost to the November Ray hang.
+4. **Already recorded in §6**, to apply in the same pass:
+   - the 900-957 correction;
+   - "the standard Hedge rate", not "optimal";
+   - untuned rates;
+   - the methodology sentence;
+   - the missing bib entries (Freund & Schapire 1997, Herbster & Warmuth 1998, Auer et al. 2002, Florensa et al.
+     2018).
