@@ -1,0 +1,1 @@
+== cap medium curve 2026-12-28T18:51:38+03:00: commit 6b3798f, pinned copy /scratch/ebasaran22/chasing-the-edge/code/6b3798f; after 2412289: eval 2415607 2415608 2415609 (steps 25/50/75, medium, sequential) -> export 2415610

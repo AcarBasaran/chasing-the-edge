@@ -1,0 +1,7 @@
+[rl_run] start delay 225 s (stagger)
+[rl_run] ray start ok on attempt 1 of 3 (38 s)
+job 2412283 host ai20.kuvalar.ku.edu.tr gpus 1 start 2026-12-28T15:56:06+03:00
+repo bf356f9608f9ebbe4fe8b7ddf8e8b5e9a731894d dirty=0
+upstream ab728f05d81de9af38d0ca155a84166b037e355a
+args: --config-path /scratch/ebasaran22/chasing-the-edge/code/bf356f9/configs --config-name rl_threshold_tau1_fixedreward trainer.experiment_name=threshold_tau1_fixedreward_s2 data.seed=2 trainer.n_gpus_per_node=1 hydra.run.dir=/scratch/ebasaran22/chasing-the-edge/outputs/runs/threshold_tau1_fixedreward_s2/hydra trainer.total_training_steps=100
+[rl_run] threshold_tau1_fixedreward_s2 exit 0 after 36106 s, 1 GPUs
