@@ -3,7 +3,7 @@
 Branch `sampler/bandit-v2`. Status: design approved by Acar 2026-12-13; mock done 2026-12-13 (section 4);
 **Stage 1 approved 2026-12-27**: one seed each of bandit-exp3, bandit-exp3-cap and the old bandit under the
 fixed grader (section 5, whose reading was written and committed before the jobs started). Seeds only after
-Acar has seen Stage 1. **Stage 1 ran 2026-12-27/28; results read against section 5 in section 8.** The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
+Acar has seen Stage 1. **Stage 1 ran 2026-12-27/28; results read against section 5 in section 8.** **Seeds (two more each of bandit-exp3-cap and τ=0.1, fixed grader) approved 2026-12-28; decision rule in section 10, committed before launch.** The old bandit (`method: bandit`, `configs/rl_bandit.yaml`) stays unchanged as its
 own arm.
 
 ## 1. What actually happened to the old bandit (correction for the final report)
@@ -537,3 +537,107 @@ current text, what is wrong with it, and the evidence. Drafts are candidates onl
    - the methodology sentence;
    - the missing bib entries (Freund & Schapire 1997, Herbster & Warmuth 1998, Auer et al. 2002, Florensa et al.
      2018).
+
+## 10. Seeds: pre-registered decision rule (written 2026-12-28, committed before any seed job started)
+
+Approved by Acar 2026-12-28. Two more seeds each of bandit-exp3-cap and τ=0.1, both with the fixed grader: four
+runs, about 42 GPU-h. No window or control seeds. This section is fixed before any of the four jobs exists, as
+section 5 was for Stage 1, and is not edited once the runs start; the reading goes in a later section.
+
+| run id | config |
+|---|---|
+| `bandit_exp3_cap_fixedreward_s1`, `_s2` | `rl_bandit_exp3_cap_fixedreward.yaml` |
+| `threshold_tau1_fixedreward_s1`, `_s2` | `rl_threshold_tau1_fixedreward.yaml` |
+
+**What already exists and counts.** Seed 0 of each arm is one of the three seeds; neither is re-run.
+- Cap seed 0: Stage 1, commit 93881db (2026-12-27).
+- τ=0.1 seed 0: commit d7ab4b5 (2026-11-28). From d7ab4b5 to now, τ=0.1's training path changed only in
+  `slurm/rl_run.sbatch`'s Ray start (stagger and retry, 93881db).
+  - `samplers/core.py` only gained the `Exp3Bandit` class.
+  - The three changes in `samplers/verl_adapter.py` run only for `bandit_exp3`.
+  - The reward and `configs/rl_base.yaml` are unchanged.
+  - The env was rebuilt after the scratch reset to the same lock, which the gate checks.
+- The seed sets `data.seed`, which seeds the sampler's RNG and the data order, as for every earlier seed.
+
+**What runs.**
+- 100 training steps per run.
+- At step 100: pass@128 on the easy, medium and hard test sets, T = 0.7, scored with the fixed grader, as for
+  every arm.
+- The step-25/50/75 checkpoints are merged and kept in home, but not evaluated.
+
+**The claim under test:** "the capped bandit matches τ=0.1's reach at a fraction of its reliability cost".
+
+### 10.1 Measures, fixed now (per seed)
+
+They are computed as in `eval/report_s02_reach_vs_reliability_bandits.py`, from the per-problem tables.
+- **Reach, R**: hard-set problems newly solved (base 0/128, run > 0/128; 204 problems), as in section 5.1.
+- **Medium pass@1, M**: the mean over the 800 medium problems of correct / 128.
+- **Reliability cost, C** = 74.0098 − M, in points. 74.0098% is the fixed band's medium pass@1 (column B,
+  seed 0).
+  - The band is the zero point and is not re-run: in column A its two seeds differed by 0.04 points.
+- **Seed 0 values:**
+
+  | arm | R | M | C |
+  |---|---|---|---|
+  | cap | 121 | 71.1807% | 2.83 |
+  | τ=0.1 | 115 | 65.6719% | 8.34 |
+
+### 10.2 Rule 1, reach
+
+d = mean R(cap) − mean R(τ=0.1), over three seeds each. The bands are the noise rule of section 5.
+
+- **|d| <= 8:** "matches τ=0.1's reach".
+- **d < −8:** the reach half fails. We say the cap reaches less far, by d (9-15 suggestive, > 15 likely real).
+- **d > 8:** we say the cap reaches further, worded by the same bands, and "at least matches" replaces "matches".
+
+Each arm's three values are reported with the mean.
+
+### 10.3 Rule 2, reliability
+
+The rule holds if **each of the three cap seeds has a higher M than each of the three τ=0.1 seeds** (9 of 9
+pairs).
+- If the arms do not differ, the chance of this is 1/C(6,3) = 1/20 = 0.05, one-sided. That is the strongest
+  result a 3-vs-3 comparison can give.
+
+**If it holds:** we say "a smaller reliability cost" and report the ratio of mean costs, r = mean C(cap) / mean
+C(τ=0.1).
+- r is quoted to one decimal.
+- The words "about a third" are used only if 0.29 <= r < 0.42, i.e. r is nearer 1/3 than 1/4 or 1/2.
+
+**If it fails (Acar, 2026-12-28):** we do not drop the claim quietly. We report the range of M and of C for both
+arms over the three seeds, and call the reliability advantage suggestive.
+
+**If the means reverse** (mean C(cap) >= mean C(τ=0.1)): we still report both ranges, but say the seeds show no
+reliability advantage, since "suggestive" would overstate it. *(Added by Claude; Acar to keep or strike before
+the reading.)*
+
+### 10.4 What we say, by outcome
+
+| reach (10.2) | reliability (10.3) | statement |
+|---|---|---|
+| matches | holds | "Over three seeds the capped bandit matches τ=0.1's reach (R a vs b) at r of its reliability cost (C c vs d points)." |
+| matches | fails, cap mean better | "It matches τ=0.1's reach; its smaller reliability cost is suggestive (medium pass@1 cap x-y%, τ=0.1 u-v%, three seeds)." |
+| matches | means reverse | "It matches τ=0.1's reach; the seeds show no reliability advantage." |
+| cap lower | any | "The capped bandit trades reach for reliability": d and both costs. It is not one of the deepest climbers. |
+| cap higher | any | As in the first three rows, with "at least matches" and d worded by the noise rule. |
+
+### 10.5 Scope and conduct, fixed now
+
+**Scope.**
+- The comparison is with τ=0.1 only.
+- The window (120, one seed) stays a one-seed reference, and the headline names τ=0.1, not "the deepest
+  climbers". 121 vs 120 is a tie by the noise rule either way.
+- The control and the band are not part of the claim. The cap-vs-control comparison (8 more solved, 1.9 points
+  lower medium pass@1) stays a one-seed description.
+
+**Conduct.**
+- No seed is dropped or replaced. A run that completes 100 steps counts, whatever it does.
+- If a training job fails for a technical reason (Ray start, crash, node), the run is redone with the same seed and
+  config. The failure is recorded, and GPU time beyond the approved 42 GPU-h needs Acar's OK.
+- Each new seed's behaviour is classified with section 5.1's rule (op 15+ share, end level, class) and reported.
+  A cap seed that does not climb still counts in both rules.
+
+**Descriptive only, not part of either rule:**
+- op 18-20 newly solved, normal newly, easy pass@1, medium pass@1 by level;
+- each seed's prompt share by level, from its sampler log;
+- the problem-level overlap of the cap and τ=0.1 seeds.
