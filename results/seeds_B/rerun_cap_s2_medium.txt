@@ -1,0 +1,10 @@
+Re-run of the capped seed 2's step-100 medium eval (approved by Acar 2026-12-29; docs/bandit_v2.md 10.5, 12).
+The original task 2412279_20 crashed at vLLM start-up before generating anything; its medium output dirs were empty.
+Submitted 2026-12-29 from the pinned copy code/bf356f9, unchanged: same script, model, run dir, array index and env
+(EDGE_REPO=pinned copy, STAGE1_HOME=<worktree>/results/seeds_B, STAGE1_ARTIFACTS=../chasing-the-edge-artifacts/seeds_B).
+
+  MODEL=$R/hf/step100 RUN_DIR=$R/eval sbatch --job-name=eval-bandit_exp3_cap_fixedreward_s2 --array=20 slurm/gate1_eval.sbatch
+    (R=/scratch/ebasaran22/chasing-the-edge/outputs/runs/bandit_exp3_cap_fixedreward_s2)
+  eval 2424300_20 -> analyse 2412280 (the original job; dependency changed from afterok:2412279_* to afterok:2424300)
+  -> copy 2424313 (bash slurm/stage1_copyback.sh bandit_exp3_cap_fixedreward_s2)
+  -> rule 2424314 (worktree: $EDGE_PY eval/seeds_cap_vs_tau1.py)
