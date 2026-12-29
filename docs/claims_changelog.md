@@ -1271,3 +1271,30 @@ and medium reliability (113 vs 109; 73.1% vs 71.4%), but its range was chosen af
   (p = 0.003); highest level +0.71.
 * Stall-law predictions from the control's op 15–19 values (0.56 / 0.33 / 0.27 / 0.23 / 0.09): τ=0.1 stops at
   op 19 and τ=0.3 at op 16, both as observed; τ=0.5's prediction (op 14, 0.58 < 0.6) stays one level short.
+
+# Round 7 (2026-11-30): the climb is faster, not better
+
+Column-B checkpoints of the fixed band and the range control (steps 25 / 50 / 75, hard set, seed 0; graded in the
+d7ab4b5 pin, about 0.7 GPU-h; files in `results/per_problem_ckpt_fixed/`) complete the column-B timeline
+(`results/deck/timeline_table_B.png`, `eval/deck_timeline_table_B.py`). Hard problems newly solved:
+
+| step | τ=0.1 | range control | fixed band | τ=0.1 − control (paired) |
+|---|---|---|---|---|
+| 25 | 73 | 47 | 37 | +26 (28 vs 2, p < 0.001) |
+| 50 | 106 | 96 | 47 | +10 (17 vs 7, p = 0.06) |
+| 75 | 111 | 109 | 54 | +2 (12 vs 10, p = 0.83) |
+| 100 | 115 | 113 | 59 | +2 (9 vs 7, p = 0.80) |
+
+## The climb
+
+**Before:** "once you know the range, uniform over it does as well and keeps reliability"; "the climb adds 4%",
+measured at step 100 only; slide 14 "once you know the range, the climb adds nothing"; "whether the climb is still
+faster early on in column B is unmeasured".
+
+**After:** the climb adds little at the end (4% of τ=0.1's gain at step 100, +2, p = 0.80) but gets there much
+sooner: +26 at step 25 (p < 0.001, which survives correction for the four steps), +10 at step 50, gone by step 75.
+τ=0.1 passes the fixed band's final score (59) by step 25, the control by step 50. Column A showed the same at
+step 25 (54 vs 33, 3-seed means). Headline: "Once you know the range, sampling it uniformly from step 0 does as
+well by the end of training and keeps reliability, but the climb gets there much sooner." Updated in the results
+doc (headline, §9), the progress report (abstract, contribution 2, §6.8, corrections table), main.tex (abstract,
+range-vs-climb paragraph, corrections table), README, and the slides outline (spine, rows 2 and 14).

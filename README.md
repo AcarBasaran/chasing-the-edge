@@ -25,14 +25,17 @@ finished today. It overturns four things we said before:
 
 Two smaller ones: "τ=0.3 is no better than the fixed band" (51 vs 48) is dead too, since it newly solves 109 in
 column B. "The range control gets 81% of τ=0.1's gain" was column A only. In column B the range control gets
-**96%** of it, and the climb itself adds almost nothing (see Range vs climb).
+**96%** of it by step 100, and the climb itself adds almost nothing at the end, though it gets there much sooner
+(see Range vs climb).
 
 **What survived the bug:** on *normal* problems, which both graders score identically, τ=0.1 newly solves 36
 more hard problems than the fixed band with the bug and **35 more without it**. Your window: +38 and +39.
 
-**New headline: an adaptive sampler finds the right range of difficulty without being told; once you know the
-range, sampling it uniformly from step 0 does as well and keeps reliability.** In column B the climb itself adds
-4% of τ=0.1's gain over the fixed band (+2 problems, p = 0.80), against 18% in column A. The range control
+**New headline: an adaptive sampler finds the right range of difficulty without being told. Once you know the
+range, sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb
+gets there much sooner.** By step 100 the climb itself adds 4% of τ=0.1's gain over the fixed band in column B
+(+2 problems, p = 0.80), against 18% in column A. At step 25 it is worth +26 (τ=0.1 73, range control 47,
+p < 0.001), at step 50 +10, by step 75 nothing. The range control
 (uniform over op 11–19, the levels τ=0.1 found) newly solves 113 vs τ=0.1's 115, and loses 0.9 points of medium
 reliability against the band where τ=0.1 loses 8.3. Every sampler that reaches op 16 roughly doubles the band.
 
@@ -254,8 +257,10 @@ Column B on normal problems only: 77 / 20 / 3%; on op 18–20: 69 / 31 / 0%.
   ends 0.9 points below the band on medium; τ=0.1 left op 11–14 at step 12 and ends 8.3 points below. Hard pass@1:
   control 0.314, τ=0.1 0.278. This fits "left early, not forgotten" above.
 * **In column A the climb did more:** a small but consistent edge over the control (17 vs 5 problems only one of
-  them solves, 3 seeds pooled, p = 0.02), and it got there faster (at step 25: 54 vs 33 newly solved). We have no
-  column-B checkpoints of the control, so whether the climb is still faster in B is not measured.
+  them solves, 3 seeds pooled, p = 0.02), and it got there faster (at step 25: 54 vs 33 newly solved).
+* **In column B the climb is faster too:** at step 25 τ=0.1 has newly solved 73 against the control's 47 (28 vs 2
+  problems only one of them solves, p < 0.001) and the fixed band's 37, so it passes the band's final 59 by step 25;
+  +10 at step 50 (p = 0.06), +2 at step 75 (`results/deck/timeline_table_B.png`).
 * **Caveat:** the control's range was chosen after seeing τ=0.1's run, so 96% is an optimistic estimate of what a range
   picked in advance would get. One seed in column B.
 
@@ -303,8 +308,9 @@ Column B on normal problems only: 77 / 20 / 3%; on op 18–20: 69 / 31 / 0%.
 * **Deck (Dec 3):** [docs/slides_outline_v2.md](docs/slides_outline_v2.md), 15 slides built on column B with
   column A as the reproduction. Figures are rebuilt in one pass once the control lands; the old figures in
   `results/` (staircase, hard_by_level, timeline table, S-curve) are column A.
-* **Report (Dec 6):** [report/main.tex](report/main.tex), build with `report/build.sbatch`. Currently 8 pages
-  against a 6-page limit; being cut.
+* **Report (due Dec 12):** [report/main.tex](report/main.tex), in the course template (`comp550.sty`), build with
+  `report/build.sbatch`. 6 pages plus references. Figures are slots for PNGs from `results/deck/` (see the comment
+  at the top of main.tex).
 * **Longer write-ups:** [docs/progress_report.md](docs/progress_report.md) (the report in Markdown),
   [docs/claims_changelog.md](docs/claims_changelog.md) (every claim we changed and why).
 

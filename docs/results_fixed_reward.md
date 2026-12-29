@@ -23,12 +23,16 @@ configs diffed). Hard set = 204 problems at op 15–20, 105 NF and 99 equation.
 
 ## Headline
 
-**An adaptive sampler finds the right range of difficulty without being told; once you know the range, sampling it
-uniformly from step 0 does as well and keeps reliability.** In column B, τ=0.1 climbs to op 19 and newly solves 115
-of the 204 hard problems, against 59 for the paper's fixed band. The range control, which samples τ=0.1's levels
-(op 11–19) uniformly from step 0, newly solves 113. The climb itself adds 4% of τ=0.1's gain: +2 problems (9 vs 7
-solved by only one of the two, p = 0.80; 44 vs 44 at op 18–20). In column A the climb added 18% (3 seeds). Same
-levels, same compute, only the order differs, and the order costs reliability: against the fixed band the control
+**An adaptive sampler finds the right range of difficulty without being told. Once you know the range, sampling it
+uniformly from step 0 does as well by the end of training and keeps reliability, but the climb gets there much
+sooner.** In column B, τ=0.1 climbs to op 19 and newly solves 115 of the 204 hard problems, against 59 for the
+paper's fixed band. The range control, which samples τ=0.1's levels (op 11–19) uniformly from step 0, newly solves
+113. At the end the climb adds 4% of τ=0.1's gain: +2 problems (9 vs 7 solved by only one of the two, p = 0.80;
+44 vs 44 at op 18–20). In column A it added 18% (3 seeds). Along the way it is worth much more: at step 25 τ=0.1
+has newly solved 73 against the control's 47 (+26; 28 vs 2 problems only one of them solves, p < 0.001), already
+more than the fixed band's 59 after all 100 steps; +10 at step 50 (p = 0.06); +2 by step 75 (§9). Column A showed
+the same at step 25 (54 vs 33, 3-seed means). Same levels, same compute, only the order differs, and the order
+costs reliability: against the fixed band the control
 loses 0.9 points of medium pass@1 and τ=0.1 loses 8.3; hard pass@1 is 0.314 vs 0.278 (§9). The control's range was
 chosen after seeing τ=0.1's run, so it is an optimistic estimate of what a range picked in advance would achieve. Finding the range is what the
 adaptive sampler did.
@@ -380,15 +384,19 @@ Split of τ=0.1's gain over the fixed band:
 * **In column B the climb adds nothing measurable at step 100.** τ=0.1 115, range control 113; 9 vs 7 problems
   only one of them solves (sign test p = 0.80); 44 vs 44 at op 18–20 (3 vs 3). In column A it was 10 vs 4 at seed 0
   (p = 0.18) and 17 vs 5 pooled over three seeds (p = 0.017).
+* **But the climb gets there much sooner.** Checkpoints (seed 0, hard set, `results/deck/timeline_table_B.png`):
+  τ=0.1 / range control / fixed band newly solve 73 / 47 / 37 at step 25, 106 / 96 / 47 at step 50, 111 / 109 / 54
+  at step 75 and 115 / 113 / 59 at step 100. τ=0.1 − control: +26 at step 25 (28 vs 2 problems only one of them
+  solves, p < 0.001, which survives correction for the four steps), +10 at step 50 (17 vs 7, p = 0.06), +2 at
+  step 75 (12 vs 10, p = 0.83). τ=0.1 passes the fixed band's final score by step 25, the control by step 50.
 * **An adaptive sampler finds the right range without being told; once you know the range, uniform over it does as
-  well and keeps reliability.** Against the fixed band, the control loses 0.9 points of medium pass@1 (τ=0.1: 8.3)
+  well by step 100 and keeps reliability.** Against the fixed band, the control loses 0.9 points of medium pass@1 (τ=0.1: 8.3)
   and 0.1 on easy (τ=0.1: 2.4), and gains +19.9 on hard NF pass@1 (τ=0.1: +13.5). Hard pass@1 0.314 vs 0.278.
 * **The right range matters beyond "harder problems at all":** control 113 vs uniform 2–20 101 (16 vs 4, p = 0.01);
   at op 18–20 44 vs 33 (13 vs 2, p = 0.007).
 * **Caveats.** The control's range was chosen after seeing τ=0.1's run, so its share is an optimistic estimate for a range
-  picked in advance; the climb is what found the range. One seed in B. In column A the climb also got there faster
-  (step 25: 54 vs 33 newly solved, 3-seed means); we have no column-B checkpoints of the control, so whether that
-  holds in B is unmeasured.
+  picked in advance; the climb is what found the range. One seed in B. The climb is faster in both columns: at
+  step 25 τ=0.1 leads the control 54 vs 33 in column A (3-seed means) and 73 vs 47 in column B (p < 0.001).
 
 ## Caveats
 
