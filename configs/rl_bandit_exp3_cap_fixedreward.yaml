@@ -1,0 +1,22 @@
+# Arm (2026-12-13, NOT RUN; GPU runs need Acar's approval after the mock): bandit-exp3-cap: bandit-exp3 plus the cap at c = 0.3 (no reward once an arm's window success >= 0.3).
+# Fixed strict reward (reward/reward_fn_fixed.py), like every column-B arm. samplers/core.py::Exp3Bandit,
+# design in docs/bandit_v2.md. Arms op 11-20, 1% floor per arm instead of probes (probe_every 0), success read
+# from the trained batch, |slope| over 5 steps (>= 64 answers), Graves 20/80 rescaling, Hedge with fixed share
+# (eta = sqrt(8 ln 10 / 100), alpha = 1/100). The old bandit (rl_bandit.yaml) stays unchanged as its own arm.
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - rl_base
+  - _self_
+
+data:
+  sampler:
+    method: bandit_exp3
+    method_kwargs: {gamma: 0.1, window: 5, min_samples: 64, cap: 0.3}
+    probe_every: 0
+
+custom_reward_function:
+  path: ${oc.env:EDGE_REPO}/reward/reward_fn_fixed.py
+  name: compute_score_with_step_process

@@ -1,0 +1,6 @@
+== Seeds chain 2026-12-28T14:41:54+03:00: commit bf356f9, pinned copy /scratch/ebasaran22/chasing-the-edge/code/bf356f9; gate 2412264 -> training (not held)
+bandit_exp3_cap_fixedreward_s1: train 2412265 (start delay 0 s) | step 100: merge 2412266 -> eval 2412267 -> analyse 2412268 | steps 25/50/75: merge 2412269 (kept, not evaluated) | logs to home 2412270
+threshold_tau1_fixedreward_s1: train 2412271 (start delay 75 s) | step 100: merge 2412272 -> eval 2412273 -> analyse 2412274 | steps 25/50/75: merge 2412275 (kept, not evaluated) | logs to home 2412276
+bandit_exp3_cap_fixedreward_s2: train 2412277 (start delay 150 s) | step 100: merge 2412278 -> eval 2412279 -> analyse 2412280 | steps 25/50/75: merge 2412281 (kept, not evaluated) | logs to home 2412282
+threshold_tau1_fixedreward_s2: train 2412283 (start delay 225 s) | step 100: merge 2412284 -> eval 2412285 -> analyse 2412286 | steps 25/50/75: merge 2412287 (kept, not evaluated) | logs to home 2412288
+full copy to home 2412289; canary (cap runs) 2412290; training jobs: 2412265 2412277 2412271 2412283

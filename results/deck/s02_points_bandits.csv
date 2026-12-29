@@ -1,0 +1,11 @@
+arm,run,newly,med_p1,med_vs_band_pts
+fixed_band,fixed_band_fixedreward_s0,59,0.740098,0.0
+tau5,threshold_tau5_s0_fixedreward,88,0.720625,-1.947266
+tau3,threshold_tau3_s0_fixedreward,109,0.714395,-2.570313
+uniform,uniform_s0_fixedreward,101,0.698496,-4.160156
+control,uniform_11_19_fixedreward_s0,113,0.730791,-0.930664
+tau1,threshold_tau1_fixedreward_s0,115,0.656719,-8.337891
+window,window_next_fixedreward_s0,120,0.651191,-8.890625
+bandit_old,bandit_fixedreward_s0,66,0.736465,-0.363281
+bandit_exp3,bandit_exp3_fixedreward_s0,114,0.736279,-0.381836
+bandit_cap,bandit_exp3_cap_fixedreward_s0,121,0.711807,-2.829102

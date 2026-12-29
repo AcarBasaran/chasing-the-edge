@@ -1,0 +1,24 @@
+# Arm (Stage 1, approved by Acar 2026-12-27): the OLD bandit, unchanged, trained with the FIXED strict reward.
+# Identical to rl_bandit.yaml (samplers/core.py::Bandit, alpha 0.3, epsilon 0.1, levels op 2-20, probes every
+# 25 steps = 4 prompts x 19 levels inside the training batch, so counted in the budget) except the reward:
+# reward/reward_fn_fixed.py, like every column-B arm. Without this run, old vs new bandit would differ by grader
+# AND by design; our own column A vs B result is that the grader moved where samplers trained.
+# Neither Bandit nor the adapter's probe path changed since the column-A bandit runs (git diff 36c1c48..00d3c28).
+# Pre-registered reading: docs/bandit_v2.md section 5.
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - rl_base
+  - _self_
+
+data:
+  sampler:
+    method: bandit
+    method_kwargs: {alpha: 0.3, epsilon: 0.1}
+    probe_every: 25
+
+custom_reward_function:
+  path: ${oc.env:EDGE_REPO}/reward/reward_fn_fixed.py
+  name: compute_score_with_step_process

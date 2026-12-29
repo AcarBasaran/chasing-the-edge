@@ -1,0 +1,6 @@
+[rl_run] ray start ok on attempt 1 of 3 (35 s)
+job 2412265 host ai21.kuvalar.ku.edu.tr gpus 1 start 2026-12-28T15:37:13+03:00
+repo bf356f9608f9ebbe4fe8b7ddf8e8b5e9a731894d dirty=0
+upstream ab728f05d81de9af38d0ca155a84166b037e355a
+args: --config-path /scratch/ebasaran22/chasing-the-edge/code/bf356f9/configs --config-name rl_bandit_exp3_cap_fixedreward trainer.experiment_name=bandit_exp3_cap_fixedreward_s1 data.seed=1 trainer.n_gpus_per_node=1 hydra.run.dir=/scratch/ebasaran22/chasing-the-edge/outputs/runs/bandit_exp3_cap_fixedreward_s1/hydra trainer.total_training_steps=100
+[rl_run] bandit_exp3_cap_fixedreward_s1 exit 0 after 35948 s, 1 GPUs
