@@ -138,7 +138,19 @@ smoothly only when the difficulty spectrum has no abrupt jumps.
 
 We extend the method of \citet{zhang2025interplay} rather than devising a new training algorithm: the pretrained
 checkpoint (the 0.2/0.3/0.5 easy/medium/hard mixture of its main experiment), data generator, reward and GRPO
-hyper-parameters are theirs, and we replace only the rule that chooses the difficulty of each batch.
+hyper-parameters are theirs, and we replace only the rule that chooses the difficulty of each batch
+(Figure~\ref{fig:method}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{s08_method_overview_column.pdf}
+\caption{Method. Top: the training loop. The sampler is the only component we change; generation, reward and the
+GRPO update are verl's and identical in every arm. Bottom: the five sampler families, each row showing how the
+family splits a batch over levels at one moment (schematic, except the capped bandit's row, which is its measured
+allocation over steps 50--99, seed 0). Shaded: the paper's band, op 11--14. The cap acts inside the bandit's
+reward: a level whose training success has reached 0.3 earns no reward and keeps only its 1\% floor.}
+\label{fig:method}
+\end{figure}
 
 \paragraph{Formulation.} Problems come in levels $L\in\{2,\dots,20\}$, the op count. At step $t$ a sampler chooses
 a distribution $q_t$ over levels, and the batch draws 1,024 problems from a pre-generated pool according to $q_t$.
