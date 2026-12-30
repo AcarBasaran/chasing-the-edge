@@ -18,7 +18,7 @@ Zhang, Neubig and Yue (2025) show that reinforcement learning (RL) with GRPO giv
 genuinely new reasoning ability only when it trains at its *edge of competence*, and they fix that edge at one
 difficulty band for the whole run. The edge moves as the model learns. We extend their method by replacing the
 fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
-identical. Reproducing the paper, we found that its grader rejects almost every correct answer to equation-style
+identical. The paper's grader rejects almost every correct answer to equation-style
 problems, about half of every test set; we fixed it and ran every arm both ways. **An adaptive sampler finds the
 right range of difficulty without being told. Once you know the range, sampling it uniformly from step 0 does as
 well by the end of training and keeps reliability, but the climb gets there much sooner.** With the fixed grader, a
@@ -75,7 +75,7 @@ model's edge, and it trains on a fixed band, op 11–14, chosen once.
 The edge moves as the model learns: a band that is informative at step 0 becomes easy, and levels above it
 become learnable. **Our question is whether a sampler that moves the training difficulty up as the model
 learns creates more new ability than the fixed band, or only more reliability on what the model can already
-do, and what that costs.** Reproducing the paper, we found that its grader hides about half of the model's
+do, and what that costs.** The paper's grader hides about half of the model's
 correct answers. Where the edge sits depends on the grader, so we answer the question under both.
 
 **Why this is interesting.** Three reasons.

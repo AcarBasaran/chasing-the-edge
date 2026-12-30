@@ -11,7 +11,8 @@ comes from [docs/results_fixed_reward.md](docs/results_fixed_reward.md) (column 
 
 ## What changed today, and which old claims are dead
 
-On Nov 27 we found a bug in the paper's grader (next section). It rejects almost every correct answer to
+The paper's grader has a bug (next section; an earlier, independent report of it is the unmerged upstream pull
+request #6, opened Oct 29, whose fix differs from ours). It rejects almost every correct answer to
 "equation-style" problems, and it sits in both the training reward and the test scoring. We fixed it, reran
 every arm with the fix (we call that **column B**), and kept the original runs as **column A**. Column B
 finished today. It overturns four things we said before:
