@@ -1342,6 +1342,12 @@ needs a GPU.
      `results/deck/s13_where_levels_learn_bandits.png` (**E11**, compute).
      - Its fit to the cap is post-hoc. The 0.3 was proposed on 2026-12-12 from the column-A peaks (0.10-0.21),
        not read off this curve.
+       *[Corrected 2026-12-30, night, after an independent claims check: no record from the time shows how 0.3 was
+       derived. The column-B fixed band's peaks (op 13 at 0.27, op 14 at 0.23) were already in
+       docs/progress_report.md §6.6 and the deck's s13 slide from 2026-11-28 (commits 4bc4246, a43c0a0), two weeks
+       before the cap. So "not read off this curve" cannot be shown either way. op 13's 0.27 is its first
+       measurable step (s13_points_bandits.csv), so its true peak may be lower. The report now says the values
+       were in our notes when the cap was set, that we have no record either set it, and that the fit is post hoc.]*
      - The capped curves are shaped by the cap itself.
 9. **Appendices** (all evidence exists).
    - **A, grader validation:**

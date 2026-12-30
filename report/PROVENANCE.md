@@ -37,6 +37,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | old bandit: levels 2-20, m = 25, α = 0.3, ε = 0.1; probes 0.3% (304 of 102,400); 3 updates | `configs/rl_bandit.yaml`, `results/bandit_q.csv`, `results/bandit_phases.csv`, `results/sampler_levels.csv` | BV2 §1 |
 | rebuilt bandit: op 11-20, K = 10, γ = 0.1 (1% floor), 5-step slope, ≥ 64 answers, 20th-80th percentile, η = 0.43, α = 0.01, cap 0.3 | `samplers/core.py::Exp3Bandit` (docstring and defaults), `configs/rl_bandit_exp3*_fixedreward.yaml` | BV2 §3, §6 |
 | earlier runs' fastest improvement at p = 0.10-0.21 | `results/scurve.csv` | docs/results_seed0.md l. 123; docs/bandit_analysis.md §6 |
+| about 375 GPU-hours for the whole project (330.6 to 2026-12-28 by sacct, plus 44.68 since) | sacct | BV2 §13.1 C16, §9 item 3 |
 | 8-10 GPU-hours per run (timings survive only for the bandit and seed runs; the original arms' come from the submitted report) | `results/stage1/<run>/timing.csv`, `results/seeds_B/<run>/timing.csv` (9.1 / 9.7 / 7.9 h Stage 1; 9.9-10.1 h seeds) | BV2 §8, §12 |
 | grader: l. 374 at ab728f0, `re.findall(r"[A-Za-z]", expr)` | upstream `utils/solution_dependency_graph.py` at ab728f0 (checked 2026-12-30) | BV2 §13.0 item 3 |
 | "from the variables it uses" | the paper's camera-ready (PMLR 306), Appendix D | |
@@ -87,7 +88,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | +0.93 (p 0.003), +0.71 (p 0.07); +0.84 (p 0.002), +0.50 (p 0.14); 37.6% | `docs/figures/prototypes/steps_vs_reach_bandits_points.csv`, asserted by `eval/proto_steps_vs_reach.py` | BV2 §9 item 4, §13.5 |
 | informative share: −0.50 (p 0.25), −0.30 (p 0.40); 42.3%; 29.3 / 31.5%; 0.3 vs 24.2% | `results/mechanism/informative_share_bandits.csv` (`eval/informative_share_bandits.py`); τ=0.5's 42.3% from RFR | BV2 §9 item 4 |
 | step 25: 73 / 47 / 37; 28 vs 2, p < 0.001; +10 (p 0.06), +2; 9 vs 7, p 0.80 | `results/deck/timeline_table_B.csv` | RFR; submitted §5.6 |
-| 56 = 42 + 12 + 2 (75 / 21 / 4%) | Table 1 reach: 115 − 59, 101 − 59, 113 − 101, 115 − 113 | arithmetic |
+| steps between successive arms 42 / 12 / 2 | Table 1 reach: 101 − 59, 113 − 101, 115 − 113 | arithmetic |
 | capped: 61 at step 25, cost 2.8 | `results/stage1/timeline_hard_B.csv` | BV2 §8.1 |
 
 ## Results 5.3 (Table 2, Figure 3: `eval/report_s02_reach_vs_reliability_bandits.py`)
@@ -115,7 +116,8 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | only arms above 4.2 | `results/mechanism/upper_level_share_by_arm.csv`, `s02_points_bandits.csv` | BV2 §11.4 |
 | 65% (16,655 of 25,600) vs 48% (12,288); +21.4; 1,072 vs 2,048 | `results/mechanism/medium_level_prompts.csv`, `cap_vs_tau1_medium_curve_by_level.csv` | BV2 §11.6-11.7 |
 | Figure 4: fastest rise at p 0.27 / 0.23 (fixed band op 13 / 14); 256 prompts per level per step for the band | `results/deck/s13_points_bandits.csv`, `results/s13_fixed_band_B_curves.csv` | BV2 §13.0 item 8 |
-| cap fixed before runs; earlier peaks 0.10-0.21 | BV2 §3 (2026-12-13, before Stage 1 on 2026-12-27); docs/results_seed0.md l. 123 | BV2 §13.0 item 8 |
+| cap fixed before runs; the column-B peaks (0.27 / 0.23) and the column-A peaks (0.10-0.21) were both in our notes before it; no record of how 0.3 was set | BV2 §3 (2026-12-13, before Stage 1 on 2026-12-27); docs/progress_report.md §6.6 l. 505-520 (commit 4bc4246, 2026-11-28); docs/results_seed0.md l. 123 | BV2 §13.0 item 8 and its 2026-12-30 correction |
+| op 13's fastest point is its first measurable step | `results/deck/s13_points_bandits.csv` (`fastest_at_first_measurable_step` True) | |
 
 ## Results 5.5
 
@@ -131,6 +133,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 |---|---|---|
 | 100 steps = half the paper's length (~195 steps) | — | docs/budget.md l. 13 |
 | replay variants, ~11 GPU-h per variant per seed | — | BV2 §11.8 |
+| rebuilt pool: same script, 946,492 problems, contents not compared | `samplers/build_pool.py` (unchanged since 2026-11-15), `slurm/stage1_gate.sh` l. 54-63 (row count and levels only) | memory note on the 2026-12-23 scratch reset |
 
 ## Acknowledgements
 
