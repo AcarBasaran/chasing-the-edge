@@ -58,9 +58,9 @@ choose the difficulty of every batch, keeping model, data, reward and compute id
 a learning-progress bandit with a success cap}: a Hedge bandit over difficulty levels that stops rewarding a level
 once its training success reaches 30\%. In all three seeds it climbs past the paper's band to op 17--19 by
 itself. It newly solves as many of 204 hard problems the base model never solved as the deepest-climbing threshold
-sampler (117.7 vs.\ 117.7 over three seeds, against 59 for the paper's band), and it keeps more reliability: its medium-set
+sampler, \tauone\ (117.7 vs.\ 117.7 over three seeds, against 59 for the paper's band), and it keeps more reliability: its medium-set
 pass@1 is higher in all 9 seed pairs, at about a third of the threshold sampler's cost relative to the band (3.0
-vs.\ 7.9 points). Reaching the hardest levels therefore need not cost reliability. The advantage is already in place
+vs.\ 7.9 points). So climbing as deep as \tauone\ need not cost its reliability. The advantage is already in place
 after a quarter of training; we rule out two explanations for it and design, but do not run, a test of the third.
 Across ten samplers, new ability tracks how much training lands on hard levels, not how much of the gradient is
 informative. All results use a corrected version of the paper's grader.
@@ -305,7 +305,7 @@ test set: 6 of its 20 problems involve numbers above 100, which the trained mode
 
 \textbf{Stage 1 (one seed each).} Each bandit landed in the branch its pre-registered reading predicted, or next to
 it (Table~\ref{tab:main}). The \emph{capped bandit} climbed: 95.1\% of its prompts over steps 50--99 were at op 15+,
-it ended at op 18, and it newly solves 121, the most of any arm (window 120, \tauone\ 115; within the noise rule).
+it ended at op 18, and it newly solves 121, level with the window (120) and \tauone\ (115) by the noise rule.
 The \emph{uncapped bandit} did not lock, but by the rule it drifted back: its top level stayed at op 15+ for at most
 8 consecutive steps and its end level is op 13, though it kept 45\% of its second half at op 15+ and reached 114.
 Between the two rebuilt bandits only the cap differs: it moves the second half from 45\% to 95\% at op 15+, but
@@ -505,10 +505,10 @@ explain it is designed.
 \acar{Draft from the commit history; Acar and Turan to confirm or correct. Commits do not record work outside the
 repository (writing in Overleaf, presentations, meetings).} T.~B.~Yakarer implemented the look-ahead window sampler
 and its tests, the grader fix (the corrected parser, the fixed reward, the renamed-solution check and its tests),
-the generation of the progress report's tables, and tests of the headline numbers. E.~A.~Ba\c{s}aran built the
+a generator for the report's result tables, and tests of the headline numbers and per-problem tables. E.~A.~Ba\c{s}aran built the
 remaining samplers and the mock harness, the verl integration and the training pipeline, the evaluation harness and
-the base-model record, ran and analysed the training runs (including the rebuilt bandits and the seeds), and wrote
-the reports. \acar{AI-assistant disclosure, per course policy: 86 of Acar's 88 non-merge commits carry a Claude Code
+the base-model record, ran and analysed the training runs (including the rebuilt bandits and the seeds), and made the
+commits to the report sources. \acar{AI-assistant disclosure, per course policy: 86 of Acar's 88 non-merge commits carry a Claude Code
 co-author line; Turan's 4 carry none. Decide how to state it.} We thank \acar{instructor / TA names, if wanted}. Our
 code: \url{https://github.com/AcarBasaran/chasing-the-edge}.
 
