@@ -58,8 +58,8 @@ choose the difficulty of every batch, keeping model, data, reward and compute id
 a learning-progress bandit with a success cap}: a Hedge bandit over difficulty levels that stops rewarding a level
 once its training success reaches 30\%. In all three seeds it climbs past the paper's band to op 17--19 by
 itself. It newly solves as many of 204 hard problems the base model never solved as the deepest-climbing threshold
-sampler, \tauone\ (117.7 vs.\ 117.7 over three seeds, against 59 for the paper's band), and it keeps more reliability: its medium-set
-pass@1 is higher in all 9 seed pairs, at about a third of the threshold sampler's cost relative to the band (3.0
+sampler, \tauone\ (117.7 vs.\ 117.7 over three seeds, against 59 for the paper's band), and it keeps more reliability: its pass@1 on
+medium problems is higher in all 9 seed pairs, at about a third of the threshold sampler's cost relative to the band (3.0
 vs.\ 7.9 points). So climbing as deep as \tauone\ need not cost its reliability. The advantage is already in place
 after a quarter of training (one seed); we rule out two explanations for it and design, but do not run, a test of the third.
 Across ten samplers, new ability tracks how much training lands on hard levels, not how much of the gradient is
@@ -72,7 +72,7 @@ informative. All results use a corrected version of the paper's grader.
 GRPO \citep{shao2024deepseekmath} learns only from groups of answers that disagree: if all answers to a problem are
 right, or all are wrong, the problem contributes exactly no gradient (\S\ref{sec:method}). What a model can learn
 from therefore depends on where it is \emph{now}. \citet{zhang2025interplay} train a 100M-parameter decoder from
-scratch on synthetic arithmetic problems whose difficulty is the number of operations (op 2--20), then fine-tune it
+scratch on synthetic arithmetic problems whose difficulty is the number of operations, op 2--20 (we call this the problem's \emph{level}), then fine-tune it
 with GRPO under a strict process-verified reward: every reasoning step and the final answer must be correct. Their
 central finding is that RL produces new ability only when training sits at the model's edge of competence, and they
 train on one band, op 11--14, chosen once. But the edge moves: a band that is informative at step 0 becomes easy,
@@ -83,9 +83,12 @@ self-paced curriculum'', but do not test it.
 than the fixed band, or only more reliability on what the model can already do, and what that costs.} Whether RL
 teaches a model anything new, or only sharpens what it can already do, is an open question
 \citep{yue2025doesrl,zhang2025interplay}, and the paper's positive answer rests on a band chosen with measurements a
-practitioner would not have. A sampler that finds the edge on its own would make the recipe usable without them.
+practitioner would not have. A sampler that finds the edge on its own would make the recipe usable without them. Following the paper, we measure
+new ability by \emph{reach}, the number of hard problems (op 15--20) that the base model never solved and a trained
+model solves at least once (``newly solved''), and \emph{reliability} by pass@1 on medium problems, the paper's band.
 
-We compare ten ways of choosing the difficulty of each batch at an identical budget: the paper's band, uniform
+We compare ten ways of choosing the difficulty of each batch, each trained once per seed at an identical budget (an
+\emph{arm}): the paper's band, uniform
 sampling, threshold samplers that move one level at a time, a look-ahead window, and three learning-progress bandits
 (\S\ref{sec:method}). The readings of the bandit runs and the seed comparison were committed before the runs
 (\S\ref{sec:setup}). Our contributions:
@@ -101,6 +104,7 @@ built in the first quarter of training (seed 0); we reject two explanations and 
 \item \textbf{A corrected account of the bandit in our proposal}: it locked onto two levels for mechanical reasons,
 not because of the self-reward loop our progress report blamed (\S\ref{sec:other}).
 \end{itemize}
+All runs use a corrected version of the paper's grader, which also computes its training reward (\S\ref{sec:grader}).
 
 \section{Related Work}
 \label{sec:related}
@@ -187,12 +191,12 @@ $\tau\in\{0.1,0.3,0.5\}$. The \textbf{look-ahead window} puts 25/50/25\% of each
 $k{+}1$ around a centre $k$ (starting at 11) and moves $k$ up after two measurements with $\hat p_{k+1}\ge0.05$: as
 soon as the next level becomes learnable, not when the current one is mastered.
 
-\paragraph{Learning-progress bandits.} The \textbf{old bandit} (our proposal's) treats each level 2--20 as an arm
-with reward $\hat p_L(t)-\hat p_L(t-25)$, measured by probing every level every 25 steps, value
+\paragraph{Learning-progress bandits.} The \textbf{old bandit} (our proposal's) treats each level 2--20 as one of a
+bandit's options, with reward $\hat p_L(t)-\hat p_L(t-25)$, measured by probing every level every 25 steps, value
 $Q_L\leftarrow0.7\,Q_L+0.3\,r_L$ and $\varepsilon$-greedy selection with $\varepsilon=0.1$ \citep{sutton2018rl}. Its
 probes are ordinary members of the training batch, 0.3\% of its prompts. Because values change only at probe
 steps, it updates three times in 100 steps. We \textbf{rebuilt} it after \citet{graves2017automated} and
-\citet{matiisen2019teacher}. Arms are op 11--20 ($K=10$), and every batch is allocated deterministically by
+\citet{matiisen2019teacher}. Its options are the $K=10$ levels op 11--20, and every batch is allocated deterministically by
 \begin{equation}
 q_t(L)=(1-\gamma)\,\frac{e^{w_L}}{\sum_j e^{w_j}}+\frac{\gamma}{K},\qquad \gamma=0.1,
 \label{eq:policy}
@@ -200,9 +204,9 @@ q_t(L)=(1-\gamma)\,\frac{e^{w_L}}{\sum_j e^{w_j}}+\frac{\gamma}{K},\qquad \gamma
 so every level gets at least 1\% of every batch and is measured on the batch it is trained on, with no probes. A
 level's raw reward is the absolute least-squares slope of its batch success over the last 5 steps (pooling at least
 64 answers), rescaled to $[-1,1]$ by clipping to the 20th--80th percentile of past rewards
-\citep{graves2017automated}. Each step every arm is updated by $w_L\leftarrow w_L+\eta\tilde r_L$, followed by a
+\citep{graves2017automated}. Each step every level's weight is updated by $w_L\leftarrow w_L+\eta\tilde r_L$, followed by a
 fixed-share mix of $W_L=e^{w_L}$, $W_L\leftarrow(1-\alpha)W_L+\frac{\alpha}{K-1}\sum_{j\neq L}W_j$. Because the floor
-puts every level in every batch, every arm is observed at every step, so the importance weight of Exp3.S
+puts every level in every batch, every level is observed at every step, so the importance weight of Exp3.S
 \citep{auer2002nonstochastic} is 1 and its update reduces to its full-information form, Hedge with fixed share
 \citep{freund1997decision,herbster1998tracking}. We use the standard Hedge rate $\eta=\sqrt{8\ln K/T}=0.43$ and
 $\alpha=1/T=0.01$ for $T=100$ steps, fixed before any run and never tuned. The \textbf{capped bandit} differs in one
@@ -251,14 +255,17 @@ the evaluation; Appendix~\ref{app:colA} reports the paper's. With $c$ correct sa
 \text{pass@}k=1-\binom{n-c}{k}\Big/\binom{n}{k},
 \label{eq:passk}
 \end{equation}
-averaged over problems: pass@1 measures reliability, pass@128 reachability. \textbf{Reach}, the paper's headline
-metric, is the number of problems the base model never solved ($c=0$ of 128) that the trained model solves at least
-once. The base model solves none of the 204 hard problems, so every hard problem solved is new. \textbf{Reliability
-cost} is the fixed band's medium pass@1 (74.0\%) minus the arm's, in points.
+averaged over problems. Reach counts hard problems with $c=0$ for the base model and $c\ge1$ after training; the
+base model solves none of the 204 hard problems, so every hard problem solved is newly solved. Reliability is medium
+pass@1, and an arm's \textbf{reliability cost} is the fixed band's medium pass@1 (74.0\%) minus its own, in points.
 
 \paragraph{Pre-registration, seeds and statistics.} The readings of the three bandit runs and the decision rule for
 the seeds were committed to our repository before the first of those jobs started, and the readings below follow
-them. Every arm has seed 0; the capped bandit and \tauone, the headline comparison, have three seeds. The seed rule:
+them. They classify a bandit run by where it trained. A step's \emph{top level} is the level with the most prompts,
+and the run's \emph{end level} is the median top level over its last 10 steps. A run \emph{locked} if its top level
+stayed in op 11--14 at 80\% or more of steps 25--99; otherwise it \emph{climbed} if its end level is 15 or higher,
+and \emph{drifted back} if its top level reached op 15+ for at least 5 consecutive steps but its end level is 13 or
+lower. Every arm has seed 0; the capped bandit and \tauone, the headline comparison, have three seeds. The seed rule:
 reach \emph{matches} if the three-seed means differ by at most 8 problems; the reliability advantage \emph{holds} if
 every capped seed has a higher medium pass@1 than every \tauone\ seed (9 of 9 pairs, a 1-in-20 chance if the arms do
 not differ), and its size is the ratio of mean costs, called ``about a third'' only if it lies in $[0.29,0.42)$.
@@ -299,7 +306,7 @@ threshold \tauone, 3 seeds     & ends at 19 / 19 / 19        & 117.7 (115--120) 
 \caption{Main results, seed 0 unless marked. Reach: hard problems (op 15--20) the base model never solved that the
 arm solves at least once, of 204; ``normal'' counts the 105 normal hard problems only, ``op 18--20'' the hardest
 levels. Reliability cost: medium pass@1 of the fixed band (74.0\%) minus the arm's, in points. Three-seed rows give
-the mean and the range. ``Ends at'': the median, over the last 10 steps, of the level with the most prompts.}
+the mean and the range. ``Ends at'': the end level (\S\ref{sec:setup}).}
 \label{tab:main}
 \end{table*}
 
@@ -314,13 +321,13 @@ traced.}}
 \label{fig:bylevel}
 \end{figure}
 
-\textbf{Stage 1 (one seed each).} Each bandit landed in the branch its pre-registered reading predicted, or next to
-it (Table~\ref{tab:main}). The \emph{capped bandit} climbed: 95.1\% of its prompts over steps 50--99 were at op 15+,
+\textbf{First runs (seed 0).} Each bandit behaved as its pre-registered reading predicted, or close to it
+(Table~\ref{tab:main}). The \emph{capped bandit} climbed: 95.1\% of its prompts over steps 50--99 were at op 15+,
 it ended at op 18, and it newly solves 121, level with the window (120) and \tauone\ (115) by the noise rule.
 The \emph{uncapped bandit} did not lock, but by the rule it drifted back: its top level stayed at op 15+ for at most
 8 consecutive steps and its end level is op 13, though it kept 45\% of its second half at op 15+ and reached 114.
 Between the two rebuilt bandits only the cap differs: it moves the second half from 45\% to 95\% at op 15+, but
-total reach does not differ (121 vs.\ 114), and its medium cost is 2.4 points higher. The \emph{old bandit} locked on
+total reach does not differ (121 vs.\ 114), and its reliability cost is 2.4 points higher. The \emph{old bandit} locked on
 op 13 and then 14 under the fixed grader too, with 3.3\% of its prompts over steps 50--99 at op 15+ and a reach of 66, so the lock-in
 is the design, not the grader. The capped bandit is slower than \tauone\ early (61 vs.\ 73 newly solved at step 25)
 and level with it from step 50 (108 vs.\ 106).
@@ -350,7 +357,7 @@ quartiles over the last 10 steps. The old bandit samples uniformly over op 2--20
 \label{fig:staircase}
 \end{figure}
 
-Correctly graded, the paper's band sits below the edge by the end of training: over its last 10 steps its training
+Under the corrected grader, the paper's band sits below the edge by the end of training: over its last 10 steps its training
 success at op 11--14 is 0.86 / 0.79 / 0.67 / 0.57, and op 11--12 give no gradient in 76--78\% of their groups.
 Figure~\ref{fig:staircase} shows where each sampler went. \textbf{Reach rises with depth, steeply up to op 16 and
 barely beyond}: the highest level trained by the band, \taufive, \tauthree, \tauone\ and the window is 14, 15, 16, 19
@@ -359,8 +366,8 @@ problems at least once, the band 24--40\% (Figure~\ref{fig:bylevel}). The top fi
 noise rule of each other.
 
 \textbf{Our progress report's depth correlation holds, but weaker.} It reported that, over seven arms, reach
-correlates with the steps trained at op $\ge15$ (Spearman $+0.93$, $p=0.003$) more than with the highest level
-touched ($+0.71$). The bandits mix levels in every batch, so we measure training at op $\ge15$ as a share of prompts;
+correlates with the steps trained at op 15+ (Spearman $+0.93$, $p=0.003$) more than with the highest level
+touched ($+0.71$). The bandits mix levels in every batch, so we measure training at op 15+ as a share of prompts;
 the seven-arm values reproduce ($+0.93$, $p=0.003$; $+0.71$, $p=0.07$). With the three bandits the correlation falls
 to $+0.84$ ($p=0.002$), and the highest level touched to $+0.50$ ($p=0.14$), since the bandits' floor touches op 20 at
 every step. The uncapped bandit is the outlier: 114 newly solved with 37.6\% of its prompts at op 15+.
@@ -495,7 +502,7 @@ and the relation was gone over steps 50--99 ($-0.11$).
 bandit and \tauone\ have three seeds; every other comparison rests on single runs, including the uncapped bandit,
 the window and the range control. The bandit's rates are untuned, so the capped bandit is one configuration. The
 mechanism is open: two explanations are rejected and the remaining candidate is untested, and the curve and the
-floor test use seed 0. Depth and sampler identity are confounded. Our grader fix is incomplete
+floor test use seed 0. How deep an arm trains is confounded with which sampler it is. Our grader fix is incomplete
 (Appendix~\ref{app:grader}).
 
 \paragraph{Future work: replaying the first quarter.} The open candidate can be tested with an open-loop sampler that
@@ -509,7 +516,7 @@ runs, and range-finding as a method (a short threshold run, then uniform samplin
 
 \paragraph{Conclusion.} The edge of competence moves, and a sampler can follow it. A learning-progress bandit that
 stops paying a level once its training success reaches 30\% found the hard levels by itself in all three seeds, reached
-as far as the deepest threshold sampler, and paid about a third of its reliability cost. Why it does is
+as far as the deepest threshold sampler, and paid about a third of its reliability cost. Why it pays less is
 the open question we leave: its advantage is built in the first quarter of training (seed 0), and the experiment that
 would explain it is designed.
 
