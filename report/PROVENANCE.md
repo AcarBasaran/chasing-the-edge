@@ -56,7 +56,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | seed rule: ±8, 9 of 9, 1/20, [0.29, 0.42) | — | BV2 §10.2-10.3 |
 | noise rule from column A spread (7) | `results/seeds_by_set.csv` | BV2 §5.1 |
 
-## Results 5.1 (Table 1, Figure 2)
+## Results 5.1 (Table 1, Figure 1)
 
 | number | file | doc |
 |---|---|---|
@@ -64,17 +64,19 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | Table 1, hard pass@1 of the seven arms (0.284 ... 0.167) | per-problem tables; reproduced by `eval/report_final_tables.py` | RFR l. 75-78 |
 | Table 1, bandit rows: 66/40/10/0.4, 114/70/39/0.4, 121/73/48/2.8 | `results/stage1/<run>/newly_solved_fixed.csv`, `results/deck/s02_points_bandits.csv`; cross-checked in `results/final_report/table1_rows.csv` | BV2 §8.1 |
 | Table 1, three-seed rows (means and ranges; normal 71.7 / 72.0; op 18-20 44.7 / 44.3) | `results/seeds_B/seeds_per_seed.csv`; `results/final_report/table1_rows.csv` | BV2 §12.1, §12.4 |
-| Table 1, hard pass@1 of the bandit rows and three-seed means | `results/final_report/table1_rows.csv` (`eval/report_final_tables.py`) | E6, 2026-12-30 |
+| Table 1, hard pass@1 of the bandit rows: 0.187 / 0.318 / 0.334; three-seed means 0.290 (τ=0.1: 27.79 / 29.63 / 29.54%) and 0.337 (capped: 33.40 / 34.08 / 33.65%) | `results/final_report/table1_rows.csv` (`eval/report_final_tables.py`, job 2430397, which first reproduced the seven published values) | E6, 2026-12-30 |
 | "where it trained" / end levels | `results/stage1/<run>/sampler_log.jsonl`; `results/seeds_B/seeds_behaviour.csv`; `results/stall_law_segments_fixed.csv` | BV2 §8.1, §12 |
-| Figure 2: pass@128 by level; 6 of 20 at op 16 vs 3 of 18 at op 17 | `results/deck/s15_points_bandits.csv`; test-set problems | submitted caption; RFR |
+| Figure 1 (s15, capped bandit only; `eval/report_s15_success_by_level_bandits.py`): pass@128 by level; 6 of 20 at op 16 vs 3 of 18 at op 17 | `results/deck/s15_points_bandits.csv`; test-set problems | submitted caption; RFR |
 | Stage 1: 95.1%, end level 18, 121; 8 steps, end 13, 45%, 114; op 13 then 14, 3.3%, 66 | `results/stage1/<run>/sampler_log.jsonl` (§5.1 rules) | BV2 §8.1-8.4 |
+| cap vs uncapped: 95% vs 45% at op 15+, 121 vs 114, +2.4 points of medium cost | `results/stage1/<run>/sampler_log.jsonl`, `results/deck/s02_points_bandits.csv` | BV2 §8.3 item 4 |
 | step 25 / 50: 61 vs 73, 108 vs 106 | `results/stage1/timeline_hard_B.csv`, `results/deck/timeline_table_B.csv` | BV2 §8.1 |
 | seeds: never top in op 11-14 after step 25 | `results/seeds_B/seeds_behaviour.csv` | BV2 §12 |
 | M 70.84-71.18 vs 65.67-66.90; 3.03 / 7.88; 0.385 | `results/seeds_B/seeds_per_seed.csv`, `seeds_rule.txt` | BV2 §12.1, §12.3 |
 | easy 95.2-95.7 vs 94.1-94.5; every medium level | `results/seeds_B/seeds_per_seed.csv` | BV2 §12.4 |
+| hard pass@1 0.337 vs 0.290, every capped seed above every τ=0.1 seed | `results/final_report/table1_rows.csv` | E6 |
 | Jaccard 0.905 / 0.919; 103 solved by all six | `results/seeds_B/seeds_overlap.csv` | BV2 §12.4 |
 
-## Results 5.2 (Figure 3)
+## Results 5.2 (Figure 2: `eval/report_s09_staircase_bandits.py`, from `results/staircase_B_levels.csv` and the Stage 1 sampler logs)
 
 | number | file | doc |
 |---|---|---|
@@ -88,12 +90,13 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | 56 = 42 + 12 + 2 (75 / 21 / 4%) | Table 1 reach: 115 − 59, 101 − 59, 113 − 101, 115 − 113 | arithmetic |
 | capped: 61 at step 25, cost 2.8 | `results/stage1/timeline_hard_B.csv` | BV2 §8.1 |
 
-## Results 5.3 (Table 2, Figure 4)
+## Results 5.3 (Table 2, Figure 3: `eval/report_s02_reach_vs_reliability_bandits.py`)
 
 | number | file | doc |
 |---|---|---|
 | τ=0.3 / τ=0.1 / window columns of Table 2; easy −1.1 / −2.4 / −2.6 | per-problem tables; reproduced by `eval/report_final_tables.py` | RFR l. 143-148 |
-| capped column of Table 2 | `results/final_report/table2_columns.csv` | E5, 2026-12-30 |
+| capped column of Table 2 (seed 0): −2.8, −2.8, +22.4, +6.8 / +24.0 / +47.1, easy −1.0 | `results/final_report/table2_columns.csv`, columns `*_vs_band_pub` (pass@1 rounded to three decimals before differencing, the submitted table's convention; all 21 published cells reproduce that way) | E5, 2026-12-30 |
+| three-seed hard-normal gain +22.9 (capped) vs +15.5 (τ=0.1; seeds +13.59 / +16.70 / +16.19) | `results/final_report/table2_columns.csv`, exact columns `*_vs_band` | E5, 2026-12-30 |
 | capped steps 20/50/30 (prompt share ×100) | `results/stage1/bandit_exp3_cap_fixedreward_s0/sampler_log.jsonl`; `results/mechanism/prompt_share_by_arm.csv` | BV2 §9 item 4 |
 | 85 steps, 31 + 57 steps | `results/stall_law_segments_fixed.csv` | submitted §5.5 |
 | 0.53 / 0.64 / 0.68 / 0.73 | `results/per_problem_ckpt_fixed/` (τ=0.1 B step-25/50/75 checkpoints) | RFR l. 170-186 |
@@ -101,7 +104,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | +4.1 / +4.2 / +6.3 / +7.4; 1.9 points, 8 fewer | `results/mechanism/medium_level_prompts.csv`, per-problem tables | BV2 §8.7, §11.2 |
 | Figure 4 points | `results/deck/s02_points_bandits.csv` | BV2 §8.7 |
 
-## Results 5.4 (Figure 5)
+## Results 5.4 (Figure 4: `eval/report_s13_where_levels_learn_bandits.py`)
 
 | number | file | doc |
 |---|---|---|
@@ -111,7 +114,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | τ=0.3 left at step 14; 2.6 vs 2.8 | `results/stall_law_segments_fixed.csv`, `results/deck/s02_points_bandits.csv` | BV2 §11.3 |
 | only arms above 4.2 | `results/mechanism/upper_level_share_by_arm.csv`, `s02_points_bandits.csv` | BV2 §11.4 |
 | 65% (16,655 of 25,600) vs 48% (12,288); +21.4; 1,072 vs 2,048 | `results/mechanism/medium_level_prompts.csv`, `cap_vs_tau1_medium_curve_by_level.csv` | BV2 §11.6-11.7 |
-| Figure 5: fastest rise at p 0.27 / 0.23 (fixed band op 13 / 14) | `results/deck/s13_points_bandits.csv`, `results/s13_fixed_band_B_curves.csv` | BV2 §13.0 item 8 |
+| Figure 4: fastest rise at p 0.27 / 0.23 (fixed band op 13 / 14); 256 prompts per level per step for the band | `results/deck/s13_points_bandits.csv`, `results/s13_fixed_band_B_curves.csv` | BV2 §13.0 item 8 |
 | cap fixed before runs; earlier peaks 0.10-0.21 | BV2 §3 (2026-12-13, before Stage 1 on 2026-12-27); docs/results_seed0.md l. 123 | BV2 §13.0 item 8 |
 
 ## Results 5.5

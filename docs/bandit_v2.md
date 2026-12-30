@@ -1549,13 +1549,13 @@ These change something the TA has already read, so each is stated in the body, n
 | E2 | eval/seeds_cap_vs_tau1.py in full; 12.3 completed | CPU, minutes | **done 2026-12-29** (2424314): rule 2 holds, 9 of 9, r = 0.385 |
 | E3 | the cap's medium curve, read against 11.5 | 1.1 GPU-h, approved (1.19 used) | **done 2026-12-29** (§11.6): built early, g = 12.2 / 9.3 / 7.2 / 5.5 at steps 25 / 50 / 75 / 100 |
 | E4 | informative share of the bandits (definition settled) | CPU | **done 2026-12-29** (§9 item 4, l. 404-407 bullet): old 29.3, uncapped 33.6, capped 31.5% (seeds 1-2: 31.0, 31.5); they fit §5.7 |
-| E5 | Table 2 cap column: medium-normal, hard-normal, op 15 / 16 / 17 | CPU | to compute |
-| E6 | hard pass@1 for the bandit rows of Table 1 | CPU | to compute |
+| E5 | Table 2 cap column: medium-normal, hard-normal, op 15 / 16 / 17 | CPU | **done 2026-12-30** (job 2430397, `eval/report_final_tables.py` -> `results/final_report/table2_columns.csv`; the 21 published Table 2 cells reproduce first): cap seed 0 −2.8 / −2.8 / +22.4 / +6.8 / +24.0 / +47.1, easy −1.0 (published convention); three-seed hard-normal +22.85 vs τ=0.1 +15.49 |
+| E6 | hard pass@1 for the bandit rows of Table 1 | CPU | **done 2026-12-30** (same job -> `results/final_report/table1_rows.csv`; the seven published values reproduce first): old 18.66, uncapped 31.77, capped 33.40 / 34.08 / 33.65 (mean 33.71), τ=0.1 27.79 / 29.63 / 29.54 (mean 28.99) |
 | E7 | figure prototypes: steps-vs-reach, Figure 2 markers, Figure 3 caption | CPU | **prototyped 2026-12-29** in docs/figures/prototypes/ (13.5); final versions after Acar picks |
-| E8 | bib entries: Freund & Schapire, Herbster & Warmuth, Auer et al. (Florensa not requested) | none | **done 2026-12-29**: `freund1997decision`, `herbster1998tracking`, `auer2002nonstochastic` in the submitted refs.bib (main repo, scorer/fixed-canonical, uncommitted), every field checked against the Crossref record of its DOI; Herbster-Warmuth against Crossref only (with OpenAlex agreeing), and the term "fixed share" was not checked in its full text |
+| E8 | bib entries: Freund & Schapire, Herbster & Warmuth, Auer et al.; Florensa added 2026-12-30 (PMLR page; bounds 0.1/0.9 from arXiv v5 §4.1) | none | **done 2026-12-29**: `freund1997decision`, `herbster1998tracking`, `auer2002nonstochastic` in the submitted refs.bib (main repo, scorer/fixed-canonical, uncommitted), every field checked against the Crossref record of its DOI; Herbster-Warmuth against Crossref only (with OpenAlex agreeing), and the term "fixed share" was not checked in its full text |
 | E9 | correlation with three-seed means (optional) | CPU | to compute if wanted |
 | E10 | the final report's page limit | none | **done 2026-12-30**: 8 pages, research-paper structure; acknowledgements excluded; references and appendices not stated (§13.0) |
-| E11 | column-width report versions of F1 (s15 with bandits), F2 (s13 with bandits) and the staircase with bandit panels | CPU, sbatch | to compute |
+| E11 | column-width report versions of F1 (s15 with bandits), F2 (s13 with bandits) and the staircase with bandit panels | CPU, sbatch | **done 2026-12-30** (job 2430416): `results/deck/{s15_success_by_level_bandits,s13_where_levels_learn_bandits,s09_staircase_bandits}_column.{png,pdf}`, scripts `eval/report_{s15_success_by_level_bandits,s13_where_levels_learn_bandits,s09_staircase_bandits}.py`. F1 draws the capped bandit only (`--bandits all` draws all three) |
 
 ### 13.4 Writing order (2026-12-29; superseded by §13.0)
 

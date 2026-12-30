@@ -1,0 +1,17 @@
+label,run,newly,newly_nf,newly_18_20,hard_p128,hard_p1,med_p1,easy_p1,med_vs_band
+window,window_next_fixedreward_s0,120.0,74.0,46.0,58.8235,28.4429,65.1191,94.0208,-8.8906
+tau1_s0,threshold_tau1_fixedreward_s0,115.0,70.0,44.0,56.3725,27.7918,65.6719,94.2188,-8.3379
+tau3,threshold_tau3_s0_fixedreward,109.0,68.0,32.0,53.4314,32.0619,71.4395,95.5069,-2.5703
+tau5,threshold_tau5_s0_fixedreward,88.0,56.0,16.0,43.1373,26.011,72.0625,94.7049,-1.9473
+band,fixed_band_fixedreward_s0,59.0,35.0,8.0,28.9216,16.6973,74.0098,96.6042,0.0
+uniform,uniform_s0_fixedreward,101.0,62.0,33.0,49.5098,27.1025,69.8496,97.5312,-4.1602
+control,uniform_11_19_fixedreward_s0,113.0,69.0,44.0,55.3922,31.3994,73.0791,96.5174,-0.9307
+old_bandit,bandit_fixedreward_s0,66.0,40.0,10.0,32.3529,18.6581,73.6465,96.3507,-0.3633
+uncapped,bandit_exp3_fixedreward_s0,114.0,70.0,39.0,55.8824,31.767,73.6279,96.2326,-0.3818
+cap_s0,bandit_exp3_cap_fixedreward_s0,121.0,73.0,48.0,59.3137,33.3984,71.1807,95.6458,-2.8291
+cap_s1,bandit_exp3_cap_fixedreward_s1,117.0,72.0,42.0,57.3529,34.0839,70.9043,95.4028,-3.1055
+cap_s2,bandit_exp3_cap_fixedreward_s2,115.0,71.0,43.0,56.3725,33.6474,70.8447,95.191,-3.165
+tau1_s1,threshold_tau1_fixedreward_s1,120.0,73.0,45.0,58.8235,29.6339,66.9004,94.5278,-7.1094
+tau1_s2,threshold_tau1_fixedreward_s2,118.0,72.0,45.0,57.8431,29.5381,65.8037,94.0729,-8.2061
+cap_mean3,mean of seeds 0-2,117.6667,72.0,44.3333,57.6797,33.7099,70.9766,95.4132,-3.0332
+tau1_mean3,mean of seeds 0-2,117.6667,71.6667,44.6667,57.6797,28.9879,66.1253,94.2731,-7.8844

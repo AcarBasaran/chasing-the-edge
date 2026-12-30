@@ -265,28 +265,28 @@ are not corrected for multiple comparisons.
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{llccccc}
 \toprule
-arm & where it trained & reach (of 204) & normal problems & op 18--20 & hard pass@1 & reliability cost \\
+arm & where it trained & reach & normal & op 18--20 & hard pass@1 & reliability cost \\
 \midrule
-fixed band (paper)        & op 11--14 throughout             & 59          & 35   & 8    & 0.167 & --     \\
-uniform                   & op 2--20 throughout              & 101         & 62   & 33   & 0.271 & 4.2    \\
-range control             & op 11--19 throughout (hindsight) & 113         & 69   & 44   & 0.314 & 0.9    \\
+fixed band (paper)        & op 11--14, fixed                 & 59          & 35   & 8    & 0.167 & --     \\
+uniform                   & op 2--20, uniform                & 101         & 62   & 33   & 0.271 & 4.2    \\
+range control             & op 11--19, uniform (hindsight)   & 113         & 69   & 44   & 0.314 & 0.9    \\
 threshold \taufive        & 11 $\to$ 15                      & 88          & 56   & 16   & 0.260 & 1.9    \\
 threshold \tauthree       & 11 $\to$ 16                      & 109         & 68   & 32   & 0.321 & 2.6    \\
 threshold \tauone         & 11 $\to$ 19                      & 115         & 70   & 44   & 0.278 & 8.3    \\
 look-ahead window         & 11 $\to$ 19--20                  & 120         & 74   & 46   & 0.284 & 8.9    \\
-old bandit                & locks on 13--14                  & 66          & 40   & 10   & \gap{E6} & 0.4 \\
-uncapped bandit           & spreads, ends at 13              & 114         & 70   & 39   & \gap{E6} & 0.4 \\
-\textbf{capped bandit}    & climbs, ends at 18               & \textbf{121} & 73  & 48   & \gap{E6} & \textbf{2.8} \\
+old bandit                & locks on 13--14                  & 66          & 40   & 10   & 0.187 & 0.4 \\
+uncapped bandit           & spreads, ends at 13              & 114         & 70   & 39   & 0.318 & 0.4 \\
+\textbf{capped bandit}    & climbs, ends at 18               & \textbf{121} & 73  & 48   & \textbf{0.334} & \textbf{2.8} \\
 \midrule
-threshold \tauone, 3 seeds     & ends at 19 / 19 / 19        & 117.7 (115--120) & 71.7 & 44.7 & \gap{E6} & 7.9 (7.1--8.3) \\
-\textbf{capped bandit, 3 seeds} & ends at 18 / 17 / 19       & \textbf{117.7} (115--121) & 72.0 & 44.3 & \gap{E6} & \textbf{3.0} (2.8--3.2) \\
+threshold \tauone, 3 seeds     & ends at 19 / 19 / 19        & 117.7 (115--120) & 71.7 & 44.7 & 0.290 & 7.9 (7.1--8.3) \\
+\textbf{capped bandit, 3 seeds} & ends at 18 / 17 / 19       & \textbf{117.7} (115--121) & 72.0 & 44.3 & \textbf{0.337} & \textbf{3.0} (2.8--3.2) \\
 \bottomrule
 \end{tabular}
 \caption{Main results, seed 0 unless marked. Reach: hard problems (op 15--20) the base model never solved that the
-arm solves at least once; ``normal problems'' counts the 105 normal hard problems only, ``op 18--20'' the hardest
+arm solves at least once, of 204; ``normal'' counts the 105 normal hard problems only, ``op 18--20'' the hardest
 levels. Reliability cost: medium pass@1 of the fixed band (74.0\%) minus the arm's, in points. Three-seed rows give
 the mean and the range. ``Ends at'': the median, over the last 10 steps, of the level with the most prompts.}
 \label{tab:main}
@@ -296,8 +296,8 @@ the mean and the range. ``Ends at'': the median, over the last 10 steps, of the 
 \centering
 \includegraphics[width=\columnwidth]{s15_success_by_level_bandits_column.pdf}
 \caption{Success by difficulty at the end of training: pass@128 on normal test problems, seed 0. Hollow markers: the
-arm trained on that level; filled: it never did. The capped bandit has no markers, because its 1\% floor trains every
-level from step 0. \gap{caption to match the final figure: which bandits are drawn}. The dip at op 16 comes from the
+arm trained on that level; filled: it never did. The capped bandit (thick line) has no markers: its 1\% floor trains
+every level from step 0. The other two bandits are left out for legibility (Table~\ref{tab:main}). The dip at op 16 comes from the
 test set: 6 of its 20 problems involve numbers above 100, which the trained models rarely solve, against 3 of 18 at op
 17.}
 \label{fig:bylevel}
@@ -306,8 +306,10 @@ test set: 6 of its 20 problems involve numbers above 100, which the trained mode
 \textbf{Stage 1 (one seed each).} Each bandit landed in the branch its pre-registered reading predicted, or next to
 it (Table~\ref{tab:main}). The \emph{capped bandit} climbed: 95.1\% of its prompts over steps 50--99 were at op 15+,
 it ended at op 18, and it newly solves 121, the most of any arm (window 120, \tauone\ 115; within the noise rule).
-The \emph{uncapped bandit} did not lock, but by the rule it drifted back: after 8 steps with its top level at op 15+
-it ended at op 13, though with 45\% of its second half at op 15+ and a reach of 114. The \emph{old bandit} locked on
+The \emph{uncapped bandit} did not lock, but by the rule it drifted back: its top level stayed at op 15+ for at most
+8 consecutive steps and its end level is op 13, though it kept 45\% of its second half at op 15+ and reached 114.
+Between the two rebuilt bandits only the cap differs: it moves the second half from 45\% to 95\% at op 15+, but
+total reach does not differ (121 vs.\ 114), and its medium cost is 2.4 points higher. The \emph{old bandit} locked on
 op 13 and then 14 under the fixed grader too, with 3.3\% of its prompts at op 15+ and a reach of 66, so the lock-in
 is the design, not the grader. The capped bandit is slower than \tauone\ early (61 vs.\ 73 newly solved at step 25)
 and level with it from step 50 (108 vs.\ 106).
@@ -316,8 +318,9 @@ and level with it from step 50 (108 vs.\ 106).
 op 11--14 after step 25. Reach matches exactly: 121 / 117 / 115 against \tauone's 115 / 120 / 118, both means
 117.7. \textbf{The reliability advantage holds in all 9 seed pairs}: the capped seeds' medium pass@1 is 70.84--71.18\%,
 \tauone's 65.67--66.90\%, and the mean costs are 3.03 and 7.88 points, a ratio of 0.385, about a third. At the hardest
-levels the arms are level (op 18--20: 44.3 vs.\ 44.7 newly solved). Every capped seed is also above every \tauone\
-seed on easy pass@1 (95.2--95.7 vs.\ 94.1--94.5\%) and at each medium level separately. The two arms solve the same
+levels the arms are level (op 18--20: 44.3 vs.\ 44.7 newly solved). Outside the rule, every capped seed is also above every
+\tauone\ seed on easy pass@1 (95.2--95.7 vs.\ 94.1--94.5\%), at each medium level separately, and on hard pass@1
+(0.337 vs.\ 0.290, three-seed means). The two arms solve the same
 problems: the overlap of two runs' solved sets (Jaccard) is 0.905 between arms and 0.919 within an arm, and 103
 problems are solved by all six runs.
 
@@ -327,9 +330,12 @@ problems are solved by all six runs.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{s09_staircase_bandits_column.pdf}
-\caption{Level trained at every step, seed 0. \gap{caption to match the final figure: panels and encoding}. The fixed
-band stays on op 11--14 (shaded). The threshold samplers climb one level at a time, higher for lower $\tau$; the old
-bandit locks on op 13--14; the uncapped bandit spreads its batch and ends at op 13; the capped bandit climbs.}
+\caption{Where each sampler trained, seed 0. Top: the level of every batch for the threshold samplers and the
+look-ahead window (drawn at its centre level $k$); the fixed band stays on op 11--14 (shaded), and lower $\tau$ climbs
+higher. Below: the bandits, which mix levels within a batch, drawn as the batch's median level (thick line) and
+interquartile range (band), with \tauone\ and \tauthree\ for reference; the labels give the levels spanned by the
+quartiles over the last 10 steps. The old bandit samples uniformly over op 2--20 for 25 steps, then locks on op
+13--14; the uncapped bandit spreads its batch over op 12--18; the capped bandit climbs to op 17--20.}
 \label{fig:staircase}
 \end{figure}
 
@@ -368,7 +374,7 @@ keeps its reliability (cost 0.9 vs.\ 8.3), but its range was chosen in hindsight
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{lcccc}
 \toprule
 vs.\ fixed band (points) & \tauthree & \tauone & window & capped \\
@@ -376,15 +382,15 @@ vs.\ fixed band (points) & \tauthree & \tauone & window & capped \\
 end level                & 16 & 19 & 19--20 & 18 \\
 steps$^\dagger$          & 15/85/0 & 12/31/57 & 14/17/69 & 20/50/30 \\
 medium                   & $-2.6$ & $\mathbf{-8.3}$ & $-8.9$ & $-2.8$ \\
-medium, normal           & $-2.5$ & $\mathbf{-8.6}$ & $-9.5$ & \gap{E5} \\
-hard, normal             & $+22.3$ & $\mathbf{+13.5}$ & $+14.7$ & \gap{E5} \\
-\quad at op 15           & $+10.7$ & $-3.4$ & $-8.2$ & \gap{E5} \\
-\quad at op 16           & $+28.6$ & $+4.8$ & $+6.1$ & \gap{E5} \\
-\quad at op 17           & $+45.1$ & $+32.7$ & $+38.9$ & \gap{E5} \\
+medium, normal           & $-2.5$ & $\mathbf{-8.6}$ & $-9.5$ & $-2.8$ \\
+hard, normal             & $+22.3$ & $\mathbf{+13.5}$ & $+14.7$ & $+22.4$ \\
+\quad at op 15           & $+10.7$ & $-3.4$ & $-8.2$ & $+6.8$ \\
+\quad at op 16           & $+28.6$ & $+4.8$ & $+6.1$ & $+24.0$ \\
+\quad at op 17           & $+45.1$ & $+32.7$ & $+38.9$ & $+47.1$ \\
 \bottomrule
 \end{tabular}
 \caption{Reliability against the fixed band, in points of pass@1, seed 0. Easy pass@1: $-1.1$, $-2.4$, $-2.6$,
-\gap{E5}. $^\dagger$Training steps on op 11--14 / 15--17 / 18--20; for the capped bandit, its prompts there as a
+$-1.0$. Each pass@1 is rounded to three decimals before the difference is taken. $^\dagger$Training steps on op 11--14 / 15--17 / 18--20; for the capped bandit, its prompts there as a
 share of the run, $\times100$.}
 \label{tab:depthcost}
 \end{table}
@@ -408,7 +414,9 @@ op 11--14 early rather than forgetting it: its medium normal-problem pass@1 rise
 
 \textbf{Our progress report generalised this to ``climbing deeper costs reliability''. The capped bandit shows that
 the general claim is wrong.} It newly solves as many op 18--20 problems as \tauone\ (44.3 vs.\ 44.7 over three
-seeds) at about a third of the cost, and in seed 0 at \tauthree's cost (2.8 vs.\ 2.6 points). Past \tauthree,
+seeds) at about a third of the cost, and in seed 0 at \tauthree's cost (2.8 vs.\ 2.6 points). Its hard-normal gain
+is \tauthree's, not \tauone's: $+22.4$ in seed 0 against $+22.3$ and $+13.5$, and over three seeds $+22.9$ against
+\tauone's $+15.5$ (seed 0 is \tauone's least favourable seed). Past \tauthree,
 \tauone\ adds 6 problems for 5.8 points; the capped bandit adds 12 for 0.3 (seed 0). It is better than \tauone\ at
 every medium level (by 4.1, 4.2, 6.3 and 7.4 points at op 11--14, seed 0) and costs 1.9 points more than the range
 control, which reaches 8 fewer problems (Figure~\ref{fig:tradeoff}).
@@ -420,9 +428,11 @@ control, which reaches 8 fewer problems (Figure~\ref{fig:tradeoff}).
 \centering
 \includegraphics[width=\columnwidth]{s13_where_levels_learn_bandits_column.pdf}
 \caption{Where a level learns fastest: a level's rise in training success per 10 steps against its current success
-$p$, op 13 and 14, seed 0. \gap{caption to match the final figure}. The fixed band's levels rise fastest at $p\approx$
-0.23--0.27, just below the capped bandit's cap at 0.3. That fit was noticed after the cap was set and is post hoc; the
-capped bandit's own curves are shaped by the cap, which withdraws its reward above 0.3.}
+$p$, op 13 and 14, seed 0. Solid: the fixed band, which trains each level with 256 prompts every step; dashed: the
+capped bandit, drawn until the level first stops rising; dots: each curve's fastest rise. Shaded: the trigger bands of
+\tauone\ and \tauthree. The fixed band's levels rise fastest at $p=0.27$ and $0.23$, just below the cap at 0.3; that
+fit was noticed after the cap was fixed and is post hoc. The capped bandit's own curves are shaped by the cap, which
+withdraws its reward above 0.3.}
 \label{fig:learnfast}
 \end{figure}
 
@@ -486,7 +496,7 @@ per seed and a new, mock-tested replay sampler; we have not run it. Also unteste
 runs, and range-finding as a method (a short threshold run, then uniform sampling over the range it found).
 
 \paragraph{Conclusion.} The edge of competence moves, and a sampler can follow it. A learning-progress bandit that
-stops paying a level once it is solved 30\% of the time found the hard levels by itself in all three seeds, reached
+stops paying a level once its training success reaches 30\% found the hard levels by itself in all three seeds, reached
 as far as the deepest threshold sampler, and paid about a third of its reliability cost. Why it does is
 the open question we leave: its advantage is built in the first quarter of training, and the experiment that would
 explain it is designed.
@@ -506,6 +516,7 @@ code: \url{https://github.com/AcarBasaran/chasing-the-edge}.
 \bibliographystyle{comp550}
 
 % ===================================================================== APPENDICES (separable: cut from here)
+\clearpage
 \appendix
 \section{Grader validation}
 \label{app:grader}
@@ -523,7 +534,7 @@ original with both parsers (Table~\ref{tab:relabel}). With the paper's parser, n
 every level, but equation problems fall from 100\% at op 2--4 to 50\% at op 8 and 1.6\% at op 17. The fixed parser
 scores 100\% in every cell, as do the unrenamed gold solutions under both parsers.
 
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.2pt}
@@ -540,12 +551,13 @@ fixed parser & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 &
 \caption{Pass rate (\%) of consistently renamed, fully correct equation-problem solutions, by op. Normal problems score
 100\% under both parsers at every op.}
 \label{tab:relabel}
-\end{table}
+\end{table*}
 
 \paragraph{The reward.} At the authors' commit \texttt{ab728f0}, 49 of the 59 RL configurations in their repository
-train with the step-process reward (\texttt{verl/reward\_fn.py}, \texttt{compute\_score\_with\_step\_process}), which
-builds on this parser; the other 10 use answer-only rewards (\texttt{verl/dataset.py}, 4;
-\texttt{verl/dataset\_context.py}, 6) that do not import it. On 200 correct equation answers, the paper's training
+train with the step-process reward, which builds on this parser; the other 10 use answer-only rewards that do not
+import it.\footnote{Step-process reward: \texttt{verl/reward\_fn.py}, function
+\texttt{compute\_score\_with\_\allowbreak step\_process}. Answer-only: \texttt{verl/dataset.py} (4 configurations)
+and \texttt{verl/dataset\_\allowbreak context.py} (6).} On 200 correct equation answers, the paper's training
 reward gives credit to 2 and the fixed reward to 194.
 
 \paragraph{The bug hurt the grading more than the learning.} Graded with the paper's parser, a model trained with the
@@ -572,7 +584,7 @@ six points), and the 1,024-token answer limit is not binding (correct solutions 
 run matches the paper's released RL checkpoint within one point on every test set: medium pass@1 49.2 vs.\ 49.4, hard
 pass@128 23.5 vs.\ 23.5, and 48 of 204 hard problems newly solved for both, in both of our seeds.
 
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \footnotesize
 \begin{tabular}{llcccc}
@@ -593,7 +605,7 @@ old bandit & 12--14 & 41 & $40.7\pm3.5$ & 29 & 40 \\
 control covers op 11--17, the levels column-A \tauone\ visited. ``Normal problems'': reach on the 105 normal hard
 problems, which both graders score identically, so the last two columns compare directly.}
 \label{tab:colA}
-\end{table}
+\end{table*}
 
 \paragraph{Grader-independent leads.} On normal problems, \tauone\ newly solves 36 more hard problems than the fixed
 band with the paper's grader (72 vs.\ 36) and 35 more with the fixed one (70 vs.\ 35); the window's lead is $+38$ and
