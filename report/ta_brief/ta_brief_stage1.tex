@@ -1,0 +1,273 @@
+% Brief for the TA meeting of 29 Dec 2026. Reader: has read the submitted progress report (Dec 12) and nothing since.
+% Every claim is taken from docs/bandit_v2.md (sections cited in % comments); report line numbers refer to
+% report/main.tex as submitted (3e925ff). Build: sbatch --wait report/ta_brief/build.sbatch ta_brief_stage1
+% This version: Stage 1 numbers only (one seed per arm); the seed runs and the cap's medium curve were still pending.
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[accepted]{comp550}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\setlist{itemsep=1pt, parsep=0pt, topsep=2pt, partopsep=0pt}
+\graphicspath{{../../results/deck/}{../../docs/figures/}}
+
+\newcommand{\tauone}{$\tau{=}0.1$}
+\newcommand{\tauthree}{$\tau{=}0.3$}
+\newcommand{\taufive}{$\tau{=}0.5$}
+
+\icmltitlerunning{Chasing the Edge: brief for the TA meeting, 29 December 2026}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Chasing the Edge: What Has Changed Since the Progress Report}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Turan Berke Yakarer}{equal,ku}
+\icmlauthor{Eren Acar Ba\c{s}aran}{equal,ku}
+\end{icmlauthorlist}
+
+\icmlaffiliation{ku}{Department of Computer Engineering, Ko\c{c} University, Istanbul, Turkey}
+
+\icmlcorrespondingauthor{Eren Acar Ba\c{s}aran}{ebasaran22@ku.edu.tr}
+
+\vskip 0.12in
+{\centering\small Brief for the TA meeting, 29 December 2026. Numbers as of 28 December: one seed per bandit arm.
+The seed runs (\S\ref{sec:open}) were still training.\par}
+\vskip 0.15in
+]
+
+\printAffiliationsAndNotice{\icmlEqualContribution}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Since the progress report}
+\label{sec:since}
+
+% docs/bandit_v2.md sections 1-5, 8, 10, 11; GPU-hours from section 8.
+We reread the old bandit's logs and found that it failed for mechanical reasons, which corrects two statements in
+the report (\S\ref{sec:corrections}). We built two new bandit arms from the curriculum-learning literature and
+tested them in a simulator fitted to our seven column-B runs. Before running them, we wrote down what each possible
+outcome would mean. We then ran both, with the old bandit under the fixed grader (``Stage 1'': one seed each, 30.9
+GPU-hours). We redrew the reach-against-reliability figure with the bandits, and tested one explanation of the
+capped bandit's result against the training logs; it did not hold. Last, we launched two more seeds each of the
+capped bandit and \tauone\ (about 42 GPU-hours), under a decision rule committed before the first job started.
+Everything below is column B (the fixed grader), and every bandit number is one seed.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{The rebuilt bandit}
+\label{sec:bandit}
+
+\paragraph{Why the old bandit failed.} % section 1
+The report blamed self-reward and implied that probes cost the bandit budget. The logs of its three column-A seeds
+show a mostly mechanical failure:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Three updates in 100 steps.} $Q_L$ changed only at probes, and the step-0 probe only set the
+  baseline. So the values were updated at steps 25, 50 and 75 only, and steps 75--99 ran on the step-75 decision.
+\item \textbf{Argmax.} From step 26 the greedy level got 900--957 of 1,024 prompts. op 15+ got only the
+  $\varepsilon$ floor (3.2\%), and was never the greedy choice (0 of 72 steps, all seeds).
+\item \textbf{Decisions inside the noise.} The top two $Q$ values differed by about 0.01 (seed 0, step 50: op 13
+  $+0.102$, op 15 $+0.094$). The probes measured the non-greedy levels to $\pm$0.06--0.09.
+\item \textbf{A uniform first quarter.} All $Q=0$ until step 25, so steps 0--24 sampled op 2--20 uniformly. That
+  put about 12\% of the budget on op 2--10, levels the base model already solves.
+\item \textbf{Not probe cost:} 304 of 102,400 prompts (0.3\%), trained on.
+\end{itemize}
+
+\paragraph{What the two new arms change.} % sections 3, 4, 6
+Both keep a learning-progress reward and fix the mechanics:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Every level in every batch.} The arms are op 11--20, with $\pi=0.9\,\mathrm{softmax}(w)+1\%$ per
+  level, allocated deterministically. There are no probes and no extra rollouts.
+\item \textbf{A measurement and an update every step.} The reward is the absolute 5-step slope of a level's
+  success in the trained batch \citep{matiisen2019teacher}, rescaled to $[-1,1]$ by percentiles
+  \citep{graves2017automated}. Every level is observed every step, so Exp3.S reduces to Hedge with fixed share,
+  run at the standard rates ($\eta=0.43$, $\alpha=0.01$), untuned.
+\item \textbf{The cap is the only difference between them.} In the \emph{capped bandit} (bandit-exp3-cap), a
+  level earns no reward once its success passes 0.3: the threshold rule's ``move on'' in bandit form. The
+  \emph{uncapped bandit} (bandit-exp3) has no cap.
+\end{itemize}
+The simulator predicted that the capped bandit would climb to op 17--19, with about 95\% of its prompts at op 15+,
+and that the uncapped one would spread its batch (58\%) without climbing steadily.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Stage 1 results}
+\label{sec:stage1}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+& hard set & op 18--20 & medium \\
+arm & newly solved & newly solved & vs.\ band \\
+\midrule
+fixed band          & 59  & 8  & 0 (74.0\%) \\
+range control       & 113 & 44 & $-0.9$ \\
+threshold \tauthree & 109 & 32 & $-2.6$ \\
+threshold \tauone   & 115 & 44 & $-8.3$ \\
+look-ahead window   & 120 & 46 & $-8.9$ \\
+\midrule
+old bandit          & 66  & 10 & $-0.4$ \\
+uncapped bandit     & 114 & 39 & $-0.4$ \\
+\textbf{capped bandit} & \textbf{121} & \textbf{48} & $\mathbf{-2.8}$ \\
+\bottomrule
+\end{tabular}
+\caption{Column B (fixed grader), step 100, \textbf{one seed per arm} (seed 0). Hard: op 15--20, 204 problems,
+none solved by the base model in 128 samples. Medium: pass@1 on op 11--14 (800 problems), in points against the paper's fixed band. Noise
+rule, from column A's three-seed spread: $\le8$ newly solved is no difference, 9--15 suggestive, $>15$ likely
+real. The range control's levels were chosen in hindsight. The bottom three rows are new; \tauthree\ is shown
+because \S\ref{sec:headline} uses its cost.}
+\label{tab:stage1}
+\end{table}
+
+% sections 8.1-8.4, read against the pre-registered section 5
+Table~\ref{tab:stage1} gives the outcomes. Against the outcomes we wrote down before the runs:
+\begin{itemize}[leftmargin=*]
+\item \textbf{The capped bandit climbed, as predicted:} 95\% of its prompts at op 15+ over steps 50--99, end
+  level 18. Its 121 is a tie with \tauone\ (115) and the window (120). As pre-registered, the cap does the work:
+  the bandit adds machinery, not reach, and we do not claim it beats the threshold sampler. Its medium cost is 5.5
+  points below \tauone's, which clears the 3-point bar we set in advance, so ``same reach, smaller reliability
+  cost'' is \emph{suggestive}, pending seeds.
+\item \textbf{The uncapped bandit did not lock in,} but none of our pre-written outcomes fits it. By our rule it
+  ``drifted back'', only just and late: its top level fell to op 13 at steps 93--99, when 104 of its 114 were
+  already solved. Its reach is in the \tauone/\tauthree\ group, and, unplanned, it lands on the range control's
+  numbers (114 vs.\ 113; $-0.4$ vs.\ $-0.9$).
+\item \textbf{The old bandit locked in, as predicted, under the fixed grader too} (op 13, then op 14; op 15+
+  3.3\%, the floor being 3.2\%). Its 66 against the band's 59 is no difference, so the lock-in is the design, not
+  the grader. The new arms solve 48 and 55 more: above the ``likely real'' bar, but one seed against one seed.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{The headline, at the strength one seed allows}
+\label{sec:headline}
+
+% section 11.4, corrected claim, verbatim
+\begin{quote}
+\textbf{Reaching the deepest levels did not require \tauone's reliability cost.} The capped bandit newly solved as
+many op 18--20 problems as \tauone\ (48 vs.\ 44) at \tauthree's medium cost ($-2.8$ vs.\ $-2.6$ points, against
+\tauone's $-8.3$). It spread its second half over op 17--20, with 51\% of prompts at op 18--20, where \tauone\
+and the window put their whole batch there.
+\end{quote}
+
+% sections 8.7, 11.4
+\paragraph{Evidence} (problem by problem against \tauone, within seed 0). \emph{Reach is a tie:} 112 hard
+problems solved by both, 9 by the capped bandit only, 3 by \tauone\ only (McNemar $p=0.15$). \emph{Medium pass@1
+is 5.5 points higher} (95\% bootstrap over problems: 4.5 to 6.6): better on 415 medium problems, worse on 131, and
+better at every medium level (op 11--14: $+4.1$, $+4.2$, $+6.3$, $+7.4$).
+
+\paragraph{Caveats.} \emph{One seed:} the bootstrap covers problems, not seed-to-seed variation; our only seed
+yardstick is borrowed from column A (widest three-seed spread of medium pass@1: 0.7 points). \emph{Depth by
+outcome only:} in its second half the capped bandit trained mostly op 17--18, one to two levels below \tauone's
+op 19. \emph{The ratio:} ``about a third of the cost'' ($2.83/8.34=0.34$) is what one seed shows; it is not
+established.
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Where the arms trained, and what it cost}
+\label{sec:figures}
+
+Figure~\ref{fig:tradeoff} is the report's Figure~4 with the bandits added; every point is recomputed from the
+per-problem tables, and the seven original points match exactly. Figure~\ref{fig:staircase} is the report's
+Figure~3 for the three bandit arms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{s02_reach_vs_reliability_bandits_column.pdf}
+\caption{Reach (hard problems newly solved, of 204) against reliability (medium pass@1), column B, one seed per
+arm; up and to the right is better. The capped bandit sits at the reach of \tauone\ and the window with the
+reliability of \tauthree; the uncapped bandit sits beside the range control, the old bandit beside the fixed
+band.}
+\label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{staircase_bandits_stage1.pdf}
+\caption{Level trained at every step, column B, seed 0. Thick line: the batch's median level; purple band: its
+interquartile range; pale band: op 11--14. \tauone\ and \tauthree\ are repeated in each panel for reference. The
+old bandit samples op 2--20 uniformly to step 24, then locks on op 13 and op 14; the uncapped bandit oscillates
+and ends at op 13; the capped bandit climbs to op 17--20 (panels: bandit-exp3 = uncapped, -cap = capped).}
+\label{fig:staircase}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{Corrections to the submitted report}
+\label{sec:corrections}
+
+% section 9 items 1-4; sections 1, 8.5, 11.4
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Probe cost} (\S3, ``Changes since the proposal''). ``Only the bandit probes'' implies that the
+  bandit lost budget to probes. Its probes were 0.3\% of its prompts, ordinary members of the batch, and trained
+  on. Its failure was mechanical (\S\ref{sec:bandit}).
+\item \textbf{Self-reward} (\S5.7, ``The bandit rewards itself''; \S2, ``a failure mode specific to it under
+  GRPO''). The observation stands: the old bandit locks on op 13--14 under the fixed grader too. The cause was
+  overstated. The uncapped bandit keeps a learning-progress reward but updates every step through a softmax with a
+  floor, and it does not lock: 45\% of its prompts at op 15+ over steps 50--99, 114 newly solved against 66.
+  Self-reward is visible early and gone late (Spearman of a level's recent prompts with its slope reward: $+0.52$
+  over steps 10--49, $-0.11$ over steps 50--99). In column A, spill-over lifted op 15 (0.00 $\to$ 0.31) more than
+  training lifted the greedy op 13 (0.28 $\to$ 0.42). Self-reward is real but small, and it did not cause the
+  lock-in.
+\item \textbf{The depth correlation weakens} (\S2, \S5.4). The report: over seven arms, reach correlates with
+  training at op $\ge15$ at $+0.93$ ($p=0.003$), with the highest level touched at $+0.71$. With the three bandits
+  (ten arms, training measured as prompt share, which reproduces $+0.93$ on the seven): $+0.84$ ($p=0.002$) and
+  $+0.50$ ($p=0.14$). The outlier is the uncapped bandit: 114 newly solved with 38\% of its prompts at op 15+ over
+  the run. And ``highest level'' is undefined for the new arms, whose 1\% floor trains op 20 at every step from
+  step 0, so the report's ladder of highest levels trained (\S5.4) and Figure~2's hollow/filled markers carry no
+  information for them.
+\item \textbf{``Climbing deeper costs reliability''} (abstract; \S5.5, title and text). As a general statement,
+  one run already contradicts it: the capped bandit newly solved as many op 18--20 problems as \tauone\ at
+  \tauthree's cost (\S\ref{sec:headline}). What stands is the comparison within the threshold family: \tauone\
+  climbed deeper than \tauthree\ and cost more. Why the capped bandit avoided the cost is untested
+  (\S\ref{sec:open}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------------------------------------------------
+\section{What is still open}
+\label{sec:open}
+
+% section 10
+\paragraph{The seed runs.} Two more seeds each of the capped bandit and \tauone\ (fixed grader, about 42
+GPU-hours) are training; results are due on 29 December. The decision rule was committed before the first job:
+\begin{itemize}[leftmargin=*]
+\item \emph{Reach} ``matches'' if the mean newly solved over three seeds differs by at most 8.
+\item \emph{The reliability advantage holds} only if every capped seed beats every \tauone\ seed on medium
+  pass@1: 9 of 9 pairs, chance $1/20$ if the arms do not differ. If this fails, we report both arms' ranges and
+  call the advantage suggestive. If the means reverse, we say the seeds show no reliability advantage.
+\end{itemize}
+
+% sections 11.3, 11.4, 11.5; 9 item 6
+\paragraph{The mechanism is untested.} The seeds test whether the reliability gap is real, not why it exists.
+\begin{itemize}[leftmargin=*]
+\item \emph{One explanation fails in the logs:} that the capped bandit keeps its reliability by practising op
+  11--14 through its floor. \tauone's medium pass@1 \emph{rose} after it left op 11--14 (55.7\% $\to$ 65.7\%), and
+  \tauthree\ also left op 11--14 for good, at step 14, yet pays the capped bandit's cost ($-2.6$ vs.\ $-2.8$).
+\item \emph{The only separator we found rests on two arms.} The two high-cost arms (\tauone, the window) spent
+  their whole second half at op 18--20. They also trained at the lowest success rate ($p\approx0.1$), and no arm
+  sits between the capped bandit's 51\% there and their 100\%. So ``exclusively at the top'' cannot be told apart
+  from ``too hard'' or from ``more is worse''.
+\item \emph{Queued:} a medium-set evaluation of the capped bandit's step-25/50/75 models (about 1.1 GPU-hours,
+  behind the seeds) shows when its gap over \tauone\ opened. Its reading was fixed in advance.
+\item \emph{Future work, not run:} replay \tauone's first half and vary only the second half (the capped bandit's
+  mix; the whole batch at op 17; the mix shifted up to op 19--20). It costs about 10.5 GPU-hours per variant and
+  seed, plus a new sampler. We hold the remaining compute in case a seed run fails.
+\end{itemize}
+
+% sections 5.6, 8.6, 10.5
+\paragraph{What one seed cannot settle.} The order of the deep arms: the capped bandit, \tauone, the window and the
+range control are within 8 of each other, and any difference of 15 or fewer is a hypothesis. The window stays one
+seed (no window seeds), so the headline names \tauone, not ``the deepest climbers''. Whether the uncapped bandit's
+oscillation and late drift recur, and whether it really matches the range control, would need seeds we have not
+planned.
+
+\bibliography{refs}
+\bibliographystyle{comp550}
+
+\end{document}

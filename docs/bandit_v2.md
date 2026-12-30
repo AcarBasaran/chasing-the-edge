@@ -313,7 +313,7 @@ Behaviour (section 5.1 rules, from `sampler_log.jsonl`):
 |---|---|---|---|---|---|
 | bandit-exp3-cap | 95.1% | 18 | 0% | 77 steps | **Climbed** |
 | bandit-exp3 | 44.8% | 13 | 75% | 8 steps (85-92) | **Drifted back** (borderline, see 8.3) |
-| old bandit (B) | 3.3% | 14 | 99% | 2 steps | **Locked** (op 13 at steps 26-79, op 14 at 80-99) |
+| old bandit (B) | 3.3% | 14 | 99% | 2 steps | **Locked** (op 13 at steps 26-75, op 14 at 76-99; *corrected 2026-12-29 from "26-79 / 80-99": the switch follows the step-75 probe, per the sampler log*) |
 
 Outcomes (column B, step 100):
 
@@ -560,6 +560,8 @@ current text, what is wrong with it, and the evidence. Drafts are candidates onl
      * exp3 is the outlier: 114 newly solved with only 37.6% of its prompts at op 15+.
      * "Steps at op $\ge15$" must become prompt share for mixed batches. "Highest level touched" means nothing
        for the new arms: their floor touches op 20 at every step from step 0.
+     * **Acar, 2026-12-28: this is our own claim getting weaker, so the final report states it as a correction
+       in the body, not as a footnote.** The same applies to the next two items (l. 323 and Figure 2's markers).
    - **l. 323**, "the highest level trained is 14 ..., then 15, 16, 19 and 20". There is no single highest level for
      a floor-based sampler (see the previous item). Use the end level (§5.1) or the op 15+ share.
    - **l. 266-269, Figure 2 caption** ("Hollow markers: the arm trained on that level; filled: it never did"). If the
@@ -578,6 +580,21 @@ current text, what is wrong with it, and the evidence. Drafts are candidates onl
      be computed from their logs without GPU: cap 31.5%, exp3 33.6%, old bandit 29.3% of groups over the run.
      Check that the definition matches the threshold arms' (τ=0.5 42.3%, window 22.9%) before using them.
      They fit the paragraph: the cap's 31.5% sits below τ=0.5's 42.3%, yet it newly solves 121.
+     **Definition settled 2026-12-29; the numbers stand.**
+     * Definition: groups with mixed answers / all groups, under the arm's training reward; whole run, probes
+       included, every group weighted equally (`eval/untrained_levels.py::exposure`, aggregated by
+       `eval/aggregate_seeds.py`).
+     * Reproduction: column B's sampler logs were lost in the scratch reset, so the published column-B values
+       cannot be recomputed. Every column-A seed-0 value and 3-seed mean reproduces from
+       `results/sampler_levels.csv`.
+     * Bandits (Stage 1, seed 0): old 29.3%, uncapped 33.6%, capped 31.5%; capped seeds 1-2: 31.0, 31.5.
+       τ=0.1 seeds 1-2: 26.5, 25.8 (seed 0, published: 25.8).
+     * **They fit §5.7 and sharpen it.** The old and capped bandits have nearly equal shares (29.3 vs. 31.5%) and
+       newly solve 66 vs. 121. The difference is where the gradient lands: informative groups at op 15+ are 0.3%
+       vs. 24.2% of all groups.
+     * Spearman(share, newly solved) is −0.50 (p 0.25) over the seven column-B arms and −0.30 (p 0.40) over ten.
+     * Script `eval/informative_share_bandits.py`; table `results/mechanism/informative_share_bandits.csv`
+       (uncommitted).
    - **l. 413-416, Corrections.** "the top three arms are too close to order" becomes the top four (the cap at 121),
      or five with exp3 at 114.
    - **l. 228-231, Seeds and statistics.** "Column B: the seven arms of Table 1, one seed each". After §10, two arms
@@ -597,7 +614,18 @@ current text, what is wrong with it, and the evidence. Drafts are candidates onl
      * (7) the grader fix: its status is not tracked in this doc.
    - **docs/progress_report.md l. 648** (the archived Dec 12 report): plan item 3 "A climb that keeps training
      earlier levels" is a plan, not a finding, so it is left as archived.
-5. **Already recorded in §6**, to apply in the same pass:
+6. **Future work: the schedule-replay experiment (Acar, 2026-12-28).** It is not run in this project; the
+   remaining compute is held in case a seed run fails. The final report's future work names it, with:
+   - *[2026-12-29: **redesigned to vary the first quarter (§11.8)**. The second-half design below is kept as
+     considered and is no longer the test, because §11.6 rejected second-half concentration for this pair.]*
+   - the design of §11.4: replay τ=0.1's level schedule for steps 0-49, then give steps 50-99 one of three
+     batches: (a) the cap's second-half mix (5% op 11-14, 7% op 15-16, 38% op 17, 51% op 18-20); (b) the whole
+     batch at op 17; (c) the cap's mix shifted up to op 19-20;
+   - the cost: about 10.5 GPU-h per variant per seed. One seed per variant gives a first read against τ=0.1's
+     three seeds; three seeds would be needed to state a result. It also needs a schedule-replay sampler (new
+     code, mock-tested first);
+   - and a plain statement that the mechanism behind the cap's smaller reliability cost is **untested**.
+7. **Already recorded in §6**, to apply in the same pass:
    - the 900-957 correction;
    - "the standard Hedge rate", not "optimal";
    - untuned rates;
@@ -789,6 +817,7 @@ The cap's second-half batch: 4.9% at op 11-14, 6.8% at op 15-16, 37.6% at op 17 
 
 **What the data do support** is in 11.4: a corrected sentence for the report, how far it can go, and what would
 confirm it. The cap's medium curve (11.5, approved 2026-12-28) tests when its advantage over τ=0.1 opened.
+*[2026-12-29: read in 11.6. Built early: the gap was 12.2 points at step 25 and narrowed to 5.5 by step 100.]*
 
 ### 11.4 The depth claim: "Climbing deeper costs reliability" (main.tex l. 63-64 abstract, l. 332, l. 361)
 
@@ -824,7 +853,9 @@ there instead of 100%, and pays τ=0.3's cost rather than τ=0.1's."
      (47% of its budget went to op 2-10).
    - *Shared ancestry.* The window was designed from τ=0.1's run, so the two high-cost arms are not independent.
 
-**Corrected claim** (supportable as a description, one seed):
+**Corrected claim** (supportable as a description, one seed; **accepted by Acar 2026-12-28 in place of his
+reading above**, which he withdrew on the facts, together with the point that "exclusively" cannot be told apart
+from "more is worse"):
 
 > Reaching the deepest levels did not require τ=0.1's reliability cost. The capped bandit newly solved as many
 > op 18–20 problems as τ=0.1 (48 vs. 44) at τ=0.3's medium cost (−2.8 vs. −2.6 points, against τ=0.1's −8.3).
@@ -837,8 +868,12 @@ there instead of 100%, and pays τ=0.3's cost rather than τ=0.1's."
   cost." ("About a third" only if 10.3's ratio rule allows it.)
 - **Abstract, if the rules fail or only one seed counts:** "Climbing deeper cost τ=0.1 reliability; one bandit
   run reached as far at a third of the cost."
-- **The mechanism goes in the body only, never the abstract:** "The two arms with large costs are the two that
-  spent their whole second half at op 18–20 (one seed per arm; exploratory)."
+- ~~**The mechanism goes in the body only, never the abstract:** "The two arms with large costs are the two that
+  spent their whole second half at op 18–20 (one seed per arm; exploratory)."~~
+  *[Acar, 2026-12-29, after 11.6: dropped as an explanation. The fact that τ=0.1 and the window spent their whole
+  second half at op 18-20 stays as a description of what the arms did; it is not a reason for the cost. The curve
+  rules it out for the cap against τ=0.1, and the ceiling caveat makes the second-half comparison unreliable. See
+  11.7.]*
 - **The τ=0.3 vs. τ=0.1 comparison itself (l. 358-367) stands:** within the threshold family, the lower trigger
   climbed deeper and cost more. The section title at l. 332 keeps its scope by naming the pair, e.g. "τ=0.3 vs.
   τ=0.1: the deeper threshold run costs reliability".
@@ -848,6 +883,11 @@ is real, not why it exists.
 - **The approved medium curve (11.5)** tests *when* the gap opens.
   - A gap already in place at step 25, before either arm's second half, counts against the second-half reading.
   - A gap that opens after step 50 fits it, but still does not show cause.
+  - *[2026-12-29, 11.6: the gap was in place at step 25, at 12.2 points, and narrowed through the second half.]*
+- *[2026-12-29: **considered, and no longer the test.** This design holds steps 0-49 at τ=0.1's schedule and varies
+  only the second half. So it tests second-half concentration, which 11.6 rejected for the cap against τ=0.1: the
+  gap was in place at step 25. It also holds fixed the first quarter, where the open candidate lies (11.7). Kept
+  here as the design we considered; the redesign that varies the first quarter is 11.8 (Acar, 2026-12-29).]*
 - **A direct test** holds the climb fixed and varies only the second half. Replay τ=0.1's exact level schedule for
   steps 0-49 from its log, then give steps 50-99 one of three batches:
   - (a) the cap's second-half mix: 5% op 11-14, 7% op 15-16, 38% op 17, 51% op 18-20. If the medium cost falls
@@ -860,6 +900,8 @@ is real, not why it exists.
   0.69-point seed spread. Three seeds would be needed to state it.
 - **Code.** It needs a schedule-replay sampler, new code that would be mock-tested first.
 - **Status.** Not proposed now; listed so the report can name what would settle the question.
+  **Acar, 2026-12-28: not run.** It goes in the final report's future work (§9 item 6), and the report says plainly
+  that the mechanism is untested.
 
 ### 11.5 The cap's medium curve: reading fixed before the eval (approved 2026-12-28, about 1.1 GPU-h)
 
@@ -890,3 +932,661 @@ is real, not why it exists.
 - **Non-monotone: both conditions hold.** This is reported as is, with no branch.
 - **Also reported:** the cap's own curve (rising, flat or falling) and g by level, op 11-14, at each step.
 - One seed of each arm; the interval covers problems, not seeds.
+
+### 11.6 The cap's medium curve: the reading against 11.5 (written 2026-12-29, after the eval; 11.5 is unchanged)
+
+**Built early.** g(25) = +12.19 points (95% interval 10.40 to 14.02), above the 3.7 threshold (3.67 exactly, two
+thirds of 5.51). g(50) = +9.32, far above 1.8, so the curve is not non-monotone. `eval/cap_medium_curve.py`
+printed the same branch.
+
+| step | cap medium pass@1 | τ=0.1 medium pass@1 | g | 95% interval |
+|---|---|---|---|---|
+| 25 | 67.88 | 55.69 | +12.19 | 10.40 to 14.02 |
+| 50 | 68.72 | 59.40 | +9.32 | 7.79 to 10.84 |
+| 75 | 69.74 | 62.51 | +7.22 | 6.01 to 8.53 |
+| 100 | 71.18 | 65.67 | +5.51 | 4.50 to 6.57 |
+
+**What 11.5 fixed for this branch.** The gap comes from the first quarter, before either arm's second half. The
+second-half reading of 11.4 is not needed to explain it.
+
+**Beyond the branch: the gap was largest at the first point and narrowed at every step after.**
+- It went 12.2, 9.3, 7.2, 5.5. The intervals at steps 50 and 100 do not overlap.
+- The cap's own curve rises slowly: +0.84 from step 25 to 50 and +2.46 from 50 to 100, +3.30 in all.
+- τ=0.1 rose +3.71 and then +6.27, +9.98 in all.
+- So over steps 50-100, while τ=0.1 had its whole batch at op 18-19, it gained medium pass@1 faster than the
+  cap. It did not fall further behind.
+- The cap had less room: at step 50 it was 5.3 points below the band's step-100 74.01, against τ=0.1's 14.6.
+  So "faster" may be room, not allocation. There is no band curve to compare with.
+- *[Acar, 2026-12-29: because of that ceiling, the second-half gains are not used as evidence for or against
+  anything. The rejection in 11.7 rests on the timing alone: the gap was in place at step 25.]*
+
+**By level** (g in points, op 11 / 12 / 13 / 14; `results/mechanism/cap_vs_tau1_medium_curve_by_level.csv`):
+
+| step | op 11 | op 12 | op 13 | op 14 |
+|---|---|---|---|---|
+| 25 | +2.4 | +21.4 | +16.5 | +8.5 |
+| 50 | +2.4 | +4.2 | +15.1 | +15.5 |
+| 75 | +3.8 | +4.7 | +7.9 | +12.5 |
+| 100 | +4.1 | +4.2 | +6.3 | +7.4 |
+
+- **op 12's gap closed between steps 25 and 50.** τ=0.1's op 12 rose from 55.3 to 73.8 while it trained op 16-18
+  (op 16 to step 25, op 17 at steps 26-42, op 18 from step 43), not op 12.
+- **op 13-14's gaps stayed at 15-16 points to step 50,** then fell by about half in the second half.
+- **At step 25 the pattern does not follow the prompts.** The largest gap is at op 12, where the cap had spent
+  1,072 prompts in steps 0-24 against τ=0.1's 2,048. It is not at op 14, where the cap spent 11,450 against 5,120.
+  11.3 point 3's "the level pattern does match where it spent its prompts" holds at step 100, not at step 25.
+
+**What it does to 11.4** (written as a recommendation; **decided by Acar 2026-12-29**, see 11.7).
+- **The corrected claim is unaffected.** It describes step 100: the same op 18-20 reach at τ=0.3's cost.
+- **The curve counts against the second-half reading for this pair.** 11.4 said a gap already in place at step 25
+  "counts against" it. The gap was there, at more than twice its final size, and it narrowed while τ=0.1 spent its
+  whole second half at the top.
+- **The mechanism sentence for the body** ("The two arms with large costs are the two that spent their whole
+  second half at op 18-20") is still a true association across ten arms. Next to this curve, though, it would
+  mislead: τ=0.1's gap to the cap at step 100 was larger at step 25, before its second half began.
+  - Recommendation: keep it only with the curve beside it, or drop it as an explanation.
+  - *Decided (Acar, 2026-12-29): dropped as an explanation, kept as a description (11.4 note, 11.7).*
+- **What the curve leaves open: why the cap was 12 points ahead at step 25.**
+  - In steps 0-24 the cap put 16,655 prompts on op 11-14 (65% of its first quarter); τ=0.1 put 12,288 there (48%),
+    all before step 12.
+  - That is a candidate, not a tested cause. The step-25 level pattern above does not track those counts.
+- **The replay experiment (11.4) as designed varies only the second half.** Given this curve, a variant that
+  varies the first quarter would test the candidate that is left. It is a suggestion for the future-work text
+  (§13 N10), not a proposal to run anything.
+
+**Scope.** One seed of each arm; the intervals cover problems, not seeds. The curve is descriptive, read by a
+rule fixed before the eval.
+
+**Provenance.**
+- Jobs 2415607 / 2415608 / 2415609 (the step-25 / 50 / 75 evals, one A40 each, ai21) ran 03:11-04:23 on
+  2026-12-29. Export job 2415610 ran on CPU.
+- GPU-h: 1.19 (23.9 + 23.9 + 23.4 min), against the approved "about 1.1".
+- The fixed (canonical) parser scored them; it agrees with upstream on 77% of samples, as in every column-B eval.
+- Per-problem tables: `results/stage1/bandit_exp3_cap_fixedreward_s0/bandit_exp3_cap_fixedreward_s0_step{25,50,75}_medium.csv`,
+  800 problems x 128 samples each. The cap's step-100 value (71.18) and τ=0.1's four values are the existing ones.
+
+### 11.7 Where the explanation stands (Acar's position, 2026-12-29)
+
+**Acar's position, as given:** "the result reproduces, and we have tested and rejected two explanations for it —
+the floor, and second-half concentration. The one open candidate is the early prompt allocation (65% vs 48% on
+op 11-14 in steps 0-24), which op 12 does not fit."
+- It goes in the docs, the brief and the Q&A sheet in exactly those terms.
+- Acar: "Two rejected hypotheses is a better thing to present than one unverified story, so do not soften it."
+
+**In this order:**
+1. **Built early, not maintained late.** The capped bandit's medium lead over τ=0.1 was 12.2 points at step 25 and
+   5.5 at step 100 (11.6).
+2. **Rejected: the floor** (11.3). The cap's 1% floor does keep it practising op 11-14 to the end. But:
+   - τ=0.1's medium pass@1 rose from 55.7 to 65.7% after it left op 11-14;
+   - τ=0.3 left op 11-14 for good at step 14, yet pays the cap's cost (-2.6 vs. -2.8);
+   - the floor gives every medium level the same prompts, while the advantage is uneven by level.
+3. **Rejected: second-half concentration** (11.4, 11.6).
+   - τ=0.1 and the window spent their whole second half at op 18-20, and they are the two high-cost arms. That
+     stays in the report as a description of what the arms did, never as a reason for the cost.
+   - The cap's gap over τ=0.1 was already in place at step 25, before either arm's second half.
+   - The rejection rests on that timing alone. The second-half gains are not compared, because the cap was nearer
+     its ceiling (11.6).
+4. **Open: the early prompt allocation.**
+   - In steps 0-24 the cap put 65% of its prompts on op 11-14 (16,655 of 25,600). τ=0.1 put 48% there (12,288),
+     all before step 12.
+   - op 12 does not fit. The step-25 gap is largest there (+21.4 points), yet there the cap had spent fewer prompts
+     than τ=0.1 (1,072 vs. 2,048).
+   - Untested.
+
+**What "the result reproduces" rests on:** section 10 over three seeds, both rules applied on 2026-12-29.
+- Reach matches (12.2, d = 0).
+- Reliability holds, 9 of 9 pairs, at about a third of τ=0.1's cost (r = 0.385; 12.3).
+- So "the result reproduces" is 10.4's row "matches τ=0.1's reach at about a third of its reliability cost".
+
+**Scope:** the curve and the floor test use seed 0 of each arm.
+
+### 11.8 Replay experiment, redesigned to vary the first quarter (on paper, Acar 2026-12-29; not run)
+
+**Why redesign.** The design in 11.4 held steps 0-49 at τ=0.1's schedule and varied only the second half. That tests
+second-half concentration, which 11.6 rejected for this pair, and it holds fixed the first quarter, where the open
+candidate lies (11.7). It stays in 11.4, marked as considered and no longer the test.
+
+**Question.** Does the cap's early prompt allocation cause its medium-reliability lead over τ=0.1? In steps 0-24 the
+cap put 65% of its prompts on op 11-14 and τ=0.1 put 48%, all before step 12.
+
+**Method.** A schedule-replay sampler, open-loop: at each step it reproduces a logged allocation, prompts per level,
+without adapting. Sources: the cap's sampler log (seed 0, exact per-step counts) and τ=0.1's level per step
+(`results/staircase_B_levels.csv`). Problems come from the same pool; everything else is configs/rl_base.yaml.
+**(a) and (b) replay τ=0.1's steps 26-99** (op 17 at 26-42, op 18 at 43-52, op 19 at 53-99). That holds the second
+half at τ=0.1's whole batch at the top, so second-half concentration cannot explain a difference between them and
+τ=0.1. (c) is the converse: τ=0.1's start, the cap's later allocation.
+
+| variant | steps 0-25 | what it tests |
+|---|---|---|
+| (a) cap's first quarter | the cap's logged allocation, steps 0-24 (65% on op 11-14: 1,075 / 1,072 / 3,058 / 11,450 prompts at op 11 / 12 / 13 / 14, the rest at op 15+ as logged); step 25 as τ=0.1 (op 16) | is the cap's first quarter enough to remove most of τ=0.1's cost? |
+| (b) same amount, τ=0.1's form | one level per batch, τ=0.1's staircase stretched to the cap's per-level totals: op 11 at step 0, op 12 at 1, op 13 at 2-4, op 14 at 5-15 (16 steps, 64%), op 15 at 16-18, op 16 at 19-25 | is it the *amount* of early op 11-14 practice, or the cap's mixed batches (every level every step)? op 12 is the check: in (b) op 12 gets one early step, as in τ=0.1 |
+| (c) converse | τ=0.1's own steps 0-25, then **the cap's** logged allocation for steps 26-99 | is the cap's first quarter *necessary*: does the cap's later allocation alone avoid the cost? |
+
+**Measures.** Medium pass@1 at step 25 and step 100, hard newly solved at step 100 (reach, so no variant buys
+reliability by losing reach), the fixed grader, the same protocol as every column-B run.
+
+**Reading, to be committed before any run** (draft numbers; the midpoint between the arms' three-seed mean costs,
+(3.03 + 7.88) / 2 = 5.46):
+- (a) cost < 5.46: the cap's first quarter is **sufficient** to remove most of the cost, with τ=0.1's whole-batch
+  second half in place.
+- (c) cost >= 5.46: the cap's first quarter is **necessary**.
+- (b) against (a): (b) with cost < 5.46 points to the amount of early practice; (b) with cost >= 5.46 while (a) is
+  below points to the mixed form, which would also fit op 12.
+- If (a) and (c) both land near 5.46 or the step-25 values do not separate, the first quarter does not explain the
+  gap either, and the report says so.
+
+**Cost.** About 11 GPU-h per variant per seed: 10 training, 0.8 for the step-100 evals, 0.4 for the step-25 medium
+eval. One seed per variant (about 33 GPU-h) gives a first read, since the effect to detect (4.85 points of
+medium pass@1 between the arms' means) is about four times τ=0.1's 1.23-point seed range. Three seeds (about
+100 GPU-h) would be needed to state it.
+
+**Code.** The replay sampler is new code: mock-tested first (the allocation it yields must equal the log, step by
+step), then one canary of a few steps.
+
+**Caveat.** Open-loop replay applies the allocation to whatever model it meets. It tests whether the allocation
+causes the gap, not whether the bandit would choose it again.
+
+**Status.** On paper only, as Acar asked. It goes into the final report's future work (§9 item 6, §13 N10) in
+place of the 11.4 design, which the report may mention as the test the curve made unnecessary.
+
+## 12. Seeds: the reading against section 10 (written 2026-12-29, after the runs; section 10 is unchanged)
+
+~~**Incomplete: one number is missing.** The capped bandit's seed 2 has no medium pass@1 yet: its medium eval task
+crashed (provenance below). Everything else is in. Rule 1 is decided (12.2). Rule 2 waits on that one number, and
+what each possible value means is fixed in 12.3 before it lands.~~
+
+**Complete (2026-12-29, 10:26).** The capped seed 2's medium eval was re-run unchanged (Acar's approval,
+2026-12-29), and its medium pass@1 is 70.84%.
+- Rule 1: reach matches (12.2).
+- Rule 2: holds, 9 of 9 pairs, at about a third of τ=0.1's cost (12.3).
+- 10.4's row: **"matches τ=0.1's reach at about a third of its reliability cost."**
+
+**First, the behaviour (Acar, 2026-12-29: this goes ahead of reach and cost). All three capped-bandit seeds
+climbed.** By section 5.1's rule:
+
+| capped bandit | op 15+ share, steps 50-99 | end level | top level in op 11-14, steps 25-99 | longest run with top level >= 15 | class |
+|---|---|---|---|---|---|
+| seed 0 (Stage 1) | 95.1% | 18 | 0% | 77 steps (23-99) | climbed |
+| seed 1 | 95.1% | 17 | 0% | 82 steps (18-99) | climbed |
+| seed 2 | 95.1% | 19 | 0% | 79 steps (21-99) | climbed |
+
+- None locked, drifted back or stalled. The near-identical 95.1% (95.06 / 95.07 / 95.08%) is not a coincidence:
+  from step 50 on, op 11-14 got 12-14 prompts each per step in every seed, at or just above their 1% floor, so the
+  op 15+ share is that floor's complement.
+- Where the seeds differ is how high they settled: end level op 17, 18 or 19, and 51% / 56% / 63% of
+  steps 50-99 at op 18-20.
+- So "a properly built bandit finds the levels by itself" holds in three of three seeds, **for the capped
+  bandit**.
+  - It does not cover the uncapped bandit, which has one seed and drifted back by the rule (8.3).
+  - It is one configuration, at untuned rates (section 6).
+- τ=0.1's three seeds also climbed. They took the same staircase, op 11 to op 19, moving at slightly different
+  steps (op 17 at step 26 / 29 / 26, op 19 at step 53 / 58 / 55, seeds 0 / 1 / 2). All three had their whole
+  batch at op 18-19 over steps 50-99.
+
+**Provenance.**
+- Pinned commit bf356f9; slurm/seeds_chain.sh, whose launch record is results/seeds_B/chain.txt.
+- Training: all four runs completed 100 steps (9.9-10.1 h each, 40.1 GPU-h), none needed a Ray-start retry,
+  and `data.seed` is 1 or 2 in each resolved config.
+- Evals: one of the twelve step-100 eval tasks crashed: 2412279_20, the capped seed 2's medium set. The
+  vLLM engine died while it was starting, before any generation, with no root cause in the log; this is the
+  failure that hit four Stage 1 eval tasks.
+  - Its analyse job then could not run, so the run has no per-problem table.
+  - Its easy and hard evals completed. The numbers below come from them, through
+    eval/export_base_per_problem.py `--sets easy hard`, the same exporter the analyse job uses.
+  - The final copy job's dependency on that analyse job was dropped, so the copy and the queued medium curve
+    (11.5) could run.
+- **GPU-h:** 42.07 when the crash was found, and 43.14 once the evals already running had finished (training
+  40.06, evals 3.08, including 0.11 for the crashed task). That is over the approved "about 42" because training
+  took about 10 h per run. Re-running the crashed task unchanged adds about 0.43, so 43.6 in all. That re-run
+  waits for Acar's approval, as asked.
+  - *Approved 2026-12-29 and run as 2424300_20: 0.35 GPU-h. So the seeds took 43.49 GPU-h; with the medium curve
+    (1.19), 44.68 since 2026-12-28.*
+- Data: results/seeds_B/ (commit a31c988). Models and generations are in ../chasing-the-edge-artifacts/seeds_B.
+
+### 12.1 Numbers
+
+| arm | seed | R: hard newly solved | op 18-20 | normal newly | M: medium pass@1 | C: cost (points) | easy pass@1 |
+|---|---|---|---|---|---|---|---|
+| capped bandit | 0 | 121 | 48 | 73 | 71.18% | 2.83 | 95.65 |
+| capped bandit | 1 | 117 | 42 | 72 | 70.90% | 3.11 | 95.40 |
+| capped bandit | 2 | 115 | 43 | 71 | 70.84% | 3.17 | 95.19 |
+| τ=0.1 | 0 | 115 | 44 | 70 | 65.67% | 8.34 | 94.22 |
+| τ=0.1 | 1 | 120 | 45 | 73 | 66.90% | 7.11 | 94.53 |
+| τ=0.1 | 2 | 118 | 45 | 72 | 65.80% | 8.21 | 94.07 |
+
+Seed 0 reproduces section 10.1's table exactly. Means: capped bandit M 70.98, C 3.03; τ=0.1 M 66.13, C 7.88.
+The capped seed 2's R, op 18-20, normal and easy values from its official table equal the ones above, which came
+from the easy and hard evals before the re-run.
+
+Medium pass@1 by level (op 11 / 12 / 13 / 14):
+- capped bandit, seeds 0, 1 and 2: 86.49 / 79.94 / 57.11 / 61.18, 86.52 / 79.04 / 57.97 / 60.09 and
+  86.47 / 78.94 / 56.24 / 61.73;
+- τ=0.1, seeds 0, 1 and 2: 82.39 / 75.73 / 50.82 / 53.74, 83.86 / 76.18 / 51.61 / 55.95 and
+  82.47 / 75.25 / 51.03 / 54.46.
+
+### 12.2 Rule 1, reach: matches (decided)
+
+- R(cap) = 121 / 117 / 115, mean 117.67.
+- R(τ=0.1) = 115 / 120 / 118, mean 117.67.
+- d = 0.00, so |d| <= 8: **"matches τ=0.1's reach"**.
+- This is final: all six R values are in, and the missing eval is the medium set, which does not enter R.
+
+### 12.3 Rule 2, reliability: holds, 9 of 9 (decided 2026-12-29; the table below was written before M2 existed)
+
+The capped seeds 0 and 1 are each above all three τ=0.1 seeds. The lowest of them, 70.90, is 4.0 points above
+τ=0.1's highest, 66.90. Every remaining pair involves the capped seed 2's M (call it M2). The outcome by M2 is plain
+arithmetic on 10.3-10.4, using the exact values (τ=0.1 mean M 66.1253, mean C 7.8845), and is written here before
+M2 exists:
+
+| M2 | rule 2 | what we say (10.4) |
+|---|---|---|
+| > 70.01 and <= 73.08 | holds, 9 of 9 | "matches τ=0.1's reach at r of its reliability cost"; 0.29 <= r < 0.42, so "about a third" is allowed |
+| > 66.90 and <= 70.01 | holds, 9 of 9 | the same statement, but r >= 0.42: r is quoted to one decimal, without "about a third" |
+| > 73.08 | holds, 9 of 9 | r < 0.29: quoted, without "about a third" |
+| > 56.29 and <= 66.90 | fails, cap mean better | "its smaller reliability cost is suggestive", with both arms' ranges over three seeds |
+| <= 56.29 | means reverse | "the seeds show no reliability advantage" |
+
+- The two capped seeds in hand give mean C 2.97. Ratios from two seeds are not quoted.
+- eval/seeds_cap_vs_tau1.py applies the rule on the full tables, once the capped seed 2's table exists. It writes
+  results/seeds_B/seeds_{per_seed,behaviour,prompt_share,overlap}.csv and seeds_rule.txt, and first checks
+  seed 0 against the printed numbers.
+
+**Outcome: M2 = 70.84%** (2026-12-29, 10:24). It falls in the table's first row.
+- **Rule 2 holds, 9 of 9.** The lowest capped seed is 3.94 points above the highest τ=0.1 seed (70.84 vs. 66.90).
+- **r = 3.033 / 7.884 = 0.385,** quoted 0.4. It lies in [0.29, 0.42), so "about a third" is allowed.
+- **Ranges over three seeds:**
+  - M: capped bandit 70.84-71.18, τ=0.1 65.67-66.90;
+  - C: capped bandit 2.83-3.17, τ=0.1 7.11-8.34.
+- **10.4's row: "matches τ=0.1's reach at about a third of its reliability cost".**
+- Provenance: eval/seeds_cap_vs_tau1.py, job 2424314, after its seed-0 checks passed. It wrote
+  results/seeds_B/seeds_rule.txt, which prints the same, and the four seeds_*.csv tables.
+
+### 12.4 Descriptive (10.5; not part of either rule)
+
+- **op 18-20 newly solved: level over three seeds.** The capped bandit has 48 / 42 / 43 (mean 44.3) and τ=0.1 has
+  44 / 45 / 45 (mean 44.7).
+  - Seed 0's 48 vs 44 was the capped bandit's best seed.
+  - 11.4's corrected claim, "as many op 18-20 problems as τ=0.1", still holds as a description, but its numbers
+    become the three-seed means, not "48 vs 44".
+  - Its "at τ=0.3's medium cost" stays a seed-0 comparison, because τ=0.3 is one seed. The cap's three-seed
+    mean cost is 3.03, against τ=0.3's seed-0 2.57.
+- **Normal newly:** capped bandit 73 / 72 / 71, τ=0.1 70 / 73 / 72.
+- **Easy pass@1:** capped bandit 95.2-95.7, τ=0.1 94.1-94.5. Every capped seed is above every τ=0.1 seed, by
+  0.7-1.6 points.
+- **Medium by level.** At every medium level, every capped seed is above every τ=0.1 seed. The smallest margins
+  are 2.6 / 2.8 / 4.6 / 4.1 points at op 11 / 12 / 13 / 14.
+  - The mean gaps are +3.6 / +3.6 / +6.0 / +6.3, larger at op 13-14, as in seed 0.
+  - *(Written before seed 2's table, from two capped seeds: +3.6 / +3.8 / +6.4 / +5.9.)*
+- **Prompt share.**
+  - The capped bandit put 51% / 56% / 63% of steps 50-99 at op 18-20 and 20% / 16% / 18% of the whole run at
+    op 11-14.
+  - τ=0.1 put 100% and 12% (steps 0-11, in every seed).
+  - So 11.3's point stands with three seeds of each: no arm sits between the capped bandit's 51-63% at op 18-20
+    and τ=0.1's 100%.
+- **Problem-level overlap.** The two arms solve the same hard problems.
+  - The Jaccard index of two runs' newly-solved sets is 0.905 on average between arms (0.88-0.93), against
+    0.919 within each arm (capped 0.90-0.93, τ=0.1 0.89-0.95).
+  - 103 problems are solved by all six runs. The union is 126 for the capped bandit and 124 for τ=0.1, 121 of
+    them in both.
+  - The arms differ at the margin by about as much as seeds of one arm do.
+- **Seed spread of medium pass@1 is larger than our yardstick assumed.** τ=0.1's three seeds span 65.67-66.90,
+  1.23 points.
+  - The seed-0 caveat (8.7) leaned on column A's widest three-seed spread, 0.69 points, which understated
+    seed-to-seed variation for τ=0.1.
+  - The three capped seeds span 0.34 points (70.84-71.18).
+  - The gap between the arms (3.9 points between the closest seeds) is still about three times τ=0.1's spread.
+
+### 12.5 What is left
+
+- ~~**The capped seed 2's medium eval:** about 0.43 GPU-h re-run, unchanged, on Acar's approval. Then the analyse
+  step, the copy and eval/seeds_cap_vs_tau1.py, and 12.3 is completed by the table above.~~ *Done 2026-12-29
+  10:26: M2 = 70.84%, rule 2 holds (12.3). Results in commit 080da6f.*
+  *Approved by Acar 2026-12-29 (total about 44.8 GPU-h is fine). Re-run 2424300_20, unchanged, then the original
+  analyse job 2412280 (re-pointed at it), copy 2424313 and rule 2424314. Record: results/seeds_B/rerun_cap_s2_medium.txt.*
+- ~~**The medium curve (11.5):** running behind the seeds since 02:40; read against 11.5 when it lands.~~
+  *Done 2026-12-29 04:27: built early (11.6). It used 1.19 GPU-h, so the night's total is 44.3 (seeds 43.14 +
+  curve 1.19).*
+
+## 13. Final report work plan (written 2026-12-29; restructured 2026-12-30 after the instructor's feedback)
+
+**The ordered plan is §13.0.** §13.1-13.3 are the item catalogue it points to (C = corrections to the submitted
+report, N = new material, E = evidence); §13.5 the figure prototypes.
+
+**Ground rules.**
+- Start from `report/main.tex` on main. Since #36 merged (2026-12-29), main's report/ is the submitted 3e925ff.
+  Tonight's priority and upstream edits (P1, P2 below) are uncommitted in the main repo checkout. Line numbers in
+  §13.1 refer to 3e925ff; after P1/P2, add 4 from l. 193 on.
+- Do **not** start from `report/main.tex` in the bandit-v2 worktree: it differs from 3e925ff in 58 lines (an
+  earlier draft).
+- Overleaf was the live copy for the progress report (Acar + Turan, 2026-12-08). Decide which copy is live before
+  writing, or P1/P2 must be copied across by hand.
+- Every number must be in this doc before it goes into the report.
+- Each item says:
+  - **Lines**: what changes;
+  - **Must say**: what the new text has to say;
+  - **Evidence**: where it comes from;
+  - **Status**: whether the evidence *exists*, is *to compute* (CPU unless marked), or is *pending* (a GPU job or
+    an approval).
+- Drafts and wording stay Acar's.
+
+### 13.0 The ordered plan (2026-12-30)
+
+**Format** (course project page, read 2026-12-30):
+- "The report should be 8 pages and should be structured as a research paper"; graded on "clarity of
+  presentation and technical content".
+- Acknowledgements, which must state each member's contributions (GPT-3 style), do not count toward the 8 pages.
+- Whether references and appendices count: **not stated**. The progress report excluded the bibliography.
+- Template: the page links `template.zip`, which returns 404. `report_template.zip` (comp550.sty, the one we used)
+  is the only one available.
+- Suggested organisation: Abstract, Introduction, Related Work, Approach, Experimental Results, Conclusions,
+  Acknowledgements, References.
+- Due January 17, 11:59pm, PDF, no late submissions (the page prints the year as 2026).
+
+**Instructor's feedback (Acar, 2026-12-30):**
+- conference submission shape;
+- the grader bug is a side note, and the weight is on our own contribution;
+- the headline is the capped bandit.
+
+**Already done (2026-12-30, main.tex uncommitted):**
+- **P1.** No discovery claim: abstract l. 57 and introduction l. 82 no longer say "we found". `README.md` l. 14
+  and `docs/progress_report.md` l. 21 / l. 78 still do (not edited).
+- **P2.** The upstream-status sentence and the PR #6 citation (`saha2026pr6`) are in the setup ("Two columns").
+
+**Order of writing.** Each item gives what it needs; "compute" marks anything we do not already have. Nothing
+needs a GPU.
+
+1. **Frame (decisions, no writing).**
+   - Which copy is live: Overleaf or the repo.
+   - Ask the instructor whether references and appendices count toward the 8 pages. Item 9 depends on it.
+   - Proposed page budget:
+     - Introduction 0.8;
+     - Related work 0.5;
+     - Approach 1.6, with the grader note at 0.25;
+     - Experimental setup 0.6;
+     - Results 3.7;
+     - Limitations and conclusion 0.6;
+     - slack 0.2.
+2. **Approach: the samplers.** The two new arms (N1), probe cost (C6), the old bandit in column B too (C5).
+   - Needs the Florensa 2018 bib entry (lookup).
+3. **Approach: the grader note, half a column (B1).**
+   - What the bug was, in one sentence, pinned to the code:
+     upstream `utils/solution_dependency_graph.py` l. 374 at ab728f0, `re.findall(r"[A-Za-z]", expr)`.
+   - Our fix: standalone single letters only.
+   - The one validation fact kept in the body: the same parser computes the training reward in **49 of the
+     paper's 59 RL configurations**, so our trained models differ, not only our grades.
+     - Verified 2026-12-30 at ab728f0: 49 use `verl/reward_fn.py::compute_score_with_step_process` (built on
+       `SolutionParser`); 4 use `verl/dataset.py` and 6 use `verl/dataset_context.py`, neither of which imports
+       the parser.
+   - The authors have not fixed it, with the earlier third-party report cited (P2).
+   - Column B is the main result; column A goes to Appendix B.
+   - **Waits on** Acar's choice of phrasing model (examples shown 2026-12-30).
+4. **Experimental setup.** Data, metrics, pre-registration (N2), seeds and the reliability rule (C7). All exists.
+5. **Results 1: the headline, the capped bandit** (N3, N4, N5).
+   - Table 1 with the bandit rows (C8) needs **E6** (compute).
+   - Figure F1: success by level with the three bandits, a column-width report version of
+     `results/deck/s15_success_by_level_bandits.png` (**E11**, compute). Caption: the bandits have no markers
+     because they train every level from step 0.
+6. **Results 2: where the arms trained.**
+   - The staircase with bandit panels, captioned per C12.
+   - The depth correlation getting weaker (C4). E9 is optional.
+7. **Results 3: reliability.** Depth alone does not cost reliability (C1, C10, C13).
+   - Figure 4 with the bandits exists (`report_s02_reach_vs_reliability_bandits.py`).
+   - Table 2's cap column needs **E5** (compute).
+8. **Results 4: what explains the cap's reliability** (N6), in Acar's order:
+   - built early;
+   - two explanations rejected;
+   - the third designed and unrun (N10).
+   - **Must not appear anywhere:** that softmax keeping a share on easier levels is why the cap stays reliable.
+     It was tested and failed (§11.3).
+   - Figure F2: where a level learns fastest, with the bandits, a column-width version of
+     `results/deck/s13_where_levels_learn_bandits.png` (**E11**, compute).
+     - Its fit to the cap is post-hoc. The 0.3 was proposed on 2026-12-12 from the column-A peaks (0.10-0.21),
+       not read off this curve.
+     - The capped curves are shaped by the cap itself.
+9. **Appendices** (all evidence exists).
+   - **A, grader validation:**
+     - the 5,716 renamed gold solutions (`results/deck/relabel_check.csv`, per op and mode, both parsers);
+     - the per-level pass rates (normal 100%; equation 50% at op 8, 2% at op 17);
+     - the reward check (2 vs. 194 of 200);
+     - "hurt the grading, not the learning" (now l. 244-256);
+     - the incomplete equation fix (0.124 vs. 0.439).
+   - **B, column A:** the reproduction (Table 1's column-A rows, the released-checkpoint match) and the
+     grader-independent leads (+36 / +35).
+10. **Other findings, limitations, future work, what we did:** C14, C15, N8, N9, N10, C16.
+11. **Related work** (C3).
+12. **Abstract and introduction last.**
+    - The headline is the capped bandit (N5, C1, C2).
+    - Keep P1: no discovery claim.
+13. **Acknowledgements: who did what** (course requirement). Needs Acar and Turan.
+14. **Build and check:** the page count, and that every number is in this doc.
+
+**Compute list (CPU only):**
+- **E5:** Table 2's cap column.
+- **E6:** hard pass@1 for the bandit rows of Table 1.
+- **E11:** column-width report versions of F1, F2 and the staircase with bandit panels.
+- **Lookup:** the Florensa bib entry.
+- **Optional:** E9, and the seed ranges on Figure 4 (N7).
+
+### 13.1 Corrections to the submitted report (in report order)
+
+These change something the TA has already read, so each is stated in the body, not in a footnote (Acar,
+2026-12-28).
+
+- **C1. Abstract, l. 63-64: "Climbing deeper costs reliability".** (The same claim is in C9 and C10.)
+  - Must say: within the threshold family, the deeper climb cost more (τ=0.1 vs. τ=0.3), but depth alone does not
+    cost reliability. The capped bandit reaches as far as τ=0.1, op 18-20 included (three seeds: 44.3 vs. 44.7),
+    at a lower medium cost.
+  - Evidence: §11.4, §12.
+  - Status: exists. Rule 2 holds, so "at about a third of the cost" is allowed (§12.3).
+- **C2. Abstract, l. 59-61** (bold sentence).
+  - Must say: the trade it sets up (the climb is fast and costly, uniform is slow and cheap) is not a law. The
+    cap sits in between: 61 newly solved at step 25 (control 47, τ=0.1 73) at −2.8 (seed 0).
+  - Evidence: §8.1, §9 item 4. Status: exists.
+- **C3. Related work, l. 112-113: "a failure mode specific to it under GRPO".**
+  - Must say: the old bandit failed for mechanical reasons, and a learning-progress bandit with per-step updates
+    reaches the τ group.
+  - Evidence: §1, §8.3-8.5. Status: exists.
+- **C4. Related work l. 121-122 and §depth l. 328-330: the depth correlation.**
+  - Must say:
+    - training at op >= 15 is measured as prompt share (steps for one-level arms);
+    - over the seven arms +0.93 (p 0.003) reproduces, and with the three bandits it is **+0.84 (p 0.002)**;
+    - highest level: +0.71 becomes **+0.50 (p 0.14)**;
+    - the uncapped bandit is the outlier (114 newly solved with 37.6% of its prompts at op 15+).
+  - Stated as our own claim getting weaker.
+  - Evidence: §9 item 4, results/mechanism/prompt_share_by_arm.csv. Status: exists for seed 0. A version with
+    the three-seed means of the cap and τ=0.1 is *to compute* if wanted.
+  - Figure: the steps-vs-reach prototype (item 6a, tonight).
+- **C5. Methodology l. 175-178: the bandit "column A only".**
+  - Must say: the old bandit also ran in column B (it locks; 66 newly solved), and the two new arms (N1).
+  - Evidence: §3, §8.4. Status: exists.
+- **C6. Methodology l. 199-200: probe cost.**
+  - Must say: the bandit's probes were ordinary batch members, 0.3% of its prompts, trained on. The new arms have
+    no probes.
+  - Evidence: §1. Status: exists.
+- **C7. Evaluation l. 228-231 (seeds and statistics), Table 1 caption l. 293-296, Limitations l. 421-422.**
+  - Must say:
+    - two arms (the cap and τ=0.1) have three seeds under a rule committed before the runs;
+    - τ=0.1's column-B seed spread (R 115-120, M 65.67-66.90) replaces column A's 94/94/97 as the yardstick for
+      those two arms;
+    - column A's 0.69-point medium spread understated column-B τ=0.1's 1.23.
+  - Evidence: §10, §12.1, §12.4. Status: exists, except the capped seed 2's M (*pending*).
+- **C8. Table 1 l. 290** (bandit row "not run") and the new rows.
+  - Must say: column-B values for the old bandit (66 / 40 / 10 / −0.4), and rows for the uncapped (114 / 70 /
+    39 / −0.4) and capped bandit. The capped and τ=0.1 rows can become three-seed means.
+  - Evidence: §8.1, §9 item 3, §12.1.
+  - Status: exists. Missing pieces:
+    - three-seed means for the cap: *pending* its seed-2 M;
+    - informative-share column for the bandits: item 5 (tonight);
+    - hard pass@1 for the bandit rows: *to compute* (CPU, per-problem tables exist).
+- **C9. §depth l. 323: "the highest level trained is 14 ..., then 15, 16, 19 and 20".**
+  - Must say: the ladder uses the end level (§5.1) or the op 15+ share, because a floor-based sampler has no
+    single highest level.
+  - Evidence: §8.1, §12. Status: exists.
+- **C10. §depthcost: title l. 332, l. 361, Table 2 l. 343-354, l. 382-384.**
+  - Must say:
+    - the within-threshold comparison stands;
+    - the general claim does not (C1), and the subsection title changes;
+    - l. 382-384: "past it, τ=0.1 adds 6 more for −5.8" gains "the cap adds 12 over τ=0.3 for −0.3 (seed 0)".
+  - Table 2: if the cap becomes a column, its training is the prompt-share equivalent of 20 / 50 / 30 steps on
+    op 11-14 / 15-17 / 18-20, and it breaks the table's title.
+  - Evidence: §9 item 4, §11.4. Status: exists, except the cap's medium-normal, hard-normal and op 15 / 16 / 17
+    rows (*to compute*, CPU, from seed 0's per-problem tables).
+- **C11. Figure 2 caption l. 266-269 and its markers.**
+  - Must say: if the bandits join, hollow/filled carries no information for them (the floor trains op 20 from
+    step 0).
+  - Replacement: the item 6b prototype (tonight); the final figure after Acar picks.
+- **C12. Figure 3 caption l. 305-307: "every adaptive arm leaves it, and lower τ climbs higher".**
+  - False with the bandit panels: the old bandit locks on op 13-14.
+  - Replacement caption: item 6c (tonight).
+- **C13. Figure 4 caption l. 374-378**, if the figure becomes `s02_reach_vs_reliability_bandits_column`.
+  - Must say: "every sampler that climbs past the band loses some reliability" stays true (the uncapped bandit is
+    at −0.4). The caption names the cap: as far as τ=0.1 for −2.8.
+  - Status: exists.
+- **C14. Other findings, l. 409-411: "The bandit rewards itself".**
+  - Must say: the observation stands, but the cause was overstated:
+    - three updates, argmax on gaps inside the noise, a uniform first quarter;
+    - self-reward visible early (+0.52) and gone late (−0.11);
+    - a per-step softmax bandit with the same kind of reward does not lock (one seed).
+  - Evidence: §1, §8.5, §9 item 2. Status: exists.
+- **C15. Other findings, l. 413-416: "the top three arms are too close to order".**
+  - Must say: the top group now includes the cap (121) and the uncapped bandit (114). Over three seeds the cap
+    and τ=0.1 tie exactly (117.7).
+  - Evidence: §8.1, §12.2. Status: exists.
+- **C16. Plan list l. 426-432**, which becomes what we did.
+  - Must say:
+    - (1) seeds were done for two arms only, at about 10 GPU-h per run, not 9;
+    - (2), (4) and (5) were not done;
+    - (3): do not present the cap as the answer on floor grounds (§11);
+    - (6) is done;
+    - (7) is not tracked here.
+  - GPU-h: 330.6 to 2026-12-28, plus 43.14 for the seeds, 0.35 for the re-run and 1.19 for the medium curve:
+    44.68 since 2026-12-28 (measured).
+  - Evidence: §9 item 4, §12. Status: exists.
+- **Keep as is:**
+  - l. 364-365: the range control "keeps op 11-14 in every batch" is right for the control, but do not extend it to
+    the cap (5%);
+  - l. 366-367: "left op 11-14 early rather than forgetting it" now carries weight against the retention story.
+
+### 13.2 New material (in report order)
+
+- **N1. Methodology: the two new arms.**
+  - Must say:
+    - the §3 table in prose: op 11-20, a 1% floor, the |5-step slope| reward with percentile rescaling, and the cap
+      at 0.3;
+    - the §6 methodology sentence (Exp3.S reduces to Hedge with fixed share);
+    - untuned rates, and "the standard Hedge rate", not "optimal".
+  - Cites Graves 2017, Matiisen 2020, Freund & Schapire 1997, Herbster & Warmuth 1998, Auer et al. 2002, and
+    Florensa 2018 for the nearest relative of the cap.
+  - Status: text exists. Bib entries: done (E8); Florensa is not yet in refs.bib.
+- **N2. Evaluation: pre-registration.**
+  - Must say: the Stage 1 readings (§5) and the seed rule (§10) were committed before the first job, and the
+    readings follow them.
+  - Status: exists (commits e300a0b and earlier).
+- **N3. Results: the rebuilt bandit (Stage 1).**
+  - Must say: what each arm did against its prediction:
+    - the cap climbed (121);
+    - the uncapped bandit drifted back by the rule, borderline (114);
+    - the old bandit locked under the fixed grader too (66, so the lock-in is the design, not the grader).
+  - Evidence: §8.1-8.4. Status: exists.
+- **N4. Results: seeds.**
+  - Must say, in this order:
+    - **all three capped seeds climbed** (end op 18 / 17 / 19);
+    - reach matches (d = 0);
+    - the reliability rule's outcome;
+    - op 18-20 is level (44.3 vs. 44.7);
+    - the two arms solve the same problems (Jaccard 0.905 between vs. 0.919 within).
+  - Evidence: §12.
+  - Status: exists (§12.3, 2026-12-29). Reliability holds, 9 of 9, and r = 0.385 allows "about a third".
+- **N5. The headline sentence** (in the abstract and the results).
+  - The §11.4 corrected claim with its three-seed numbers (§12.4). "At τ=0.3's cost" stays seed 0.
+  - After §11.7: §11.4's abstract version says "a bandit that spreads its batch reaches as far". That phrase
+    must not read as the reason; "the capped bandit reaches as far" says the same without it.
+  - Status: exists. 10.4's row: "matches τ=0.1's reach at about a third of its reliability cost".
+- **N6. Results: what explains the cap's reliability, and what does not.**
+  - Must say (Acar's position, §11.7, in this order and not softened):
+    - the result reproduces (once §10's rule is applied: §12.3);
+    - the reliability was built early, not maintained late (curve, §11.6: 12.2 points at step 25, 5.5 at step 100);
+    - two explanations were tested and rejected:
+      - the floor (§11.3);
+      - second-half concentration (§11.6): the gap predates either arm's second half;
+    - τ=0.1 and the window spending their whole second half at op 18-20 is kept as a description of what the arms
+      did, not as a reason for the cost;
+    - the one open candidate is the early prompt allocation (65% vs. 48% of prompts on op 11-14 in steps 0-24),
+      which op 12 does not fit.
+  - Status: exists (§11.6, §11.7).
+- **N7. Figures.**
+  - Figure 4 with the bandits exists.
+  - Optional *to compute* (CPU, all inputs now exist): the three seeds of the cap and τ=0.1 as ranges on it.
+  - Staircase with the bandit panels: exists, caption per C12.
+- **N8. Other findings: informative share for the bandits** (l. 404-407).
+  - Must say: the old and capped bandits have nearly equal shares (29.3 vs. 31.5%) but newly solve 66 vs. 121;
+    what differs is the informative gradient at op 15+ (0.3% vs. 24.2% of all groups).
+  - Status: exists (§9 item 4).
+- **N9. Limitations.**
+  - Must add:
+    - the mechanism: two explanations rejected and the remaining candidate untested (§11.7); the curve is seed 0;
+    - the bandit's rates are untuned;
+    - the uncapped bandit is one seed;
+    - window and range control are one seed.
+  - Status: exists.
+- **N10. Future work: the schedule-replay experiment** (§9 item 6).
+  - Must say: the three variants, about 10.5 GPU-h per variant per seed, the new sampler it needs, and plainly
+    that the mechanism is untested.
+  - **Redesigned 2026-12-29 (§11.8):** three variants that vary the first quarter ((a) and (b) replay τ=0.1's
+    steps 26-99; (c) is the converse):
+    - (a) the cap's first quarter;
+    - (b) the same op 11-14 amount in τ=0.1's one-level form;
+    - (c) τ=0.1's first quarter with the cap's later allocation.
+  - About 11 GPU-h per variant per seed; the old second-half design is mentioned at most as considered.
+  - The text must still say that the open candidate is untested.
+  - Status: exists (§11.8).
+
+### 13.3 Evidence still to produce
+
+| item | what | cost | status |
+|---|---|---|---|
+| E1 | capped seed 2 medium eval (re-run, unchanged) | 0.35 GPU-h used | **done 2026-12-29** (2424300_20): M2 = 70.84%; commit 080da6f |
+| E2 | eval/seeds_cap_vs_tau1.py in full; 12.3 completed | CPU, minutes | **done 2026-12-29** (2424314): rule 2 holds, 9 of 9, r = 0.385 |
+| E3 | the cap's medium curve, read against 11.5 | 1.1 GPU-h, approved (1.19 used) | **done 2026-12-29** (§11.6): built early, g = 12.2 / 9.3 / 7.2 / 5.5 at steps 25 / 50 / 75 / 100 |
+| E4 | informative share of the bandits (definition settled) | CPU | **done 2026-12-29** (§9 item 4, l. 404-407 bullet): old 29.3, uncapped 33.6, capped 31.5% (seeds 1-2: 31.0, 31.5); they fit §5.7 |
+| E5 | Table 2 cap column: medium-normal, hard-normal, op 15 / 16 / 17 | CPU | to compute |
+| E6 | hard pass@1 for the bandit rows of Table 1 | CPU | to compute |
+| E7 | figure prototypes: steps-vs-reach, Figure 2 markers, Figure 3 caption | CPU | **prototyped 2026-12-29** in docs/figures/prototypes/ (13.5); final versions after Acar picks |
+| E8 | bib entries: Freund & Schapire, Herbster & Warmuth, Auer et al. (Florensa not requested) | none | **done 2026-12-29**: `freund1997decision`, `herbster1998tracking`, `auer2002nonstochastic` in the submitted refs.bib (main repo, scorer/fixed-canonical, uncommitted), every field checked against the Crossref record of its DOI; Herbster-Warmuth against Crossref only (with OpenAlex agreeing), and the term "fixed share" was not checked in its full text |
+| E9 | correlation with three-seed means (optional) | CPU | to compute if wanted |
+| E10 | the final report's page limit | none | **done 2026-12-30**: 8 pages, research-paper structure; acknowledgements excluded; references and appendices not stated (§13.0) |
+| E11 | column-width report versions of F1 (s15 with bandits), F2 (s13 with bandits) and the staircase with bandit panels | CPU, sbatch | to compute |
+
+### 13.4 Writing order (2026-12-29; superseded by §13.0)
+
+1. **Methodology and evaluation first:** N1, C5, C6, N2, C7. They are factual, wait on no pending number, and
+   define the terms the results use.
+2. **Results, new material:** N3, N4, N5 (E1 and E2 landed 2026-12-29). Everything else in the results hangs off
+   N4.
+3. **The corrections in the results body:** C4, C9, C10, C15 and C8, with E5 and E6. They depend on N4's wording.
+4. **Mechanism:** N6 (E3 is done).
+5. **Figures and captions:** C11, C12, C13, N7, after Acar picks among the prototypes.
+6. **Related work and other findings:** C3, C14, N8.
+7. **Limitations, future work, what we did:** N9, N10, C16.
+8. **Abstract and introduction last:** C1, C2, N5. They summarise what is settled by then, and C1 is the one
+   sentence the TA will check.
+
+### 13.5 Figure prototypes (2026-12-29, CPU, from existing tables; the report's figures untouched)
+
+All in `docs/figures/prototypes/`, scripts `eval/proto_*.py` (uncommitted).
+- **Steps vs. reach with the bandits** (`steps_vs_reach_bandits.{png,pdf}`; for C4).
+  - The report has no such figure: +0.93 is text only (§5.4); the deck's slide 11 is the visual.
+  - x = prompts at op >= 15 as a share of the run.
+  - The script asserts the correlations before drawing: seven arms +0.93 (p 0.003) and highest level +0.71
+    (p 0.07); ten arms +0.84 (p 0.002) and +0.50 (p 0.14).
+  - Bandit points: old 10.5%, uncapped 37.6%, capped 80.0%.
+- **Figure 2 without hollow/filled markers** (`success_by_level_share.{png,pdf}`; for C11).
+  - Proposal: marker area proportional to the arm's share of prompts on that level, with an open ring where it put
+    none.
+  - For one-level arms this keeps the old trained/never-trained information. For floor arms, the 1% floor shows as
+    a dot and the levels they actually trained show large.
+  - The seven original arms reproduce `s15_points.csv`.
+  - With ten arms the lines crowd at op 16-17, so the final version may add only the capped bandit.
+- **Figure 3's caption** (`fig3_caption.{png,pdf}`; for C12): the submitted Figure 3, the bandit panels below it,
+  and a caption true for every panel (old bandit locks; uncapped does not lock but ends at op 13; capped climbs).
+  It carries no step numbers.

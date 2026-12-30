@@ -1,0 +1,7 @@
+arm,seed,run,op15_share_50_99,end_level,top_in_11_14_25_99,longest_run_ge15,longest_run_steps,class
+cap,0,bandit_exp3_cap_fixedreward_s0,95.06,18.0,0.0,77,23-99,climbed
+cap,1,bandit_exp3_cap_fixedreward_s1,95.07,17.0,0.0,82,18-99,climbed
+cap,2,bandit_exp3_cap_fixedreward_s2,95.08,19.0,0.0,79,21-99,climbed
+tau1,0,threshold_tau1_fixedreward_s0,100.0,19.0,0.0,88,12-99,climbed
+tau1,1,threshold_tau1_fixedreward_s1,100.0,19.0,0.0,88,12-99,climbed
+tau1,2,threshold_tau1_fixedreward_s2,100.0,19.0,0.0,88,12-99,climbed

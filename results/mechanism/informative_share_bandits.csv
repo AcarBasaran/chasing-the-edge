@@ -1,0 +1,8 @@
+arm,run,newly_solved,share,per_step_mean,groups,probe_steps,informative_op2-10_pct_of_all_groups,groups_op2-10_pct,informative_op11-14_pct_of_all_groups,groups_op11-14_pct,informative_op15-17_pct_of_all_groups,groups_op15-17_pct,informative_op18-20_pct_of_all_groups,groups_op18-20_pct
+old bandit (B),bandit_fixedreward_s0,66.0,29.312,29.312,102400,4,1.576,15.915,27.388,73.565,0.334,5.293,0.015,5.227
+uncapped bandit,bandit_exp3_fixedreward_s0,114.0,33.602,33.602,102400,0,0.0,0.0,22.531,62.403,9.259,26.396,1.812,11.2
+capped bandit,bandit_exp3_cap_fixedreward_s0,121.0,31.484,31.484,102400,0,0.0,0.0,7.321,20.03,16.996,49.761,7.167,30.209
+capped bandit s1,bandit_exp3_cap_fixedreward_s1,,30.987,30.987,102400,0,0.0,0.0,5.762,16.224,16.02,46.332,9.206,37.444
+capped bandit s2,bandit_exp3_cap_fixedreward_s2,,31.512,31.512,102400,0,0.0,0.0,6.328,18.021,15.481,45.565,9.702,36.414
+tau=0.1 s1,threshold_tau1_fixedreward_s1,,26.548,26.548,102400,0,0.0,0.0,4.082,12.0,9.925,32.0,12.541,56.0
+tau=0.1 s2,threshold_tau1_fixedreward_s2,,25.815,25.815,102400,0,0.0,0.0,4.084,12.0,9.167,30.0,12.564,58.0

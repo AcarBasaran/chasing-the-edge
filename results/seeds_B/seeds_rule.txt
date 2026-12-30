@@ -1,0 +1,37 @@
+Seeds: capped bandit vs tau=0.1, fixed grader, three seeds each (docs/bandit_v2.md section 10)
+
+CAP BEHAVIOUR: all 3 seeds 'climbed'  (section 5.1 classes; seed 0: op15+ 95.1%, end op 18; seed 1: op15+ 95.1%, end op 17; seed 2: op15+ 95.1%, end op 19)
+
+ arm  seed   R     M    C  op18_20  normal_newly  easy_p1  med_op11  med_op12  med_op13  med_op14
+ cap     0 121 71.18 2.83       48            73    95.65     86.49     79.94     57.11     61.18
+ cap     1 117 70.90 3.11       42            72    95.40     86.52     79.04     57.97     60.09
+ cap     2 115 70.84 3.17       43            71    95.19     86.47     78.94     56.24     61.73
+tau1     0 115 65.67 8.34       44            70    94.22     82.39     75.73     50.82     53.74
+tau1     1 120 66.90 7.11       45            73    94.53     83.86     76.18     51.61     55.95
+tau1     2 118 65.80 8.21       45            72    94.07     82.47     75.25     51.03     54.46
+
+cap   R 121/117/115 mean 117.67 (sd 3.06) | M 71.18/70.90/70.84 mean 70.98 (sd 0.18) | C 2.83/3.11/3.17 mean 3.03
+tau1  R 115/120/118 mean 117.67 (sd 2.52) | M 65.67/66.90/65.80 mean 66.13 (sd 0.67) | C 8.34/7.11/8.21 mean 7.88
+
+Rule 1 (10.2): d = +0.00 -> |d| <= 8: matches (no difference)
+Rule 2 (10.3): cap M > tau1 M in 9 of 9 pairs -> holds
+  ranges: M cap 70.84-71.18, tau1 65.67-66.90; C cap 2.83-3.17, tau1 7.11-8.34
+  r = mean C(cap) / mean C(tau1) = 3.033 / 7.884 = 0.385 -> quoted 0.4; 'about a third' allowed (0.29 <= r < 0.42)
+  (1/C(6,3) = 0.05: the one-sided chance of 9/9 if the arms do not differ)
+Row of 10.4: reach matches, reliability holds
+
+Behaviour (section 5.1 rule):
+ arm  seed                            run  op15_share_50_99  end_level  top_in_11_14_25_99  longest_run_ge15 longest_run_steps   class
+ cap     0 bandit_exp3_cap_fixedreward_s0              95.1       18.0                 0.0                77             23-99 climbed
+ cap     1 bandit_exp3_cap_fixedreward_s1              95.1       17.0                 0.0                82             18-99 climbed
+ cap     2 bandit_exp3_cap_fixedreward_s2              95.1       19.0                 0.0                79             21-99 climbed
+tau1     0  threshold_tau1_fixedreward_s0             100.0       19.0                 0.0                88             12-99 climbed
+tau1     1  threshold_tau1_fixedreward_s1             100.0       19.0                 0.0                88             12-99 climbed
+tau1     2  threshold_tau1_fixedreward_s2             100.0       19.0                 0.0                88             12-99 climbed
+
+Overlap of hard newly-solved sets (Jaccard), mean by kind:
+              mean    min    max  count
+kind                                   
+between      0.905  0.882  0.927      9
+within cap   0.919  0.903  0.933      3
+within tau1  0.919  0.894  0.951      3
