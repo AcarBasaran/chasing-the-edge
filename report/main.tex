@@ -54,7 +54,7 @@
 new reasoning ability only when it trains at its \emph{edge of competence}, and they fix that edge at one
 difficulty band for the whole run. The edge moves as the model learns. We extend their method by replacing the
 fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
-identical. Reproducing the paper, we found that its grader rejects almost every correct answer to equation-style
+identical. The paper's grader rejects almost every correct answer to equation-style
 problems, about half of every test set; we fixed it and ran every arm both ways.
 \textbf{An adaptive sampler finds the right range of difficulty without being told. Once you know the range,
 sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb gets
@@ -79,7 +79,7 @@ But the edge moves: a band that is informative at step 0 becomes easy, and level
 authors suggest re-checking which tasks sit at the edge, ``a natural, self-paced curriculum'', but do not test it;
 our proposal set out to. \textbf{Our question is whether a sampler that moves the training difficulty up as the model learns creates more
 new ability than the fixed band, or only more reliability on what the model can already do, and what that
-costs.} Reproducing the paper, we found that its grader hides about half of the model's correct answers. Where
+costs.} The paper's grader hides about half of the model's correct answers (\S\ref{sec:method}). Where
 the edge sits depends on the grader, so we answer the question under both.
 
 \paragraph{Why it interests us.} Whether RL teaches a model anything new, or only sharpens what it can already
@@ -190,7 +190,12 @@ an ``='' as a variable. Equation-style (``forward-reverse'') solutions end with 
 step, so letters inside its words become fake dependencies. A fully correct solution therefore fails whenever its
 variable letters differ from the reference's: consistently renamed correct solutions still score 100\% on normal
 problems, but 50\% on equation problems at op 8 and 2\% at op 17. The same parser computes the training reward and
-the evaluation. Our fix counts only standalone single letters as variables. We report two columns (not to be confused with Methods A and B) and never mix
+the evaluation. Our fix counts only standalone single letters as variables. The authors have not acknowledged or
+fixed the bug: the scorer in their repository is unchanged since release, arXiv has only v1, and the ICML
+camera-ready reports v1's numbers unchanged, so no corrected scores exist to compare against; the only public
+report we found is an unmerged third-party pull request \citep{saha2026pr6}. It is an earlier, independent report
+of the same bug; its fix differs from ours (it deletes the solution's closing sentence before parsing, where we
+fix the parser), and its metrics, on the paper's context-setting checkpoints, are not comparable to ours. We report two columns (not to be confused with Methods A and B) and never mix
 them: \textbf{column A}, the reproduction, uses the paper's reward and grader; \textbf{column B}, the main result,
 uses the fixed parser in both. Each column is scored against its own grading of the base model. Two slices are
 grader-independent and compare across columns directly: \textbf{normal problems}, where the two graders agree on
