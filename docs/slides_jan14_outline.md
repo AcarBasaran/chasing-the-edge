@@ -2,7 +2,8 @@
 
 **Built 2026-12-31:** `report/talk_jan14/` (`talk_jan14.pptx`, one PNG per slide; `sbatch --wait
 report/talk_jan14/build.sbatch`). Changes from this outline, per Acar: the title slide carries the capped bandit's
-headline; the grader line left the setup slide and became the last slide (13, after the takeaway); the band's
+headline; the grader line left the setup slide and became its own slide, 12 ("grader last" = last in emphasis;
+the talk ends on the takeaway, 13, per Acar 2026-12-31); the band's
 op-13 success is 0.66 (traced to `results/deck/s07_edge_above_band.pdf`), not 0.67.
 
 **Format** (course rubric, `presentation-rubric.pdf` on the project page, read 2026-12-30): "~10 minutes long + 2

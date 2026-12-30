@@ -1,5 +1,6 @@
 # Final presentation, 12-14 January 2027 (~10 minutes + 2 for questions). Built from docs/slides_jan14_outline.md
-# with Acar's rules of 2026-12-31: capped bandit first, grader last, no discovery claim, reach is a tie ("matches").
+# with Acar's rules of 2026-12-31: capped bandit first, grader last in emphasis (slide 12; the talk ends on the
+# takeaway, slide 13), no discovery claim, reach is a tie ("matches").
 # Every number on a slide is in report/main.tex (or report/PROVENANCE.md); each slide's seed basis is in its notes.
 # Figures: the four existing ones only (results/deck/s08, s02, s09, s13), no new plots.
 #
@@ -332,7 +333,7 @@ add(s, section="Method", notes=(
     "a rule we committed before the runs: reach matches within 8 problems; the reliability advantage holds only if "
     "all 9 seed pairs agree; and 'about a third' only inside a fixed window. For one-seed gaps, 8 problems or fewer "
     "is no difference.\n"
-    "If asked: every result uses a corrected version of the paper's grader, explained on the last slide.\n"
+    "If asked: every result uses a corrected version of the paper's grader, explained on slide 12.\n"
     "Numbers: 74.0% is the band's seed 0; the rest are rules and test-set sizes (no seed)."))
 
 # ==== 8. Headline (the capped bandit, first result) ==================================================================
@@ -462,28 +463,7 @@ add(s, section="Wrap-up", notes=(
     "GPU-hours per variant per seed; designed, not run.\n"
     "Numbers: none tied to a run."))
 
-# ==== 12. Takeaway ===================================================================================================
-s = [R(0, 0, W, H, DARK)]
-s += [T(0.8, 0.9, 11.7, 0.45, "Takeaway", 20, bold=True, color=LAV),
-      T(0.8, 1.5, 11.7, 0.8, "The edge moves, and a sampler can follow it.", 32, bold=True, color=WHITE),
-      T(0.8, 2.55, 11.7, 1.0, "A capped learning-progress bandit matches τ = 0.1's reach at about\n"
-                              "a third of its reliability cost, over three seeds.", 24, color=WHITE)]
-for i, (big, lab) in enumerate([("117.7 vs 117.7", "reach, newly solved"),
-                                ("3.0 vs 7.9", "reliability cost, points"),
-                                ("9 of 9", "seed pairs in its favour")]):
-    x = 0.8 + i * (3.78 + 0.2)
-    s += [R(x, 3.95, 3.78, 1.45, DARK_CARD, radius=0.12),
-          T(x + 0.3, 4.08, 3.3, 0.6, big, 28, bold=True, color=WHITE),
-          T(x + 0.3, 4.75, 3.3, 0.5, lab, 15, color=LAV)]
-s += [T(0.8, 5.85, 11.7, 0.9, "Why it keeps reliability is open: built early, two explanations rejected,\n"
-                              "and a replay experiment designed to test the third.", 20, color=LAV)]
-add(s, section="Wrap-up", dark=True, notes=(
-    "[0:15] The edge moves, and a sampler can follow it. The capped bandit finds the hard levels by itself, matches "
-    "tau = 0.1's reach and pays about a third of its reliability cost, over three seeds. Why it pays less is open; "
-    "the replay would test it.\n"
-    "Numbers: three-seed (slide 8)."))
-
-# ==== 13. The grader (last) ==========================================================================================
+# ==== 12. The grader (last in emphasis; the talk ends on the takeaway) ==================================================
 s = [TITLE("A note on the grader")]
 boxes = [("The paper's criterion (App. D)", "each step's parents must equal the reference's,\n"
                                             "read “from the variables it uses”", CARD, INK),
@@ -520,6 +500,27 @@ add(s, section="Wrap-up", notes=(
     "trained with the fix differ from theirs. An earlier, independent report of this is the unmerged upstream pull "
     "request #6; its fix differs and its numbers are not comparable. Never say we found it first.\n"
     "Numbers: none tied to a run (code and configs at commit ab728f0)."))
+
+# ==== 13. Takeaway (the talk ends here) =============================================================================
+s = [R(0, 0, W, H, DARK)]
+s += [T(0.8, 0.9, 11.7, 0.45, "Takeaway", 20, bold=True, color=LAV),
+      T(0.8, 1.5, 11.7, 0.8, "The edge moves, and a sampler can follow it.", 32, bold=True, color=WHITE),
+      T(0.8, 2.55, 11.7, 1.0, "A capped learning-progress bandit matches τ = 0.1's reach at about\n"
+                              "a third of its reliability cost, over three seeds.", 24, color=WHITE)]
+for i, (big, lab) in enumerate([("117.7 vs 117.7", "reach, newly solved"),
+                                ("3.0 vs 7.9", "reliability cost, points"),
+                                ("9 of 9", "seed pairs in its favour")]):
+    x = 0.8 + i * (3.78 + 0.2)
+    s += [R(x, 3.95, 3.78, 1.45, DARK_CARD, radius=0.12),
+          T(x + 0.3, 4.08, 3.3, 0.6, big, 28, bold=True, color=WHITE),
+          T(x + 0.3, 4.75, 3.3, 0.5, lab, 15, color=LAV)]
+s += [T(0.8, 5.85, 11.7, 0.9, "Why it keeps reliability is open: built early, two explanations rejected,\n"
+                              "and a replay experiment designed to test the third.", 20, color=LAV)]
+add(s, section="Wrap-up", dark=True, notes=(
+    "[0:15] The edge moves, and a sampler can follow it. The capped bandit finds the hard levels by itself, matches "
+    "tau = 0.1's reach and pays about a third of its reliability cost, over three seeds. Why it pays less is open; "
+    "the replay would test it.\n"
+    "Numbers: three-seed (slide 8)."))
 
 # ==== Backup =========================================================================================================
 s = [R(0, 0, W, H, DARK), T(0.8, 2.9, 11.7, 1.0, "Backup", 54, bold=True, color=WHITE),
