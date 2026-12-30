@@ -323,7 +323,7 @@ Outcomes (column B, step 100):
 | τ=0.1 | 115 | 44 | 70 | -8.3 | 94.2 |
 | range control | 113 | 44 | 69 | -0.9 | 96.5 |
 | **bandit-exp3** | **114** | 39 | 70 | **-0.4** | 96.2 |
-| **bandit-exp3-cap** | **121** | 48 | 73 | **-2.8** | 95.7 |
+| **bandit-exp3-cap** | **121** | 48 | 73 | **-2.8** | 95.6 |
 | **old bandit (B)** | **66** | 10 | 40 | -0.4 | 96.4 |
 
 Hard newly solved at steps 25 / 50 / 75 / 100:
@@ -1211,7 +1211,7 @@ M2 exists:
   - Its "at τ=0.3's medium cost" stays a seed-0 comparison, because τ=0.3 is one seed. The cap's three-seed
     mean cost is 3.03, against τ=0.3's seed-0 2.57.
 - **Normal newly:** capped bandit 73 / 72 / 71, τ=0.1 70 / 73 / 72.
-- **Easy pass@1:** capped bandit 95.2-95.7, τ=0.1 94.1-94.5. Every capped seed is above every τ=0.1 seed, by
+- **Easy pass@1:** capped bandit 95.2-95.6, τ=0.1 94.1-94.5. Every capped seed is above every τ=0.1 seed, by
   0.7-1.6 points.
 - **Medium by level.** At every medium level, every capped seed is above every τ=0.1 seed. The smallest margins
   are 2.6 / 2.8 / 4.6 / 4.1 points at op 11 / 12 / 13 / 14.

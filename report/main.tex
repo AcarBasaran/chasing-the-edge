@@ -315,9 +315,10 @@ the mean and the range. ``Ends at'': the end level (\S\ref{sec:setup}).}
 \includegraphics[width=\columnwidth]{s15_success_by_level_bandits_column.pdf}
 \caption{Success by difficulty at the end of training: pass@128 on normal test problems, seed 0. Hollow markers: the
 arm trained on that level; filled: it never did. The capped bandit (thick line) has no markers: its 1\% floor trains
-every level from step 0. The other two bandits are left out for legibility (Table~\ref{tab:main}). \gap{The submitted caption explained the dip at op 16 by its test problems (``6 of its 20 problems involve numbers
-above 100 \dots\ against 3 of 18 at op 17''); no file in the repo computes that count, so it is left out until
-traced.}}
+every level from step 0. The old and uncapped bandits are in Appendix~\ref{app:bandits} (Figure~\ref{fig:bylevelall}).
+The dip at op 16 comes from its test problems: 6 of its 20 normal problems pass through a value above 100 in their gold solution, and
+no arm of Table~\ref{tab:main} solves 5 of them, against 3 of 18 at op 17; without such problems the ten arms average
+83.6\% at op 16 and 84.0\% at op 17.}
 \label{fig:bylevel}
 \end{figure}
 
@@ -358,7 +359,7 @@ quartiles over the last 10 steps. The old bandit samples uniformly over op 2--20
 \end{figure}
 
 Under the corrected grader, half the paper's band is past the edge by the end of training: over its last 10 steps
-its training success at op 11--14 is 0.86 / 0.79 / 0.67 / 0.57, and op 11--12 give no gradient in 76--78\% of their
+its training success at op 11--14 is 0.86 / 0.79 / 0.66 / 0.57, and op 11--12 give no gradient in 76--78\% of their
 groups.
 Figure~\ref{fig:staircase} shows where each sampler went. \textbf{Reach rises with depth, steeply up to op 16 and
 barely beyond}: the highest level trained by the band, \taufive, \tauthree, \tauone\ and the window is 14, 15, 16, 19
@@ -409,7 +410,8 @@ hard, normal             & $+22.3$ & $\mathbf{+13.5}$ & $+14.7$ & $+22.4$ \\
 \quad at op 17           & $+45.1$ & $+32.7$ & $+38.9$ & $+47.1$ \\
 \bottomrule
 \end{tabular}
-\caption{Reliability against the fixed band, in points of pass@1, seed 0. Easy pass@1: $-1.1$, $-2.4$, $-2.6$,
+\caption{Reliability against the fixed band, in points of pass@1. Every column is seed 0, including the capped
+bandit and \tauone, whose three-seed results are in Table~\ref{tab:main}. Easy pass@1: $-1.1$, $-2.4$, $-2.6$,
 $-1.0$. Each pass@1 is rounded to three decimals before the difference is taken. $^\dagger$Training steps on op 11--14 / 15--17 / 18--20; for the capped bandit, its prompts there as a
 share of the run, $\times100$.}
 \label{tab:depthcost}
@@ -526,14 +528,18 @@ the open question we leave: its advantage is built in the first quarter of train
 tests the remaining candidate is designed.
 
 \section*{Acknowledgements and contributions}
-\acar{Draft from the commit history; Acar and Turan to confirm or correct. Commits do not record work outside the
-repository (writing in Overleaf, presentations, meetings).} T.~B.~Yakarer implemented the look-ahead window sampler
+\acar{Placeholder: Acar and Turan write this paragraph. The draft below comes from the commit history only, so it
+misses all work outside the repository: the report writing happened in Overleaf, and the mid-demo deck and the
+meetings are not in any commit.} T.~B.~Yakarer implemented the look-ahead window sampler
 and its tests, the grader fix (the corrected parser, the fixed reward, the renamed-solution check and its tests),
 a generator for the report's result tables, and tests of the headline numbers and per-problem tables. E.~A.~Ba\c{s}aran built the
 remaining samplers and the mock harness, the verl integration and the training pipeline, the evaluation harness and
 the base-model record, ran and analysed the training runs (including the rebuilt bandits and the seeds), and made the
-commits to the report sources. \acar{AI-assistant disclosure, per course policy: on 2026-12-30, 89 of Acar's 91 non-merge commits carried a Claude
-Code co-author line (the count grows with every commit); Turan's 4 carry none. Decide how to state it.} We thank \acar{instructor / TA names, if wanted}. Our
+commits to the report sources. \acar{[draft, to confirm]} We wrote most of our code and analysis scripts, and drafted this report, with an AI
+coding assistant (Claude Code, by Anthropic), as our commit history records; we take full responsibility for the
+content. We thank our instructor, \acar{Aykut Erdem}, and our teaching
+\acar{assistant(s), Hakan Capuk and Umut Melanlioglu (names as spelled on the course page; confirm which and the
+spelling)}, for their feedback. Our
 code: \url{https://github.com/AcarBasaran/chasing-the-edge}.
 
 \bibliography{refs}
@@ -586,7 +592,7 @@ reward gives credit to 2 and the fixed reward to 194.
 
 \paragraph{The bug hurt the grading more than the learning.} Graded with the paper's parser, a model trained with the
 paper's reward gets almost no credit on equation problems: on the hard-set answers of \tauone\ trained that way (seed
-0), 0.8\% of equation answers pass, while 47\% have the right final answer (the fixed parser passes 19.9\%). Retrained
+0), 0.7\% of equation answers pass, while 47\% have the right final answer (the fixed parser passes 19.8\%). Retrained
 with the fixed reward, the fixed band's learning barely changed: on normal problems it newly solves 35 hard problems
 against 36, equation final-answer accuracy, which no parser touches, moved only from 0.417 to 0.439, and on normal
 problems the two fixed bands end equally reliable (medium pass@1 0.806 vs.\ 0.813). The grading moved: hard newly
@@ -652,5 +658,18 @@ sampler, that \taufive\ learns nothing new, that levels top out near $p=0.5$, th
 band, and that the climb adds 18\% of the gain. With the fixed grader the top arms are too close to order, \taufive\
 newly solves 88, op 11 reaches a training success of 0.86, \tauthree\ newly solves 109 against the band's 59, and the
 climb adds 4\% by step 100. \tauone's lead over the band on normal problems survived.
+
+\section{Success by difficulty for all three bandits}
+\label{app:bandits}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{s15_success_by_level_bandits_all_column.pdf}
+\caption{Figure~\ref{fig:bylevel} with the old (dotted) and uncapped (dashed) bandits added, seed 0. The old bandit,
+which locked on op 13--14, stays within 12 points of the fixed band at op 16--20 (40.0, 44.4, 29.4, 6.7 and 0\%). The
+uncapped bandit's line runs inside the group of arms that climbed: within 6 points of the capped bandit at op 15--18,
+13 points below it at op 19 and 6 below at op 20.}
+\label{fig:bylevelall}
+\end{figure}
 
 \end{document}
