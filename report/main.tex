@@ -1,12 +1,12 @@
-% COMP550 progress report. Course template: comp550.sty / comp550.bst (ICML 2021 based), from report_template.zip on
-% the course project page. Limit: 6 pages, not including the bibliography. Due Dec 12, 2026 (11:59pm).
-% Build: sbatch --wait report/build.sbatch   (pdflatex + bibtex on a compute node; never on the login node)
-% Numbers: docs/results_fixed_reward.md (column B, main) and docs/results_seeds.md (column A). Longer prose:
-% docs/progress_report.md.
-%
-% FIGURE SLOTS. Every \includegraphics below is a slot for one PNG from results/deck/, named in the {} braces.
-% Upload that PNG under the same name to figures/ (or to the project root on Overleaf). A local build finds the
-% repo copies through \graphicspath, so the file compiles either way.
+% COMP550 final report. Course template: comp550.sty / comp550.bst (ICML 2021 based), from report_template.zip on the
+% course project page. Limit: 8 pages (acknowledgements excluded). We assume references and appendices do not count
+% (Acar, 2026-12-30: being asked of the instructor); the appendices are separable: delete from the APPENDICES marker
+% line to the end (keeping the last line).
+% Due Jan 17, 2027 (11:59pm), PDF.
+% Build: sbatch --wait report/build_final.sbatch   (writes report/final_report.pdf; report/main.pdf is the submitted
+% progress report and is never overwritten).
+% Every number: report/PROVENANCE.md maps it to the repo file it comes from. Plan: docs/bandit_v2.md section 13.
+% Markers: \gap{...} = a number not yet computed or traced (red); \acar{...} = only Acar/Turan can answer (blue).
 \documentclass{article}
 
 \usepackage{microtype}
@@ -24,9 +24,10 @@
 \newcommand{\tauone}{$\tau{=}0.1$}
 \newcommand{\tauthree}{$\tau{=}0.3$}
 \newcommand{\taufive}{$\tau{=}0.5$}
+\newcommand{\gap}[1]{\textcolor{red}{\textbf{[GAP: #1]}}}
+\newcommand{\acar}[1]{\textcolor{blue}{\textbf{[ACAR: #1]}}}
 
-% Title and author block as in the submitted proposal (same title, author order, equal contribution).
-\icmltitlerunning{Progress Report}
+\icmltitlerunning{Chasing the Edge: Adaptive Difficulty for RL on Reasoning Language Models}
 
 \begin{document}
 
@@ -52,54 +53,54 @@
 \begin{abstract}
 \citet{zhang2025interplay} show that reinforcement learning (RL) with GRPO gives a small language model genuinely
 new reasoning ability only when it trains at its \emph{edge of competence}, and they fix that edge at one
-difficulty band for the whole run. The edge moves as the model learns. We extend their method by replacing the
-fixed band with samplers that choose the difficulty of every batch, keeping model, data, reward and compute
-identical. The paper's grader rejects almost every correct answer to equation-style
-problems, about half of every test set; we fixed it and ran every arm both ways.
-\textbf{An adaptive sampler finds the right range of difficulty without being told. Once you know the range,
-sampling it uniformly from step 0 does as well by the end of training and keeps reliability, but the climb gets
-there much sooner.} With the fixed grader, a threshold sampler newly solves 115 of 204 hard problems the base
-model never solved, against 59 for the paper's band. A control that samples the same levels, chosen in hindsight,
-uniformly from step 0 reaches 113 by step 100, but has 47 at step 25 against the climb's 73 ($p<0.001$). Climbing
-deeper costs reliability, and the bug overturned five conclusions of our earlier draft.
+difficulty band for the whole run. The edge moves as the model learns. We replace the fixed band with samplers that
+choose the difficulty of every batch, keeping model, data, reward and compute identical. \textbf{Our main result is
+a learning-progress bandit with a success cap}: a Hedge bandit over difficulty levels that stops rewarding a level
+once its training success reaches 30\%. In all three seeds it climbs past the paper's band to op 17--19 by
+itself. It newly solves as many of 204 hard problems the base model never solved as the deepest-climbing threshold
+sampler (117.7 vs.\ 117.7 over three seeds, against 59 for the paper's band), and it keeps more reliability: its medium-set
+pass@1 is higher in all 9 seed pairs, at about a third of the threshold sampler's cost relative to the band (3.0
+vs.\ 7.9 points). Reaching the hardest levels therefore need not cost reliability. The advantage is already in place
+after a quarter of training; we rule out two explanations for it and design, but do not run, a test of the third.
+Across ten samplers, new ability tracks how much training lands on hard levels, not how much of the gradient is
+informative. All results use a corrected version of the paper's grader.
 \end{abstract}
 
-\section{Problem}
-\label{sec:problem}
+\section{Introduction}
+\label{sec:intro}
 
-GRPO \citep{shao2024deepseekmath} learns only from groups of answers that disagree: if all answers to a problem
-are right, or all are wrong, the problem contributes exactly no gradient (\S\ref{sec:method}). What a model can
-learn from therefore depends on where it is \emph{now}. \citet{zhang2025interplay} train a 100M-parameter decoder
-from scratch on synthetic arithmetic problems whose difficulty is the number of operations (op 2--20), then
-fine-tune it with GRPO under a strict process-verified reward: every reasoning step and the final answer must be
-correct. Their central finding is that RL produces new ability only when training sits at the model's edge, and
-they train on one band, op 11--14, chosen once.
+GRPO \citep{shao2024deepseekmath} learns only from groups of answers that disagree: if all answers to a problem are
+right, or all are wrong, the problem contributes exactly no gradient (\S\ref{sec:method}). What a model can learn
+from therefore depends on where it is \emph{now}. \citet{zhang2025interplay} train a 100M-parameter decoder from
+scratch on synthetic arithmetic problems whose difficulty is the number of operations (op 2--20), then fine-tune it
+with GRPO under a strict process-verified reward: every reasoning step and the final answer must be correct. Their
+central finding is that RL produces new ability only when training sits at the model's edge of competence, and they
+train on one band, op 11--14, chosen once. But the edge moves: a band that is informative at step 0 becomes easy,
+and levels above it become learnable. The authors suggest re-checking which tasks sit at the edge, ``a natural,
+self-paced curriculum'', but do not test it.
 
-But the edge moves: a band that is informative at step 0 becomes easy, and levels above it become learnable. The
-authors suggest re-checking which tasks sit at the edge, ``a natural, self-paced curriculum'', but do not test it;
-our proposal set out to. \textbf{Our question is whether a sampler that moves the training difficulty up as the model learns creates more
-new ability than the fixed band, or only more reliability on what the model can already do, and what that
-costs.} The paper's grader hides about half of the model's correct answers (\S\ref{sec:method}). Where
-the edge sits depends on the grader, so we answer the question under both.
+\textbf{We ask whether a sampler that moves the training difficulty as the model learns creates more new ability
+than the fixed band, or only more reliability on what the model can already do, and what that costs.} Whether RL
+teaches a model anything new, or only sharpens what it can already do, is an open question
+\citep{yue2025doesrl,zhang2025interplay}, and the paper's positive answer rests on a band chosen with measurements a
+practitioner would not have. A sampler that finds the edge on its own would make the recipe usable without them.
 
-\paragraph{Why it interests us.} Whether RL teaches a model anything new, or only sharpens what it can already
-do, is an open question \citep{yue2025doesrl,zhang2025interplay}. The paper's positive answer rests on a band
-chosen once, before training. If the edge moves, a fixed band spends much of a run on levels
-that have stopped teaching, and without the paper's measurements a practitioner would not know where to put it. A
-sampler that finds the edge on its own would make the recipe usable without that knowledge, and comparing it with
-the band separates two things the paper's design cannot: whether \emph{which} levels a model trains on matters, or
-also \emph{when}.
-
-% ===== FIGURE SLOT 1 (overview of the approach): results/deck/s08_what_we_built.png =====
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.94\textwidth]{s08_what_we_built.png}
-\caption{Overview. The sampler (left) is the only component we change: it reads the rewards of the batch just
-trained, estimates a success rate per level and chooses the levels of the next batch. verl's GRPO step (right),
-the model and the budget are identical in every arm, including the paper's fixed band, which runs through the same
-hook. The grader inside the reward is the paper's in column A and the fixed one in column B (\S\ref{sec:method}).}
-\label{fig:overview}
-\end{figure*}
+We compare ten ways of choosing the difficulty of each batch at an identical budget: the paper's band, uniform
+sampling, threshold samplers that move one level at a time, a look-ahead window, and three learning-progress bandits
+(\S\ref{sec:method}). The readings of the bandit runs and the seed comparison were committed before the runs
+(\S\ref{sec:setup}). Our contributions:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item \textbf{A capped learning-progress bandit that finds the edge by itself} and, over three seeds, matches the
+deepest threshold sampler's reach at about a third of its reliability cost (\S\ref{sec:headline}).
+\item \textbf{Reach tracks how much training lands on hard levels} (rank correlation $+0.84$ over ten samplers), not
+the share of informative gradient; climbing gets there sooner than sampling the right range uniformly
+(\S\ref{sec:where}).
+\item \textbf{Depth alone does not cost reliability} (\S\ref{sec:reliability}). The capped bandit's advantage is
+built in the first quarter of training; we reject two explanations and design a test of the third
+(\S\ref{sec:mechanism}).
+\item \textbf{A corrected account of the bandit in our proposal}: it locked onto two levels for mechanical reasons,
+not because of the self-reward loop our progress report blamed (\S\ref{sec:other}).
+\end{itemize}
 
 \section{Related Work}
 \label{sec:related}
@@ -107,19 +108,21 @@ hook. The grader inside the reward is the paper's in column A and the fixed one 
 \paragraph{Curricula and learning progress.} Ordering training data from easy to hard is old
 \citep{bengio2009curriculum}; self-paced learning lets the learner choose examples by its current loss
 \citep{kumar2010selfpaced}. Automatic curricula treat the choice of task as a bandit whose reward is
-\emph{learning progress}, the change in performance on a task \citep{graves2017automated,matiisen2019teacher}
-\citep[survey:][]{portelas2020survey}; Self-Evolving Curriculum runs such a bandit over problem categories during RL
-on LLMs \citep{chen2025sec}. Our bandit is a direct instance of this family, and our results identify a failure
-mode specific to it under GRPO (\S\ref{sec:other}).
+\emph{learning progress}, the change in performance on a task: \citet{graves2017automated} use Exp3.S
+\citep{auer2002nonstochastic} with rescaled progress rewards, and \citet{matiisen2019teacher} sample tasks by the
+absolute slope of their learning curves \citep[survey:][]{portelas2020survey}. Self-Evolving Curriculum runs a
+bandit over problem categories during RL on LLMs, rewarded by mean absolute advantage \citep{chen2025sec}. Goal GAN
+trains on goals whose success probability lies between 0.1 and 0.9 \citep{florensa2018goalgan}, the nearest relative
+of our cap. Our bandits are direct instances of this family; the one in our proposal failed for mechanical reasons
+that a per-step update removes (\S\ref{sec:other}).
 
 \paragraph{Difficulty and data selection for RL on LLMs.} GRPO-style training of reasoning models
 \citep{shao2024deepseekmath,deepseek2025r1} wastes compute on groups with uniform reward. DAPO \citep{yu2025dapo}
-discards such groups and resamples (\emph{dynamic sampling}); online difficulty filtering keeps problems of
-intermediate accuracy \citep{bae2025online,sun2025dots}; adaptive curricula adjust target difficulty from the
-reward signal \citep{shi2025adarft}. These methods mostly aim at faster or more stable training, favouring
-intermediate success rates, not at problems the model could not solve before. We compare
-target success rates at equal compute and find that the share of informative gradient does not predict new
-ability; how much training lands on hard levels does (\S\ref{sec:depth}).
+discards such groups and resamples; online difficulty filtering keeps problems of intermediate accuracy
+\citep{bae2025online,sun2025dots}; adaptive curricula adjust target difficulty from the reward signal
+\citep{shi2025adarft}. These methods mostly aim at faster or more stable training and favour intermediate success
+rates, not problems the model could not solve before. At equal compute we find that the share of informative
+gradient does not predict new ability; how much training lands on hard levels does (\S\ref{sec:where}).
 
 \paragraph{Does RL create new ability?} \citet{yue2025doesrl} argue from pass@$k$ that RL mostly sharpens what the
 base model can already do. \citet{zhang2025interplay} show, in a controlled synthetic setting, that it can create
@@ -130,19 +133,17 @@ rounds of rising difficulty, each with a short SFT step on teacher-written solut
 pretraining data and move the difficulty within one run. \citet{huang2026implicit} argue that RL progresses
 smoothly only when the difficulty spectrum has no abrupt jumps.
 
-\section{Methodology}
+\section{Approach}
 \label{sec:method}
 
 We extend the method of \citet{zhang2025interplay} rather than devising a new training algorithm: the pretrained
 checkpoint (the 0.2/0.3/0.5 easy/medium/hard mixture of its main experiment), data generator, reward and GRPO
-hyper-parameters are theirs, and we replace only the rule that chooses the difficulty of each batch
-(Figure~\ref{fig:overview}).
+hyper-parameters are theirs, and we replace only the rule that chooses the difficulty of each batch.
 
-\paragraph{Formulation.} Problems come in levels $L\in\{2,\dots,20\}$, the op count (the number of operations, which our proposal called
-reasoning steps). At step $t$ a sampler
-chooses a distribution $q_t$ over levels, and the batch draws 1,024 problems from a pre-generated pool according
-to $q_t$. GRPO samples $G=6$ answers per problem with rewards $r_i\in\{0,1\}$ and weights each answer by its
-group-normalised advantage
+\paragraph{Formulation.} Problems come in levels $L\in\{2,\dots,20\}$, the op count. At step $t$ a sampler chooses
+a distribution $q_t$ over levels, and the batch draws 1,024 problems from a pre-generated pool according to $q_t$.
+GRPO samples $G=6$ answers per problem with rewards $r_i\in\{0,1\}$ and weights each answer by its group-normalised
+advantage
 \begin{equation}
 A_i=\frac{r_i-\operatorname{mean}(r_{1:G})}{\operatorname{std}(r_{1:G})}.
 \label{eq:adv}
@@ -154,11 +155,11 @@ carries any gradient is
 \label{eq:informative}
 \end{equation}
 below 6\% at $p=0.01$ and above 80\% for $0.3\le p\le0.7$. The paper's fixed band is $q_t=\mathcal
-U\{11,\dots,14\}$ for every $t$. An adaptive sampler sets $q_t$ from the success rates $\hat p_L$ it has observed;
-the question is which schedule $q_{1:T}$ creates the most new ability at a fixed budget.
+U\{11,\dots,14\}$ for every $t$. An adaptive sampler sets $q_t$ from the success rates $\hat p_L$ it has observed in
+the batches it trained on; the question is which schedule $q_{1:T}$ creates the most new ability at a fixed budget.
 
-\paragraph{Samplers.} \textbf{Threshold($\tau$)} (the proposal's Method A) puts the whole batch on one active level $L_t$, starting at op 11,
-and moves it with
+\paragraph{Threshold samplers.} \textbf{Threshold($\tau$)} puts the whole batch on one active level $L_t$, starting
+at op 11, and moves it with
 \begin{equation}
 L_{t+1}=\begin{cases}
 L_t+1 & \text{if } \hat p_{L_t}>\tau+\delta,\\
@@ -167,175 +168,202 @@ L_t & \text{otherwise,}
 \end{cases}
 \label{eq:threshold}
 \end{equation}
-with $\delta=0.1$. A move needs two consecutive measurements on the same side, each pooled over at least 64
-answers. It never moves into a neighbour freshly
-measured on the wrong side, which stops it ping-ponging between adjacent levels. We run $\tau\in\{0.1,0.3,0.5\}$. The \textbf{look-ahead window} puts 25/50/25\% of each batch on
-levels $k{-}1$, $k$, $k{+}1$ around a centre $k$ (starting at 11). Because it always trains $k{+}1$, it measures that
-level every step at no extra cost, and it moves $k$ up after two measurements with $\hat p_{k+1}\ge0.05$: as soon
-as the next level becomes learnable, not when the current one is mastered. The \textbf{bandit} (the proposal's Method B; column A only)
-treats each level as an arm with reward $r_L=\hat p_L(t)-\hat p_L(t-m)$, measured by probing every level every
-$m=25$ steps, value $Q_L\leftarrow(1-\alpha)Q_L+\alpha r_L$ ($\alpha=0.3$) and $\varepsilon$-greedy selection
-($\varepsilon=0.1$) \citep{sutton2018rl}. \textbf{Controls:} the paper's fixed band, uniform over op 2--20 (``do
-harder problems help at all?''), and a \emph{range control}: uniform from step 0 over the levels \tauone\ visited,
-op 11--17 in column A and op 11--19 in column B. Its range is chosen after seeing \tauone's run; it separates the
-range from the climb.
+with $\delta=0.1$; the clamp $\tau/2$ keeps the lower trigger above 0 for $\tau=0.1$. A move needs two consecutive
+measurements on the same side, each pooled over at least 64 answers, and the sampler never moves into a neighbour
+freshly measured on the wrong side, which stops it ping-ponging between adjacent levels. We run
+$\tau\in\{0.1,0.3,0.5\}$. The \textbf{look-ahead window} puts 25/50/25\% of each batch on levels $k{-}1$, $k$,
+$k{+}1$ around a centre $k$ (starting at 11) and moves $k$ up after two measurements with $\hat p_{k+1}\ge0.05$: as
+soon as the next level becomes learnable, not when the current one is mastered.
 
-\paragraph{Setting.} Training runs in verl \citep{sheng2025hybridflow} with vLLM generation
-\citep{kwon2023vllm}, unmodified: our samplers plug into verl's curriculum-sampler hook, which chooses the dataset
-indices of every batch. Every run gets the same budget, 100 steps of 1,024 problems $\times$ 6 answers on one GPU
-(8--10 GPU-hours). Rollouts that an adaptive sampler spends on probing levels count against it.
+\paragraph{Learning-progress bandits.} The \textbf{old bandit} (our proposal's) treats each level 2--20 as an arm
+with reward $\hat p_L(t)-\hat p_L(t-25)$, measured by probing every level every 25 steps, value
+$Q_L\leftarrow0.7\,Q_L+0.3\,r_L$ and $\varepsilon$-greedy selection with $\varepsilon=0.1$ \citep{sutton2018rl}. Its
+probes are ordinary members of the training batch, 0.3\% of its prompts. Because values change only at probe
+steps, it updates three times in 100 steps. We \textbf{rebuilt} it after \citet{graves2017automated} and
+\citet{matiisen2019teacher}. Arms are op 11--20 ($K=10$), and every batch is allocated deterministically by
+\begin{equation}
+q_t(L)=(1-\gamma)\,\frac{e^{w_L}}{\sum_j e^{w_j}}+\frac{\gamma}{K},\qquad \gamma=0.1,
+\label{eq:policy}
+\end{equation}
+so every level gets at least 1\% of every batch and is measured on the batch it is trained on, with no probes. A
+level's raw reward is the absolute least-squares slope of its batch success over the last 5 steps (pooling at least
+64 answers), rescaled to $[-1,1]$ by clipping to the 20th--80th percentile of past rewards
+\citep{graves2017automated}. Each step every arm is updated by $w_L\leftarrow w_L+\eta\tilde r_L$, followed by a
+fixed-share mix of $W_L=e^{w_L}$, $W_L\leftarrow(1-\alpha)W_L+\frac{\alpha}{K-1}\sum_{j\neq L}W_j$. Because the floor
+puts every level in every batch, every arm is observed at every step, so the importance weight of Exp3.S
+\citep{auer2002nonstochastic} is 1 and its update reduces to its full-information form, Hedge with fixed share
+\citep{freund1997decision,herbster1998tracking}. We use the standard Hedge rate $\eta=\sqrt{8\ln K/T}=0.43$ and
+$\alpha=1/T=0.01$ for $T=100$ steps, fixed before any run and never tuned. The \textbf{capped bandit} differs in one
+rule: a level's raw reward is 0 once its pooled success over the window reaches 0.3. We call the other the
+\textbf{uncapped bandit}. The cap was fixed before any bandit run and never tuned; when we set it, our earlier runs
+with the paper's grader had placed the fastest improvement of a level at a success rate of 0.10--0.21.
 
-\paragraph{Two columns.} The paper's parser builds each answer's dependency graph by reading every letter after
-an ``='' as a variable. Equation-style (``forward-reverse'') solutions end with an English sentence inside the last
-step, so letters inside its words become fake dependencies. A fully correct solution therefore fails whenever its
-variable letters differ from the reference's: consistently renamed correct solutions still score 100\% on normal
-problems, but 50\% on equation problems at op 8 and 2\% at op 17. The same parser computes the training reward and
-the evaluation. Our fix counts only standalone single letters as variables. The authors have not acknowledged or
-fixed the bug: the scorer in their repository is unchanged since release, arXiv has only v1, and the ICML
-camera-ready reports v1's numbers unchanged, so no corrected scores exist to compare against; the only public
-report we found is an unmerged third-party pull request \citep{saha2026pr6}. It is an earlier, independent report
-of the same bug; its fix differs from ours (it deletes the solution's closing sentence before parsing, where we
-fix the parser), and its metrics, on the paper's context-setting checkpoints, are not comparable to ours. We report two columns (not to be confused with Methods A and B) and never mix
-them: \textbf{column A}, the reproduction, uses the paper's reward and grader; \textbf{column B}, the main result,
-uses the fixed parser in both. Each column is scored against its own grading of the base model. Two slices are
-grader-independent and compare across columns directly: \textbf{normal problems}, where the two graders agree on
-every answer, and \textbf{final-answer accuracy}, which uses no parser.
+\paragraph{Controls.} The paper's fixed band; uniform over op 2--20 (``do harder problems help at all?''); and a
+\emph{range control}, uniform from step 0 over op 11--19, the levels \tauone\ visited. Its range is chosen after
+seeing \tauone's run; it separates the range from the climb.
 
-\paragraph{Changes since the proposal.} The threshold rule reads $\hat p$ from the rewards of the batch it just
-trained instead of from periodic probes, so it spends no extra rollouts; only the bandit probes. The proposal's
-lower trigger $\tau-\delta$ is 0 for $\tau=0.1$, hence the clamp in Eq.~\ref{eq:threshold}. We added the
-look-ahead window and the range control, and the grading bug made us run every arm twice.
+\paragraph{Setting.} Training runs in verl \citep{sheng2025hybridflow} with vLLM generation \citep{kwon2023vllm},
+unmodified: our samplers plug into verl's curriculum-sampler hook, which chooses the dataset indices of every batch.
+Every run gets the same budget, 100 steps of 1,024 problems $\times$ 6 answers on one A40 GPU (8--10 GPU-hours).
+Anything an adaptive sampler spends on measuring levels comes out of that budget.
 
-\section{Experimental Evaluation}
-\label{sec:eval}
+\subsection{A note on the grader}
+\label{sec:grader}
 
-\paragraph{Dataset.} We use the synthetic dataset released with \citet{zhang2025interplay}, built with the
-GSM-Infinite generator \citep{zhou2025gsminfinite}: arithmetic word problems,
-each a dependency graph of quantities whose op count is its difficulty. Training draws
-from the held-out split the paper's RL runs train on, about 50k problems per level for op 2--20 (946k in all,
-after removing prompts over the 1,024-token limit and collisions with our test sets). The test sets come from its test split and are disjoint from
-the pool: easy (op 2--10, 225 problems), medium (op 11--14, 800) and hard (op 15--20, 204: 105 normal and 99
-equation problems).
+The paper's evaluation criterion requires each step's predicted parents to equal the reference's, with a step's
+dependencies inferred ``from the variables it uses'' \citep[App.~D]{zhang2025interplay}, but the parser in their repository
+(\texttt{utils/solution\_dependency\_graph.py}, l.~374 at commit \texttt{ab728f0}) counts every letter of a step that
+matches a variable name, including letters inside the English sentence that closes each equation-style solution, so
+a correct solution fails whenever its variable names differ from the reference's; we count only standalone single
+letters (validation in Appendix~\ref{app:grader}). The same parser computes the training reward in 49 of the paper's
+59 RL configurations, so models trained with the fix differ from the paper's, not only their grades: every result in
+the body uses the fixed parser for both reward and evaluation, and Appendix~\ref{app:colA} reproduces the paper with
+its own. The authors' repository, arXiv version and camera-ready are unchanged, and the only public report of the
+bug we know of is an earlier, independent, unmerged pull request \citep{saha2026pr6}, whose fix differs from ours (it
+deletes the closing sentence before parsing) and whose metrics are not comparable to ours.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data.} We use the synthetic dataset released with \citet{zhang2025interplay}, built with the GSM-Infinite
+generator \citep{zhou2025gsminfinite}: arithmetic word problems, each a dependency graph of quantities whose op count
+is its difficulty. Training draws from the held-out split the paper's RL runs train on, about 50k problems per level
+for op 2--20 (946k in all, after removing prompts over the 1,024-token limit and collisions with our test sets). The
+test sets come from its test split and are disjoint from the pool: easy (op 2--10, 225 problems), medium (op 11--14,
+800) and hard (op 15--20, 204: 105 normal and 99 equation-style problems). Our pipeline reproduces the paper: the
+base checkpoint matches 31 of its 32 reported base-model numbers within six points, and our fixed-band run with the
+paper's grader matches its released RL checkpoint within one point on every test set (Appendix~\ref{app:colA}).
 
 \paragraph{Metrics.} We draw $n=128$ samples per test problem at $T=0.7$ and score them with the paper's evaluation
-criterion, using the column's parser. With $c$ correct samples, pass@$k$ is the unbiased estimator
-\citep{chen2021codex}
+criterion. With $c$ correct samples, pass@$k$ is the unbiased estimator \citep{chen2021codex}
 \begin{equation}
 \text{pass@}k=1-\binom{n-c}{k}\Big/\binom{n}{k},
 \label{eq:passk}
 \end{equation}
-averaged over problems: pass@1 measures reliability, pass@128 reachability. \textbf{The headline metric is the
-paper's: the number of problems the base model never solved ($c=0$ of 128) that the trained model solves at least
-once.} Under either grader the base model solves none of the 204 hard problems, so on the hard set every solved
-problem is new. \textbf{Reliability costs are always measured against the fixed band of the same column}, never
-across columns.
+averaged over problems: pass@1 measures reliability, pass@128 reachability. \textbf{Reach}, the paper's headline
+metric, is the number of problems the base model never solved ($c=0$ of 128) that the trained model solves at least
+once. The base model solves none of the 204 hard problems, so every hard problem solved is new. \textbf{Reliability
+cost} is the fixed band's medium pass@1 (74.0\%) minus the arm's, in points.
 
-\paragraph{Seeds and statistics.} Column B: the seven arms of Table~\ref{tab:main}, one seed each (seed 0). Column A: 18 runs, one to three seeds per arm. With one seed in column B we compare arms problem by problem within that
-seed (exact sign test on the problems only one arm solves) and use column A's seed spread as the noise yardstick:
-\tauone's three column-A seeds newly solve 94, 94 and 97 hard problems. Tests are not corrected for multiple
-comparisons.
+\paragraph{Pre-registration, seeds and statistics.} The readings of the three bandit runs and the decision rule for
+the seeds were committed to our repository before the first of those jobs started, and the readings below follow
+them. Every arm has seed 0; the capped bandit and \tauone, the headline comparison, have three seeds. The seed rule:
+reach \emph{matches} if the three-seed means differ by at most 8 problems; the reliability advantage \emph{holds} if
+every capped seed has a higher medium pass@1 than every \tauone\ seed (9 of 9 pairs, a 1-in-20 chance if the arms do
+not differ), and its size is the ratio of mean costs, called ``about a third'' only if it lies in $[0.29,0.42)$.
+For one-seed comparisons we use a noise rule fixed from the largest three-seed spread of earlier runs with the
+paper's grader (7 problems): a reach difference of at most 8 is no difference, 9--15 suggestive, above 15 likely
+real. Within a seed we compare arms problem by problem (McNemar's exact test on problems only one arm solves). Tests
+are not corrected for multiple comparisons.
 
-\section{Preliminary Results}
+\section{Results}
 \label{sec:results}
 
-\subsection{Baseline: the paper's fixed band, reproduced}
-
-Our simple baseline is the paper's own method, the fixed band op 11--14, trained in our pipeline. The base
-checkpoint reproduces the paper's base-model numbers (31 of 32 comparisons within six points), and the 1024-token answer limit is not binding (correct solutions stay under 440
-tokens). Our fixed-band run matches the paper's released RL checkpoint within one point on every test set: medium
-pass@1 49.2 vs.\ 49.4, hard pass@128 23.5 vs.\ 23.5, and 48 of 204 hard problems newly solved for both, in both of
-our seeds. The reproduction is faithful, including the paper's grader, bug and all.
-
-\subsection{The grading bug hurt the grading, not the learning}
-\label{sec:bug}
-
-Graded with the paper's parser, a model trained with the paper's reward gets almost no credit on equation problems:
-on the hard-set answers of column A's \tauone\ (seed 0), 0.8\% of equation answers pass, while 47\% have the right
-final answer (the fixed parser passes 19.9\%). The paper's training reward gave credit to 2 of 200 correct equation
-answers; the fixed reward gives credit to 194. \textbf{Retrained with the fixed reward, the fixed band's learning barely
-changed}: on normal problems it changed nothing (36 vs.\ 35 newly solved), and equation final-answer accuracy, which no parser touches, moved only from
-0.417 to 0.439. \textbf{The grading moved}: hard newly solved 48 $\to$ 59, medium pass@1 0.492 $\to$ 0.740, easy
-0.855 $\to$ 0.966, all from equation problems the fixed grader now passes. \textbf{Correctly graded, the paper's
-band sits below the edge}: training success at op 11--14 over the last 10 steps rises from 0.57 / 0.55 / 0.46 /
-0.35 to 0.86 / 0.79 / 0.67 / 0.57, and op 11--12 end the run mostly solved, with 76--78\% of their groups giving no
-gradient.
-
-\subsection{Main results}
-\label{sec:main}
-
-% ===== FIGURE SLOT 2 (success by difficulty): results/deck/s15_success_by_level_column.png =====
-% Column-width redraw of slide 15 (eval/report_s15_success_by_level.py); the slide version is s15_success_by_level.png.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{s15_success_by_level_column.png}
-\caption{Success by difficulty at the end of training: pass@128 on normal test problems, column B, seed 0. Hollow
-markers: the arm trained on that level; filled: it never did. The dip at op 16 comes from the test set,
-not the models: 6 of its 20 problems involve numbers above 100, which the trained models rarely solve, against 3 of
-18 at op 17.}
-\label{fig:bylevel}
-\end{figure}
+\subsection{The capped bandit climbs, reaches as far, and keeps reliability}
+\label{sec:headline}
 
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccccc}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llccccc}
 \toprule
-& & \multicolumn{2}{c}{newly solved} & normal & op 18--20 & hard & medium \\
-\cmidrule(lr){3-4}
-arm & levels trained (A / B) & A & \textbf{B} & newly, A / B & newly, B & pass@1, B & vs.\ band, B \\
+arm & where it trained & reach (of 204) & normal problems & op 18--20 & hard pass@1 & reliability cost \\
 \midrule
-look-ahead window      & $\to$ 19--20 / $\to$ 19--20 & 96       & \textbf{120} & 74 / 74        & 46 & 0.284 & $-8.9$ \\
-threshold \tauone      & 11 $\to$ 17 / 11 $\to$ 19   & 94       & \textbf{115} & 72 / 70        & 44 & 0.278 & $-8.3$ \\
-threshold \tauthree    & 11 $\to$ 14 / 11 $\to$ 16   & 51       & \textbf{109} & 35 / 68        & 32 & 0.321 & $-2.6$ \\
-threshold \taufive     & 11 only / 11 $\to$ 15       & 0        & \textbf{88}  & 0 / 56         & 16 & 0.260 & $-1.9$ \\
-fixed band (paper)     & 11--14                      & 48       & \textbf{59}  & 36 / 35        & 8  & 0.167 & --     \\
-uniform op 2--20       & 2--20                       & 77       & \textbf{101} & 59 / 62        & 33 & 0.271 & $-4.2$ \\
-range control          & 11--17 / 11--19             & 88       & \textbf{113} & 67 / 69        & 44 & 0.314 & $-0.9$ \\
-bandit (column A only) & 12--14                      & 41       & not run      & 29 / --        &    &       &        \\
+fixed band (paper)        & op 11--14 throughout             & 59          & 35   & 8    & 0.167 & --     \\
+uniform                   & op 2--20 throughout              & 101         & 62   & 33   & 0.271 & 4.2    \\
+range control             & op 11--19 throughout (hindsight) & 113         & 69   & 44   & 0.314 & 0.9    \\
+threshold \taufive        & 11 $\to$ 15                      & 88          & 56   & 16   & 0.260 & 1.9    \\
+threshold \tauthree       & 11 $\to$ 16                      & 109         & 68   & 32   & 0.321 & 2.6    \\
+threshold \tauone         & 11 $\to$ 19                      & 115         & 70   & 44   & 0.278 & 8.3    \\
+look-ahead window         & 11 $\to$ 19--20                  & 120         & 74   & 46   & 0.284 & 8.9    \\
+old bandit                & locks on 13--14                  & 66          & 40   & 10   & \gap{E6} & 0.4 \\
+uncapped bandit           & spreads, ends at 13              & 114         & 70   & 39   & \gap{E6} & 0.4 \\
+\textbf{capped bandit}    & climbs, ends at 18               & \textbf{121} & 73  & 48   & \gap{E6} & \textbf{2.8} \\
+\midrule
+threshold \tauone, 3 seeds     & ends at 19 / 19 / 19        & 117.7 (115--120) & 71.7 & 44.7 & \gap{E6} & 7.9 (7.1--8.3) \\
+\textbf{capped bandit, 3 seeds} & ends at 18 / 17 / 19       & \textbf{117.7} (115--121) & 72.0 & 44.3 & \gap{E6} & \textbf{3.0} (2.8--3.2) \\
 \bottomrule
 \end{tabular}
-\caption{Main results, hard set (op 15--20, 204 problems), each column against its own base model. Column B is
-one seed; column-A values are seed 0 (3-seed means: \tauone\ $95.0\pm1.7$, range control $86.3\pm2.1$, uniform
-$78.0\pm1.0$, bandit $40.7\pm3.5$). ``Normal newly'' is the grader-independent count. Last column: medium pass@1
-in points against the fixed band of column B.}
+\caption{Main results, seed 0 unless marked. Reach: hard problems (op 15--20) the base model never solved that the
+arm solves at least once; ``normal problems'' counts the 105 normal hard problems only, ``op 18--20'' the hardest
+levels. Reliability cost: medium pass@1 of the fixed band (74.0\%) minus the arm's, in points. Three-seed rows give
+the mean and the range. ``Ends at'': the median, over the last 10 steps, of the level with the most prompts.}
 \label{tab:main}
 \end{table*}
 
-% ===== FIGURE SLOT 3 (where each sampler went): results/deck/s09_staircase_column.png =====
-% Column-width, decluttered redraw of slide 9 (eval/report_s09_staircase.py); the slide version is s09_staircase.png.
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{s09_staircase_column.png}
-\caption{Level trained at every step, column B, seed 0. The fixed band stays on op 11--14 (shaded); every adaptive
-arm leaves it, and lower $\tau$ climbs higher. The window is drawn at its centre level $k$ (it trains $k{-}1$, $k$,
-$k{+}1$ at 25/50/25\%). Column A's levels are in Table~\ref{tab:main}.}
+\includegraphics[width=\columnwidth]{s15_success_by_level_bandits_column.pdf}
+\caption{Success by difficulty at the end of training: pass@128 on normal test problems, seed 0. Hollow markers: the
+arm trained on that level; filled: it never did. The capped bandit has no markers, because its 1\% floor trains every
+level from step 0. \gap{caption to match the final figure: which bandits are drawn}. The dip at op 16 comes from the
+test set: 6 of its 20 problems involve numbers above 100, which the trained models rarely solve, against 3 of 18 at op
+17.}
+\label{fig:bylevel}
+\end{figure}
+
+\textbf{Stage 1 (one seed each).} Each bandit landed in the branch its pre-registered reading predicted, or next to
+it (Table~\ref{tab:main}). The \emph{capped bandit} climbed: 95.1\% of its prompts over steps 50--99 were at op 15+,
+it ended at op 18, and it newly solves 121, the most of any arm (window 120, \tauone\ 115; within the noise rule).
+The \emph{uncapped bandit} did not lock, but by the rule it drifted back: after 8 steps with its top level at op 15+
+it ended at op 13, though with 45\% of its second half at op 15+ and a reach of 114. The \emph{old bandit} locked on
+op 13 and then 14 under the fixed grader too, with 3.3\% of its prompts at op 15+ and a reach of 66, so the lock-in
+is the design, not the grader. The capped bandit is slower than \tauone\ early (61 vs.\ 73 newly solved at step 25)
+and level with it from step 50 (108 vs.\ 106).
+
+\textbf{Three seeds.} \textbf{All three capped seeds climbed}: each ended at op 17--19 and never had its top level in
+op 11--14 after step 25. Reach matches exactly: 121 / 117 / 115 against \tauone's 115 / 120 / 118, both means
+117.7. \textbf{The reliability advantage holds in all 9 seed pairs}: the capped seeds' medium pass@1 is 70.84--71.18\%,
+\tauone's 65.67--66.90\%, and the mean costs are 3.03 and 7.88 points, a ratio of 0.385, about a third. At the hardest
+levels the arms are level (op 18--20: 44.3 vs.\ 44.7 newly solved). Every capped seed is also above every \tauone\
+seed on easy pass@1 (95.2--95.7 vs.\ 94.1--94.5\%) and at each medium level separately. The two arms solve the same
+problems: the overlap of two runs' solved sets (Jaccard) is 0.905 between arms and 0.919 within an arm, and 103
+problems are solved by all six runs.
+
+\subsection{Where the arms trained, and what predicts reach}
+\label{sec:where}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{s09_staircase_bandits_column.pdf}
+\caption{Level trained at every step, seed 0. \gap{caption to match the final figure: panels and encoding}. The fixed
+band stays on op 11--14 (shaded). The threshold samplers climb one level at a time, higher for lower $\tau$; the old
+bandit locks on op 13--14; the uncapped bandit spreads its batch and ends at op 13; the capped bandit climbs.}
 \label{fig:staircase}
 \end{figure}
 
-Table~\ref{tab:main} gives the hard-set results of every arm and Figure~\ref{fig:staircase} where each sampler
-went. \textbf{On normal problems, which both graders score identically, \tauone\ newly solves 36 more hard
-problems than the fixed band with the paper's grader (72 vs.\ 36) and 35 more with the fixed one (70 vs.\ 35)};
-the look-ahead window's lead is the same too ($+38$ and $+39$). Neither lead depended on the bug. The other arms' results
-did: in column A \tauthree\ and \taufive\ stopped at op 14 and op 11, the first levels whose success rate could not reach their trigger $\tau+\delta$, and did no better than the
-fixed band; with the fixed grader \tauthree\ roughly doubles it (109).
+Correctly graded, the paper's band sits below the edge by the end of training: over its last 10 steps its training
+success at op 11--14 is 0.86 / 0.79 / 0.67 / 0.57, and op 11--12 give no gradient in 76--78\% of their groups.
+Figure~\ref{fig:staircase} shows where each sampler went. \textbf{Reach rises with depth, steeply up to op 16 and
+barely beyond}: the highest level trained by the band, \taufive, \tauthree, \tauone\ and the window is 14, 15, 16, 19
+and 20, and reach goes 59, 88, 109, 115, 120. At op 16--18 every arm that leaves the band solves 53--89\% of normal
+problems at least once, the band 24--40\% (Figure~\ref{fig:bylevel}). The top five arms (113--121) are within the
+noise rule of each other.
 
-\subsection{Climbing to op 16 roughly doubles the band}
-\label{sec:depth}
+\textbf{Our progress report's depth correlation holds, but weaker.} It reported that, over seven arms, reach
+correlates with the steps trained at op $\ge15$ (Spearman $+0.93$, $p=0.003$) more than with the highest level
+touched ($+0.71$). The bandits mix levels in every batch, so we measure training at op $\ge15$ as a share of prompts;
+the seven-arm values reproduce ($+0.93$, $p=0.003$; $+0.71$, $p=0.07$). With the three bandits the correlation falls
+to $+0.84$ ($p=0.002$), and the highest level touched to $+0.50$ ($p=0.14$), since the bandits' floor touches op 20 at
+every step. The uncapped bandit is the outlier: 114 newly solved with 37.6\% of its prompts at op 15+.
 
-\textbf{How many hard problems an arm newly solves rises with how far it climbs, steeply up to op 16 and barely
-beyond.} Figure~\ref{fig:bylevel} shows where the gain sits: at op 16--18 every arm that leaves the band solves
-53--89\% of normal problems at least once, the fixed band 24--40\%. In column B the highest level trained is 14 for the fixed band, then 15, 16, 19 and 20, and newly solved
-goes 59, 88, 109, 115, 120: op 14 $\to$ 16 adds 50 problems, op 16 $\to$ 20 adds 11. \textbf{The three deepest
-arms are close and one seed cannot order them}: counting problems only one arm of a pair solves, window vs.\
-\tauone\ 8 vs.\ 3 ($p=0.23$), \tauone\ vs.\ \tauthree\ 14 vs.\ 8 ($p=0.29$), window vs.\ \tauthree\ 16 vs.\ 5
-($p=0.03$, about 0.08 after Bonferroni); the range control (113) sits in the same group. Our sampler does not
-win; time spent at op $\ge15$ does: over the seven column-B arms the rank correlation of reach with steps at op
-$\ge15$ is $+0.93$ ($p=0.003$), with the highest level touched only $+0.71$ (uniform op 2--20 touches op 20 but
-newly solves 101).
+\textbf{More informative gradient does not mean more learning.} The share of groups with a nonzero gradient
+(Eq.~\ref{eq:informative}) does not predict reach (Spearman $-0.50$, $p=0.25$, over seven arms; $-0.30$, $p=0.40$,
+over ten): \taufive\ has the most (42.3\%) and newly solves 88. The old and capped bandits have nearly equal shares
+(29.3\% and 31.5\%) and newly solve 66 and 121; what differs is where the gradient lands, with informative groups at
+op 15+ making up 0.3\% vs.\ 24.2\% of all their groups.
 
-\subsection{\texorpdfstring{\tauthree\ vs.\ \tauone}{tau=0.3 vs. tau=0.1}: climbing deeper costs reliability}
-\label{sec:depthcost}
+\textbf{The climb gets there sooner.} \tauone\ differs from the band in its range and in visiting it in order; the
+range control has the range without the climb. At step 25, \tauone\ has newly solved 73, the range control 47 (28
+vs.\ 2 problems only one solves, $p<0.001$) and the band 37; the gap is $+10$ at step 50 ($p=0.06$) and $+2$ at step
+75. By step 100, of \tauone's gain of 56 problems over the band, training on harder problems at all (uniform op
+2--20) accounts for 42 (75\%), the right range for 12 (21\%) and the climb for 2 (4\%; $p=0.80$). The range control
+keeps its reliability (cost 0.9 vs.\ 8.3), but its range was chosen in hindsight. The capped bandit sits in between:
+61 at step 25 for a cost of 2.8.
+
+\subsection{Depth alone does not cost reliability}
+\label{sec:reliability}
 
 \begin{table}[t]
 \centering
@@ -343,101 +371,249 @@ newly solves 101).
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
-vs.\ own band & A \tauone & B \tauthree & B \tauone & B window \\
+vs.\ fixed band (points) & \tauthree & \tauone & window & capped \\
 \midrule
-highest level            & 17 & 16 & 19 & 19--20 \\
-steps$^\dagger$           & 16/84/0 & 15/85/0 & 12/31/57 & 14/17/69 \\
-medium                   & $-2.3$ & $-2.6$ & $\mathbf{-8.3}$ & $-8.9$ \\
-medium, normal           & $-3.4$ & $-2.5$ & $\mathbf{-8.6}$ & $-9.5$ \\
-hard, normal             & $+24.6$ & $+22.3$ & $\mathbf{+13.5}$ & $+14.7$ \\
-\quad at op 15           & $+13.7$ & $+10.7$ & $-3.4$ & $-8.2$ \\
-\quad at op 16           & $+23.4$ & $+28.6$ & $+4.8$ & $+6.1$ \\
-\quad at op 17           & $+52.7$ & $+45.1$ & $+32.7$ & $+38.9$ \\
+end level                & 16 & 19 & 19--20 & 18 \\
+steps$^\dagger$          & 15/85/0 & 12/31/57 & 14/17/69 & 20/50/30 \\
+medium                   & $-2.6$ & $\mathbf{-8.3}$ & $-8.9$ & $-2.8$ \\
+medium, normal           & $-2.5$ & $\mathbf{-8.6}$ & $-9.5$ & \gap{E5} \\
+hard, normal             & $+22.3$ & $\mathbf{+13.5}$ & $+14.7$ & \gap{E5} \\
+\quad at op 15           & $+10.7$ & $-3.4$ & $-8.2$ & \gap{E5} \\
+\quad at op 16           & $+28.6$ & $+4.8$ & $+6.1$ & \gap{E5} \\
+\quad at op 17           & $+45.1$ & $+32.7$ & $+38.9$ & \gap{E5} \\
 \bottomrule
 \end{tabular}
-\caption{Reliability against the fixed band of the same column, in points of pass@1. Easy pass@1 (forgetting check): $-1.5$,
-$-1.1$, $-2.4$, $-2.6$. $^\dagger$Training steps on op 11--14 / 15--17 / 18--20.}
+\caption{Reliability against the fixed band, in points of pass@1, seed 0. Easy pass@1: $-1.1$, $-2.4$, $-2.6$,
+\gap{E5}. $^\dagger$Training steps on op 11--14 / 15--17 / 18--20; for the capped bandit, its prompts there as a
+share of the run, $\times100$.}
 \label{tab:depthcost}
 \end{table}
 
-\tauthree\ and \tauone\ in column B share the reward, the compute and the rule; only the trigger differs, which
-makes this the best-controlled comparison in the project. \tauthree\ stops at op 16 after 85 steps on op 15--17,
-the same as \tauone\ in column A (84). \tauone\ passes op 15--17 in 31 steps and spends 57 at op 18--19
-(Table~\ref{tab:depthcost}). \textbf{Climbing deeper costs reliability.} \tauone\ in column B
-loses 8.3 points of medium reliability, and its hard-normal gain shrinks to $+13.5$; at op 15 it is below the fixed
-band. The window, which climbs as deep, has the same profile. It is not the reward: the two fixed bands end equally reliable on normal problems (medium 0.806
-vs.\ 0.813). The range control, which trains \tauone\ B's levels with the
-same compute but keeps op 11--14 in every batch, ends $-0.9$ on medium and $+19.9$ on hard normal problems.
-\tauone\ B left op 11--14 early rather than forgetting it: its medium normal-problem pass@1 rises at every
-checkpoint after step 12 (0.53, 0.64, 0.68, 0.73).
-
-% ===== FIGURE SLOT 4 (reach against reliability): results/deck/s02_reach_vs_reliability_column.png =====
-% Column-width, decluttered redraw of slide 2 (eval/report_s02_reach_vs_reliability.py); slide: s02_reach_vs_reliability.png.
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{s02_reach_vs_reliability_column.png}
-\caption{Reach (hard problems newly solved, of 204; the base model solves none) against reliability (medium
-pass@1), column B, seed 0; up and to the right is better. Every sampler that climbs past the band gains reach and
-loses some reliability. The range control, whose levels were chosen after seeing \tauone's run, reaches $+54$
-problems over the band for $-0.9$ points; climbing the same levels in order (\tauone) adds 2 more problems and costs
-7.4 points. Column A's widest three-seed spread is 4 problems and 0.7 points.}
+\includegraphics[width=\columnwidth]{s02_reach_vs_reliability_bandits_column.pdf}
+\caption{Reach (hard problems newly solved, of 204) against reliability (medium pass@1), seed 0; up and to the right
+is better. Every sampler that climbs past the band gains reach and loses some reliability (the uncapped bandit
+0.4 points). The capped bandit reaches as far as \tauone\ and the window for a cost of 2.8 points, against their 8.3
+and 8.9.}
 \label{fig:tradeoff}
 \end{figure}
 
-\textbf{Reach against reliability} (Figure~\ref{fig:tradeoff}). Up to \tauthree, reach is cheap ($+50$ problems
-for $-2.6$ points of medium pass@1); past it, \tauone\ adds 6 more for $-5.8$. The range control beats \tauthree\ on both
-axes (113 problems, $-0.9$), though its range was chosen in hindsight.
+\tauthree\ and \tauone\ share the reward, the compute and the rule; only the trigger differs. \tauthree\ stops at op
+16 after 85 steps on op 15--17; \tauone\ passes op 15--17 in 31 steps and spends 57 at op 18--19
+(Table~\ref{tab:depthcost}). Within this pair the deeper climb cost more: \tauone\ loses 8.3 points of medium
+pass@1 against \tauthree's 2.6, its hard-normal gain shrinks to $+13.5$, and at op 15 it is below the band. It left
+op 11--14 early rather than forgetting it: its medium normal-problem pass@1 rises at every checkpoint after step 12
+(0.53, 0.64, 0.68, 0.73). The window, which climbs as deep, has the same profile.
 
-\subsection{Range or climb?}
-\label{sec:range}
+\textbf{Our progress report generalised this to ``climbing deeper costs reliability''. The capped bandit shows that
+the general claim is wrong.} It newly solves as many op 18--20 problems as \tauone\ (44.3 vs.\ 44.7 over three
+seeds) at about a third of the cost, and in seed 0 at \tauthree's cost (2.8 vs.\ 2.6 points). Past \tauthree,
+\tauone\ adds 6 problems for 5.8 points; the capped bandit adds 12 for 0.3 (seed 0). It is better than \tauone\ at
+every medium level (by 4.1, 4.2, 6.3 and 7.4 points at op 11--14, seed 0) and costs 1.9 points more than the range
+control, which reaches 8 fewer problems (Figure~\ref{fig:tradeoff}).
 
-\tauone\ differs from the fixed band in two ways: it trains on a different range of levels, and it visits them in
-order. The range control has the range without the climb. \textbf{Column B (seed 0): the climb gets there much
-sooner, but adds 4\% by step 100.} At step 25 \tauone\ has newly solved 73 against the control's 47 (28 vs.\ 2
-problems, $p<0.001$) and the fixed band's 37, already more than the fixed band's 59 after all 100 steps; the gap is
-$+10$ at step 50 ($p=0.06$) and $+2$ at step 75. By step 100, of \tauone's gain of 56 hard problems over the fixed
-band, harder problems at all (uniform op 2--20) account for 42 (75\%), the right range (op 11--19) for 12 (21\%),
-and the climb for 2 (4\%; 9 vs.\ 7 problems only one of the two solves, $p=0.80$). \textbf{An adaptive sampler
-finds the right range without being told; once you know the range, uniform over it does as well by step 100 and
-keeps reliability} (medium $-0.9$ vs.\ $-8.3$ against the band). The control's range is chosen in hindsight, so its
-share is an optimistic estimate of what a range chosen in advance would achieve. \textbf{Column A (3 seeds)} splits the gain of 47 as 64 / 18 / 18\%: the climb's final margin over the control
-is small but consistent (17 vs.\ 5 problems, $p=0.017$), and at step 25 \tauone\ has 54 against the control's 33.
+\subsection{What explains the capped bandit's reliability, and what does not}
+\label{sec:mechanism}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{s13_where_levels_learn_bandits_column.pdf}
+\caption{Where a level learns fastest: a level's rise in training success per 10 steps against its current success
+$p$, op 13 and 14, seed 0. \gap{caption to match the final figure}. The fixed band's levels rise fastest at $p\approx$
+0.23--0.27, just below the capped bandit's cap at 0.3. That fit was noticed after the cap was set and is post hoc; the
+capped bandit's own curves are shaped by the cap, which withdraws its reward above 0.3.}
+\label{fig:learnfast}
+\end{figure}
+
+The result reproduces over three seeds (\S\ref{sec:headline}). We then asked why, in this order.
+
+\textbf{The advantage is built early, not maintained late.} We evaluated the capped bandit's saved step-25, 50 and 75
+checkpoints on the medium set (seed 0), with the reading fixed in advance (``built early'' if the gap at step 25 is
+at least two thirds of the final one). Its medium pass@1 lead over \tauone\ was 12.2 points at step 25 (95\%
+interval 10.4--14.0, over problems), 9.3 at step 50, 7.2 at step 75 and 5.5 at step 100.
+
+\textbf{Rejected: the floor.} The capped bandit's 1\% floor keeps it practising op 11--14 to the end (12.6 prompts
+per level per step over steps 50--99), while \tauone\ leaves them at step 11 and never returns. But practice that
+keeps reliability has nothing to explain in \tauone: its medium pass@1 rose from 55.7 to 65.7\% after it left op
+11--14. \tauthree\ also left op 11--14 for good, at step 14, and pays the capped bandit's cost (2.6 vs.\ 2.8). And the
+floor gives every medium level the same prompts, about 630 each over steps 50--99, while the advantage is uneven by
+level.
+
+\textbf{Rejected: second-half concentration.} \tauone\ and the window spent their whole second half at op 18--20, and
+they are the only arms whose cost exceeds 4.2 points. That describes what the arms did, but it does not explain the
+cost: the capped bandit's lead over \tauone\ was already in place at step 25, before either arm's second half.
+
+\textbf{Open: the early allocation.} In steps 0--24 the capped bandit put 65\% of its prompts on op 11--14 (16,655 of
+25,600); \tauone\ put 48\% there (12,288), all before step 12. op 12 does not fit: the step-25 gap is largest there
+($+21.4$ points), although the capped bandit had spent fewer prompts on it (1,072 vs.\ 2,048). This candidate is
+untested; \S\ref{sec:conclusion} designs the test.
+
+Figure~\ref{fig:learnfast} shows where the cap sits. Under the fixed grader the band's op 13 and op 14 rise fastest
+at a training success of 0.27 and 0.23, just below 0.3. We noticed this only after the runs; the cap was fixed when
+our runs with the paper's grader put the fastest rise at 0.10--0.21, so the fit is post hoc and we draw nothing from it.
 
 \subsection{Other findings}
 \label{sec:other}
 
-\textbf{More informative gradient did not mean more learning.} The share of groups with a nonzero gradient
-(Eq.~\ref{eq:informative}) does not predict new ability in either column: in column B \taufive\ has the most
-(42.3\%) and newly solves 88, the window 22.9\% and 120. What predicts new ability is where the gradient lands
-(\S\ref{sec:depth}).
+\textbf{The old bandit locks in for mechanical reasons.} With the paper's grader it was the weakest trained arm (3-seed
+reach 40.7 against the band's 48; Appendix~\ref{app:colA}). Our progress report blamed self-reward: the level it
+trains improves because it is trained, so its learning-progress reward keeps paying for the greedy choice. The
+mechanics explain more. It updates its values three times in 100 steps, spends the first quarter uniform over op
+2--20 (all values start equal), and then gives about 90\% of every batch to the argmax level on value gaps of about
+0.01, inside the $\pm$0.06--0.09 noise of its probes. The uncapped bandit keeps a learning-progress reward but
+updates every step through a softmax with a floor, and it does not lock (one seed). Self-reward exists but is small:
+in the uncapped bandit, levels that got more prompts had larger slopes over steps 10--49 (mean Spearman $+0.52$),
+and the relation was gone over steps 50--99 ($-0.11$).
 
-\textbf{The bandit rewards itself (column A).} The bandit is the weakest trained arm ($40.7\pm3.5$ over three
-seeds vs.\ the band's 48). The level it trains improves \emph{because} it is trained, so its learning-progress
-reward pays for the greedy choice and it stays on op 12--14 (op 15+ gets 3.2\% of prompts) \citep[cf.][]{graves2017automated,matiisen2019teacher}.
+\section{Limitations, Future Work and Conclusion}
+\label{sec:conclusion}
 
-\textbf{Corrections to our earlier draft.} The grading bug overturned five conclusions of our earlier draft: that \tauone\ is the best
-sampler (the top three arms are too close to order), that \taufive\ learns nothing new (it newly solves 88), that
-levels top out near $p=0.5$ (op 11 reaches 0.86), that \tauthree\ is no better than the band (109 vs.\ 59), and
-that the climb adds 18\% of the gain (4\% at step 100). \tauone's lead over the band on normal problems survived.
+\paragraph{Limitations.} One model and one task family, with 100-step runs, half the paper's length. Only the capped
+bandit and \tauone\ have three seeds; every other comparison rests on single runs, including the uncapped bandit,
+the window and the range control. The bandit's rates are untuned, so the capped bandit is one configuration. The
+mechanism is open: two explanations are rejected and the remaining candidate is untested, and the curve and the
+floor test use seed 0. Depth and sampler identity are confounded. Our grader fix is incomplete
+(Appendix~\ref{app:grader}).
 
-\section{Limitations and Plan}
-\label{sec:plan}
+\paragraph{Future work: replaying the first quarter.} The open candidate can be tested with an open-loop sampler that
+replays logged allocations. Variants (a) and (b) replay \tauone's steps 26--99, so second-half concentration is held
+fixed, after (a) the capped bandit's logged first quarter or (b) the same amount of op 11--14 practice in \tauone's
+one-level form; (c) is the converse, \tauone's first quarter followed by the capped bandit's later allocation. Medium
+pass@1 at steps 25 and 100 and reach at step 100 would say whether the first quarter is sufficient (a), whether its
+amount or its mixed form matters (b vs.\ a), and whether it is necessary (c). It needs about 11 GPU-hours per variant
+per seed and a new, mock-tested replay sampler; we have not run it. Also untested: $\tau=0.15$ and 0.2, 200-step
+runs, and range-finding as a method (a short threshold run, then uniform sampling over the range it found).
 
-\paragraph{Limitations.} Column B has one seed per arm; column A's seed spread (\tauone: 94 / 94 / 97) is our only
-noise yardstick; every column-B comparison rests on single runs. The grader fix is incomplete (hard-set equation pass@1 0.124 against final-answer
-accuracy 0.439). Runs are 100 steps, half the paper's length, and \tauthree\ and \taufive\ were still climbing at
-the end. Depth and sampler identity are confounded. One model and one task family.
+\paragraph{Conclusion.} The edge of competence moves, and a sampler can follow it. A learning-progress bandit that
+stops paying a level once it is solved 30\% of the time found the hard levels by itself in all three seeds, reached
+as far as the deepest threshold sampler, and paid about a third of its reliability cost. Why it does is
+the open question we leave: its advantage is built in the first quarter of training, and the experiment that would
+explain it is designed.
 
-\paragraph{Plan for the final report.} We are ahead of the proposal's timeline: the threshold and bandit samplers
-(planned for 12/28) and the uniform baseline (01/09) are done. Still to come: (1) three seeds per arm in column B (about 9 GPU-hours per
-run); (2) $\tau=0.15$ and $0.2$, to fill in the
-depth curve; (3) a climb that keeps training earlier levels, to keep reliability without losing reach; (4) 200-step
-runs; (5) range-finding as a method (\S\ref{sec:range}): a short threshold run, then uniform sampling over the range
-it found; (6) the bandit in column B, without its self-reward loop; (7) finishing the grader fix. The project has
-used about 300 GPU-hours so far. Code:
-\url{https://github.com/AcarBasaran/chasing-the-edge}.
+\section*{Acknowledgements and contributions}
+\acar{Draft from the commit history; Acar and Turan to confirm or correct. Commits do not record work outside the
+repository (writing in Overleaf, presentations, meetings).} T.~B.~Yakarer implemented the look-ahead window sampler
+and its tests, the grader fix (the corrected parser, the fixed reward, the renamed-solution check and its tests),
+the generation of the progress report's tables, and tests of the headline numbers. E.~A.~Ba\c{s}aran built the
+remaining samplers and the mock harness, the verl integration and the training pipeline, the evaluation harness and
+the base-model record, ran and analysed the training runs (including the rebuilt bandits and the seeds), and wrote
+the reports. \acar{AI-assistant disclosure, per course policy: 86 of Acar's 88 non-merge commits carry a Claude Code
+co-author line; Turan's 4 carry none. Decide how to state it.} We thank \acar{instructor / TA names, if wanted}. Our
+code: \url{https://github.com/AcarBasaran/chasing-the-edge}.
 
 \bibliography{refs}
 \bibliographystyle{comp550}
+
+% ===================================================================== APPENDICES (separable: cut from here)
+\appendix
+\section{Grader validation}
+\label{app:grader}
+
+\paragraph{What fails.} The paper's parser builds an answer's dependency graph by taking every letter in a step's
+expression that matches a variable name as a dependency of that step. Equation-style (``forward-reverse'') solutions
+end with an English sentence inside their last step, so letters inside its words become dependencies whenever they
+coincide with variable names. Which spurious parents appear then depends on the letters a solution happens to use, and
+the criterion requires the parents to equal the reference's. Our fix (\texttt{eval/parser\_fix.py} in our repository)
+counts only standalone single letters as variables.
+
+\paragraph{Renamed solutions.} We renamed the variables of 5,716 gold solutions (op 2--20, both problem types)
+consistently to other letters, which leaves each solution fully correct, and scored every renamed solution against its
+original with both parsers (Table~\ref{tab:relabel}). With the paper's parser, normal problems still score 100\% at
+every level, but equation problems fall from 100\% at op 2--4 to 50\% at op 8 and 1.6\% at op 17. The fixed parser
+scores 100\% in every cell, as do the unrenamed gold solutions under both parsers.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccccccccccccc}
+\toprule
+op & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 \\
+\midrule
+paper's parser & 100 & 100 & 100 & 94.2 & 87.5 & 68.8 & 50.0 & 56.2 & 29.2 & 22.8 & 25.8 & 26.0 & 18.0 & 6.7 & 3.6 &
+1.6 & 8.8 & 3.9 & 2.8 \\
+fixed parser & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 &
+100 & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Pass rate (\%) of consistently renamed, fully correct equation-problem solutions, by op. Normal problems score
+100\% under both parsers at every op.}
+\label{tab:relabel}
+\end{table}
+
+\paragraph{The reward.} At the authors' commit \texttt{ab728f0}, 49 of the 59 RL configurations in their repository
+train with the step-process reward (\texttt{verl/reward\_fn.py}, \texttt{compute\_score\_with\_step\_process}), which
+builds on this parser; the other 10 use answer-only rewards (\texttt{verl/dataset.py}, 4;
+\texttt{verl/dataset\_context.py}, 6) that do not import it. On 200 correct equation answers, the paper's training
+reward gives credit to 2 and the fixed reward to 194.
+
+\paragraph{The bug hurt the grading more than the learning.} Graded with the paper's parser, a model trained with the
+paper's reward gets almost no credit on equation problems: on the hard-set answers of \tauone\ trained that way (seed
+0), 0.8\% of equation answers pass, while 47\% have the right final answer (the fixed parser passes 19.9\%). Retrained
+with the fixed reward, the fixed band's learning barely changed: on normal problems it newly solves 35 hard problems
+against 36, equation final-answer accuracy, which no parser touches, moved only from 0.417 to 0.439, and on normal
+problems the two fixed bands end equally reliable (medium pass@1 0.806 vs.\ 0.813). The grading moved: hard newly
+solved 48 $\to$ 59, medium pass@1 0.492 $\to$ 0.740, easy 0.855 $\to$ 0.966, all from equation problems the fixed
+parser now passes.
+
+\paragraph{The fix is incomplete.} Under the fixed parser the fixed band's equation pass@1 on the hard set is 0.124,
+against an equation final-answer accuracy of 0.439. We have not traced the remaining gap.
+
+\section{Reproduction with the paper's grader (column A)}
+\label{app:colA}
+
+Every arm except the rebuilt bandits was also trained and evaluated with the paper's reward and grader (``column
+A''); the body reports the fixed parser (``column B''). Each column is scored against its own grading of the base
+model, and the two are never mixed.
+
+\paragraph{Reproduction.} The base checkpoint reproduces the paper's base-model numbers (31 of 32 comparisons within
+six points), and the 1,024-token answer limit is not binding (correct solutions stay under 440 tokens). Our fixed-band
+run matches the paper's released RL checkpoint within one point on every test set: medium pass@1 49.2 vs.\ 49.4, hard
+pass@128 23.5 vs.\ 23.5, and 48 of 204 hard problems newly solved for both, in both of our seeds.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+arm & levels trained (A) & reach, A & 3-seed mean, A & normal problems, A & normal problems, B \\
+\midrule
+look-ahead window & $\to$ 19--20 & 96 & & 74 & 74 \\
+threshold \tauone & 11 $\to$ 17 & 94 & $95.0\pm1.7$ & 72 & 70 \\
+threshold \tauthree & 11 $\to$ 14 & 51 & & 35 & 68 \\
+threshold \taufive & 11 only & 0 & & 0 & 56 \\
+fixed band (paper) & 11--14 & 48 & & 36 & 35 \\
+uniform op 2--20 & 2--20 & 77 & $78.0\pm1.0$ & 59 & 62 \\
+range control & 11--17 & 88 & $86.3\pm2.1$ & 67 & 69 \\
+old bandit & 12--14 & 41 & $40.7\pm3.5$ & 29 & 40 \\
+\bottomrule
+\end{tabular}
+\caption{Column A, hard set (204 problems), seed 0 unless marked (mean $\pm$ s.d.\ over three seeds). The range
+control covers op 11--17, the levels column-A \tauone\ visited. ``Normal problems'': reach on the 105 normal hard
+problems, which both graders score identically, so the last two columns compare directly.}
+\label{tab:colA}
+\end{table}
+
+\paragraph{Grader-independent leads.} On normal problems, \tauone\ newly solves 36 more hard problems than the fixed
+band with the paper's grader (72 vs.\ 36) and 35 more with the fixed one (70 vs.\ 35); the window's lead is $+38$ and
+$+39$. Neither lead depended on the bug. Other results did: with the paper's grader \tauthree\ and \taufive\ stopped at
+op 14 and op 11, the first levels whose success rate could not reach their trigger $\tau+\delta$, and did no better
+than the band; with the fixed grader \tauthree\ roughly doubles it (109).
+
+\paragraph{Range or climb, three seeds.} Column A splits \tauone's gain of 47 problems over the band as 64 / 18 /
+18\% (harder problems at all / the right range / the climb): the climb's final margin over the range control is small
+but consistent (17 vs.\ 5 problems only one of them solves, $p=0.017$), and at step 25 \tauone\ has 54 against the
+control's 33.
+
+\paragraph{Reliability.} Against its own band, column-A \tauone\ (highest level 17; 16 / 84 / 0 steps on op 11--14 /
+15--17 / 18--20) is $-2.3$ points on medium pass@1, $-3.4$ on medium normal problems, $-1.5$ on easy and $+24.6$ on
+hard normal problems ($+13.7$, $+23.4$, $+52.7$ at op 15, 16, 17).
+
+\paragraph{What the bug changed in our own conclusions.} Before the fix we concluded that \tauone\ is the best
+sampler, that \taufive\ learns nothing new, that levels top out near $p=0.5$, that \tauthree\ is no better than the
+band, and that the climb adds 18\% of the gain. With the fixed grader the top arms are too close to order, \taufive\
+newly solves 88, op 11 reaches a training success of 0.86, \tauthree\ newly solves 109 against the band's 59, and the
+climb adds 4\% by step 100. \tauone's lead over the band on normal problems survived.
 
 \end{document}
