@@ -37,7 +37,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | old bandit: levels 2-20, m = 25, α = 0.3, ε = 0.1; probes 0.3% (304 of 102,400); 3 updates | `configs/rl_bandit.yaml`, `results/bandit_q.csv`, `results/bandit_phases.csv`, `results/sampler_levels.csv` | BV2 §1 |
 | rebuilt bandit: op 11-20, K = 10, γ = 0.1 (1% floor), 5-step slope, ≥ 64 answers, 20th-80th percentile, η = 0.43, α = 0.01, cap 0.3 | `samplers/core.py::Exp3Bandit` (docstring and defaults), `configs/rl_bandit_exp3*_fixedreward.yaml` | BV2 §3, §6 |
 | earlier runs' fastest improvement at p = 0.10-0.21 | `results/scurve.csv` | docs/results_seed0.md l. 123; docs/bandit_analysis.md §6 |
-| 8-10 GPU-hours per run | `results/stage1/<run>/timing.csv`, `results/seeds_B/<run>/timing.csv` (9.1 / 9.7 / 7.9 h Stage 1; 9.9-10.1 h seeds) | BV2 §8, §12 |
+| 8-10 GPU-hours per run (timings survive only for the bandit and seed runs; the original arms' come from the submitted report) | `results/stage1/<run>/timing.csv`, `results/seeds_B/<run>/timing.csv` (9.1 / 9.7 / 7.9 h Stage 1; 9.9-10.1 h seeds) | BV2 §8, §12 |
 | grader: l. 374 at ab728f0, `re.findall(r"[A-Za-z]", expr)` | upstream `utils/solution_dependency_graph.py` at ab728f0 (checked 2026-12-30) | BV2 §13.0 item 3 |
 | "from the variables it uses" | the paper's camera-ready (PMLR 306), Appendix D | |
 | 49 of 59 RL configurations (49 reward_fn / 4 dataset.py / 6 dataset_context.py) | upstream `scripts/**/*rl*` YAMLs at ab728f0 (checked 2026-12-30) | BV2 §13.0 item 3 |
@@ -47,10 +47,10 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 
 | number | file | doc |
 |---|---|---|
-| ~50k per level, 946k pool | `results/heldout_prompt_filter_by_level.csv`, `data/` build logs | PR §5 |
+| ~50k per level, 946k pool (946,492 = sum of `kept`: the 1,024-token filter only; test-set collisions were dropped from the test sets) | `results/heldout_prompt_filter_by_level.csv` | PR l. 265-268 |
 | test sets 225 / 800 / 204 (105 normal, 99 equation) | `eval/build_testsets.py`; per-problem tables | PR §5 |
-| 31 of 32 within six points | `results/gate1_paper_comparison.csv` | docs/gate1.md, PR l. 317 |
-| within one point of the released checkpoint | `results/gate3_released_rl_comparison.csv` | docs/gate3.md |
+| all 32 within six points (largest gap 5.12) | `results/gate1_paper_comparison.csv` (`within_tol` True on every row) | docs/gate1.md l. 217 (PR l. 317's "31 of 32" predates the 200-per-level medium set) |
+| within one point of the released checkpoint (seed 0 and the two-seed mean; seed 1's hard pass@1 is 1.26 off) | `results/gate3_released_rl_comparison.csv`, `results/seeds_by_set.csv` | docs/gate3.md l. 16 |
 | n = 128, T = 0.7 | `eval/` harness configs | CLAUDE.md |
 | band medium pass@1 74.0% (74.0098) | `results/deck/s02_points_bandits.csv` | BV2 §8.7, §10.1 |
 | seed rule: ±8, 9 of 9, 1/20, [0.29, 0.42) | — | BV2 §10.2-10.3 |
@@ -72,7 +72,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | step 25 / 50: 61 vs 73, 108 vs 106 | `results/stage1/timeline_hard_B.csv`, `results/deck/timeline_table_B.csv` | BV2 §8.1 |
 | seeds: never top in op 11-14 after step 25 | `results/seeds_B/seeds_behaviour.csv` | BV2 §12 |
 | M 70.84-71.18 vs 65.67-66.90; 3.03 / 7.88; 0.385 | `results/seeds_B/seeds_per_seed.csv`, `seeds_rule.txt` | BV2 §12.1, §12.3 |
-| easy 95.2-95.7 vs 94.1-94.5; every medium level | `results/seeds_B/seeds_per_seed.csv` | BV2 §12.4 |
+| easy 95.2-95.6 vs 94.1-94.5 (capped 95.646 / 95.403 / 95.191; BV2 l. 1214 prints 95.7, a double rounding); every medium level | `results/seeds_B/seeds_per_seed.csv` | BV2 §12.4 |
 | hard pass@1 0.337 vs 0.290, every capped seed above every τ=0.1 seed | `results/final_report/table1_rows.csv` | E6 |
 | Jaccard 0.905 / 0.919; 103 solved by all six | `results/seeds_B/seeds_overlap.csv` | BV2 §12.4 |
 
@@ -129,6 +129,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 
 | number | file | doc |
 |---|---|---|
+| 100 steps = half the paper's length (~195 steps) | — | docs/budget.md l. 13 |
 | replay variants, ~11 GPU-h per variant per seed | — | BV2 §11.8 |
 
 ## Acknowledgements
@@ -152,10 +153,26 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 
 | number | file | doc |
 |---|---|---|
-| 31 of 32; 440 tokens | `results/gate1_paper_comparison.csv`, `results/base_model_correct_token_lengths_by_level.csv` | docs/gate1.md |
+| all 32; 95% under 440 tokens (p95 ≤ 439.45; maximum 463) | `results/gate1_paper_comparison.csv`, `results/base_model_correct_token_lengths_by_level.csv` | docs/gate1.md |
 | 49.2 vs 49.4; 23.5 vs 23.5; 48 and 48 | `results/gate3_released_rl_comparison.csv` | docs/gate3.md |
 | Table B1 | `results/seeds_by_set.csv`, `results/newly_solved.csv`, `results/per_problem/` | RS; submitted Table 1 |
 | +36 / +35, +38 / +39 | `results/newly_solved.csv`, `results/newly_solved_fixed.csv` | submitted §5.3 |
 | 64/18/18%, 17 vs 5 (p 0.017), 54 vs 33 | `results/ckpt_timeline.csv`, `results/ckpt_timeline_paired.csv` | RS; submitted §5.6 |
 | −2.3, −3.4, −1.5, +24.6, +13.7/+23.4/+52.7; 16/84/0; 17 | per-problem tables (column A); `results/sampler_levels.csv` | RFR l. 143-148 |
 | five conclusions | — | docs/claims_changelog.md; submitted §5.7 |
+
+## Traced only to a doc, not to a result table (checked 2026-12-30 by an independent pass)
+
+- Appendix A: 0.8% / 47% / 19.9% (PR l. 342-343; `results/per_problem/` has no equation/normal column); 2 vs 194 of
+  200 (RFR l. 218).
+- §5.2: the band's last-10-step success 0.86 / 0.79 / 0.67 / 0.57 and 76-78% zero-gradient groups (RFR l. 228-237;
+  the sampler log was lost on 2026-12-23).
+- Quotes from the paper, "from the variables it uses" (camera-ready App. D) and "a natural, self-paced curriculum"
+  (arXiv v1 l. 352 and camera-ready l. 499 of the extracted text), checked against the PDFs' text on 2026-12-30.
+- External: Cai et al.'s "7-8B models" (submitted report; bib entry verified 2026-12-08); Goal GAN's 0.1 / 0.9
+  (arXiv v5 §4.1, see refs.bib).
+
+## Removed as untraceable
+
+- Figure 1's old caption: "6 of its 20 problems [at op 16] involve numbers above 100 ... against 3 of 18 at op 17".
+  No repo file computes it; the caption now carries a red GAP instead.
