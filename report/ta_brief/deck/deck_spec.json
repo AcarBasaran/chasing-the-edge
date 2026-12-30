@@ -1,0 +1,726 @@
+{
+ "W": 13.333,
+ "H": 7.5,
+ "slides": [
+  {
+   "items": [
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 0.4,
+     "w": 12.1,
+     "h": 0.9,
+     "text": "Since the progress report",
+     "size": 40,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "ellipse",
+     "x": 0.6,
+     "y": 2.0,
+     "w": 1.0,
+     "h": 1.0,
+     "fill": "5B47C9"
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 2.0,
+     "w": 1.0,
+     "h": 1.0,
+     "text": "1",
+     "size": 32,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.0,
+     "y": 2.0,
+     "w": 10.5,
+     "h": 1.0,
+     "text": "Rebuilt the bandit",
+     "size": 40,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "ellipse",
+     "x": 0.6,
+     "y": 3.6,
+     "w": 1.0,
+     "h": 1.0,
+     "fill": "5B47C9"
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 3.6,
+     "w": 1.0,
+     "h": 1.0,
+     "text": "2",
+     "size": 32,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.0,
+     "y": 3.6,
+     "w": 10.5,
+     "h": 1.0,
+     "text": "Ran Stage 1",
+     "size": 40,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "ellipse",
+     "x": 0.6,
+     "y": 5.2,
+     "w": 1.0,
+     "h": 1.0,
+     "fill": "5B47C9"
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 5.2,
+     "w": 1.0,
+     "h": 1.0,
+     "text": "3",
+     "size": 32,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.0,
+     "y": 5.2,
+     "w": 10.5,
+     "h": 1.0,
+     "text": "Ran seeds",
+     "size": 40,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    }
+   ],
+   "notes": "Rebuilt the bandit: two new arms from the curriculum-learning literature (Exp3-style, every level in every batch, 1% floor), one with a cap at success 0.3. Stage 1: one seed each of the capped and uncapped bandit, plus the old bandit under the fixed grader (30.9 GPU-h). Seeds: two more seeds each of the capped bandit and tau=0.1 (43.5 GPU-h), under a decision rule committed before the first job."
+  },
+  {
+   "items": [
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 0.4,
+     "w": 12.1,
+     "h": 0.9,
+     "text": "Why the old bandit failed",
+     "size": 40,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.62,
+     "y": 2.04,
+     "w": 0.22,
+     "h": 0.22,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 1.1,
+     "y": 1.75,
+     "w": 6.2,
+     "h": 0.8,
+     "text": "Updated at 3 steps only",
+     "size": 30,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.62,
+     "y": 3.04,
+     "w": 0.22,
+     "h": 0.22,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 1.1,
+     "y": 2.75,
+     "w": 6.2,
+     "h": 0.8,
+     "text": "Argmax: winner takes all",
+     "size": 30,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.62,
+     "y": 4.04,
+     "w": 0.22,
+     "h": 0.22,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 1.1,
+     "y": 3.75,
+     "w": 6.2,
+     "h": 0.8,
+     "text": "Decisions inside the noise",
+     "size": 30,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.6,
+     "y": 5.0,
+     "w": 6.6,
+     "h": 1.75,
+     "fill": "F3F4F6",
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 5.15,
+     "w": 6.0,
+     "h": 0.5,
+     "text": "Not probe cost.",
+     "size": 26,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 5.75,
+     "w": 6.0,
+     "h": 0.9,
+     "text": "Our report was wrong: probes were\n0.3% of prompts, and trained on.",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "image",
+     "path": "/home/ebasaran22/chasing-the-edge-bandit-v2/docs/figures/staircase_bandits_stage1.png",
+     "x": 7.8646153846153855,
+     "y": 1.3,
+     "w": 4.865384615384615,
+     "h": 5.75
+    },
+    {
+     "type": "text",
+     "x": 7.8646153846153855,
+     "y": 7.02,
+     "w": 4.865384615384615,
+     "h": 0.3,
+     "text": "Seed 0.  Top: old  ·  middle: uncapped  ·  bottom: capped",
+     "size": 12,
+     "bold": false,
+     "color": "6B7280",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    }
+   ],
+   "notes": "Values changed only at probes, steps 25, 50 and 75; the step-0 probe only set the baseline. From step 26 the greedy level got 900-957 of 1,024 prompts; op 15+ only the 3.2% epsilon floor, never greedy. Top two Q values differed by about 0.01; probes measured non-greedy levels to +-0.06-0.09. Probes: 304 of 102,400 prompts (0.3%), trained on. Our report blamed probe cost and self-reward; self-reward is real but small (the uncapped bandit keeps the same kind of reward and does not lock)."
+  },
+  {
+   "items": [
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 0.4,
+     "w": 12.1,
+     "h": 0.9,
+     "text": "The result",
+     "size": 40,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "table",
+     "x": 0.6,
+     "y": 1.4,
+     "colW": [
+      3.9,
+      1.3,
+      2.3,
+      2.3,
+      2.3
+     ],
+     "headH": 0.8,
+     "rowH": 0.46,
+     "head": [
+      "",
+      "seeds",
+      "hard\nnewly solved",
+      "op 18–20\nnewly solved",
+      "medium vs.\nband (points)"
+     ],
+     "rows": [
+      [
+       "capped bandit",
+       "3",
+       "117.7",
+       "44.3",
+       "−3.0"
+      ],
+      [
+       "uncapped bandit",
+       "1",
+       "114",
+       "39",
+       "−0.4"
+      ],
+      [
+       "old bandit",
+       "1",
+       "66",
+       "10",
+       "−0.4"
+      ],
+      [
+       "fixed band (paper)",
+       "1",
+       "59",
+       "8",
+       "0 (74.0%)"
+      ],
+      [
+       "τ = 0.1",
+       "3",
+       "117.7",
+       "44.7",
+       "−7.9"
+      ],
+      [
+       "look-ahead window",
+       "1",
+       "120",
+       "46",
+       "−8.9"
+      ],
+      [
+       "range control (hindsight)",
+       "1",
+       "113",
+       "44",
+       "−0.9"
+      ]
+     ],
+     "divider_after": 2,
+     "size": 20,
+     "head_size": 16
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 5.5,
+     "w": 12.1,
+     "h": 0.3,
+     "text": "3 = mean of three seeds   ·   1 = seed 0 only",
+     "size": 14,
+     "bold": false,
+     "color": "6B7280",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 5.92,
+     "w": 12.1,
+     "h": 0.85,
+     "text": "Over three seeds, the capped bandit matches τ = 0.1's reach\nat about a third of its reliability cost.",
+     "size": 24,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 6.82,
+     "w": 12.1,
+     "h": 0.4,
+     "text": "9 of 9 seed pairs  ·  cost ratio 0.385",
+     "size": 22,
+     "bold": true,
+     "color": "5B47C9",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    }
+   ],
+   "notes": "Rule committed before the seeds (docs section 10). Reach: mean 117.7 vs 117.7, d = 0, 'matches'. Reliability: every capped seed above every tau=0.1 seed, 9 of 9 pairs (chance 1/20); medium pass@1 70.84-71.18 vs 65.67-66.90. Cost ratio 3.03 / 7.88 = 0.385, inside the pre-set 'about a third' window [0.29, 0.42). op 18-20 is level over three seeds (44.3 vs 44.7); seed 0's 48 was the cap's best seed. Noise rule for one-seed rows: 8 or fewer newly solved is no difference."
+  },
+  {
+   "items": [
+    {
+     "type": "image",
+     "path": "/home/ebasaran22/chasing-the-edge-bandit-v2/results/deck/s02_reach_vs_reliability_bandits_slide.png",
+     "x": 1.7896195566112434,
+     "y": 0.3,
+     "w": 9.753760886777513,
+     "h": 6.35
+    },
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 6.85,
+     "w": 12.1,
+     "h": 0.45,
+     "text": "Seed 0: the capped bandit reaches as far as τ = 0.1, as reliably as τ = 0.3",
+     "size": 20,
+     "bold": false,
+     "color": "1F2937",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    }
+   ],
+   "notes": "Seed 0 of every arm, column B. Up and to the right is better. Capped bandit: 121 newly solved, medium -2.8 vs band; tau=0.1: 115, -8.3; tau=0.3: 109, -2.6. Range control's levels were chosen in hindsight."
+  },
+  {
+   "items": [
+    {
+     "type": "text",
+     "x": 0.6,
+     "y": 0.4,
+     "w": 12.1,
+     "h": 0.9,
+     "text": "What is open",
+     "size": 40,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.6,
+     "y": 1.45,
+     "w": 6.0,
+     "h": 5.45,
+     "fill": "F3F4F6",
+     "radius": 0.12
+    },
+    {
+     "type": "rect",
+     "x": 6.9,
+     "y": 1.45,
+     "w": 5.83,
+     "h": 5.45,
+     "fill": "F3F4F6",
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 1.65,
+     "w": 5.4,
+     "h": 0.5,
+     "text": "Why it is more reliable",
+     "size": 24,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 2.35,
+     "w": 5.4,
+     "h": 0.95,
+     "text": "Built early,\nnot maintained late",
+     "size": 24,
+     "bold": true,
+     "color": "5B47C9",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.95,
+     "y": 3.8000000000000003,
+     "w": 1.75,
+     "h": 0.48,
+     "fill": "6B7280",
+     "radius": 0.08
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 3.8000000000000003,
+     "w": 1.75,
+     "h": 0.48,
+     "text": "REJECTED",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.95,
+     "y": 3.6,
+     "w": 3.5,
+     "h": 0.9,
+     "text": "Floor",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.95,
+     "y": 4.8500000000000005,
+     "w": 1.75,
+     "h": 0.48,
+     "fill": "6B7280",
+     "radius": 0.08
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 4.8500000000000005,
+     "w": 1.75,
+     "h": 0.48,
+     "text": "REJECTED",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.95,
+     "y": 4.65,
+     "w": 3.5,
+     "h": 0.9,
+     "text": "Second-half\nconcentration",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 0.95,
+     "y": 5.9,
+     "w": 1.75,
+     "h": 0.48,
+     "fill": "5B47C9",
+     "radius": 0.08
+    },
+    {
+     "type": "text",
+     "x": 0.95,
+     "y": 5.9,
+     "w": 1.75,
+     "h": 0.48,
+     "text": "OPEN",
+     "size": 14,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 2.95,
+     "y": 5.7,
+     "w": 3.5,
+     "h": 0.9,
+     "text": "Early allocation",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "text",
+     "x": 7.25,
+     "y": 1.65,
+     "w": 5.3,
+     "h": 0.5,
+     "text": "Final-report corrections",
+     "size": 24,
+     "bold": true,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "top",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 7.27,
+     "y": 2.725,
+     "w": 0.2,
+     "h": 0.2,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 7.7,
+     "y": 2.35,
+     "w": 4.9,
+     "h": 0.95,
+     "text": "Probe cost: wrong",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 7.27,
+     "y": 3.845,
+     "w": 0.2,
+     "h": 0.2,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 7.7,
+     "y": 3.47,
+     "w": 4.9,
+     "h": 0.95,
+     "text": "Self-reward: overstated",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 7.27,
+     "y": 4.965,
+     "w": 0.2,
+     "h": 0.2,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 7.7,
+     "y": 4.59,
+     "w": 4.9,
+     "h": 0.95,
+     "text": "Depth correlation:\n+0.93 → +0.84",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    },
+    {
+     "type": "rect",
+     "x": 7.27,
+     "y": 6.085000000000001,
+     "w": 0.2,
+     "h": 0.2,
+     "fill": "5B47C9",
+     "radius": 0.04
+    },
+    {
+     "type": "text",
+     "x": 7.7,
+     "y": 5.710000000000001,
+     "w": 4.9,
+     "h": 0.95,
+     "text": "“Climbing deeper costs\nreliability”: not in general",
+     "size": 22,
+     "bold": false,
+     "color": "1F2937",
+     "align": "left",
+     "valign": "middle",
+     "italic": false
+    }
+   ],
+   "notes": "Built early: the capped bandit's medium lead over tau=0.1 was 12.2 points at step 25 and 5.5 at step 100 (seed 0; rule fixed before the eval). Floor rejected: tau=0.1's medium rose 55.7 to 65.7 after it left op 11-14; tau=0.3 left op 11-14 at step 14 yet pays the cap's cost (-2.6 vs -2.8). Second-half concentration rejected: the gap was there at step 25, before either arm's second half. Open: early allocation, 65% vs 48% of prompts on op 11-14 in steps 0-24; op 12 does not fit (largest step-25 gap, fewer prompts). Corrections: probe cost (0.3% of prompts); self-reward real but small; reach vs op 15+ training +0.93 -> +0.84 with the bandits (highest level +0.71 -> +0.50); depth cost holds only within the threshold family."
+  }
+ ],
+ "font_pptx": "Arial"
+}

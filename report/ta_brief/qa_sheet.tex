@@ -1,0 +1,95 @@
+% Q&A sheet for the TA meeting of 29 Dec 2026: questions a TA who read the progress report would ask, with answers
+% to say out loud. Every number is in docs/bandit_v2.md (section in the % comment after each answer).
+% Build: sbatch --wait report/ta_brief/build.sbatch qa_sheet
+\documentclass[10pt]{article}
+\usepackage[a4paper, margin=1.45cm, top=1.2cm, bottom=1.2cm]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\tauone}{$\tau{=}0.1$}
+\newcommand{\tauthree}{$\tau{=}0.3$}
+\newcommand{\Q}[2]{\par\vspace{4.2pt}\textbf{#1.\ #2}\par\vspace{0.8pt}}
+\newcommand{\open}{\hfill\textsc{open: what we know, what we do not}}
+
+\begin{document}
+{\large\textbf{Chasing the Edge: likely questions, 29 December 2026}}\par
+{\small Every number is in docs/bandit\_v2.md. ``Three seeds'' applies to the capped bandit and \tauone\ only;
+every other arm is one seed.}\par
+\vspace{1pt}\hrule\vspace{1pt}
+
+\Q{1}{``Isn't 121 vs.\ 115 vs.\ 120 just noise?''}
+Yes, on reach, and we say so. Our noise rule counts a difference of 8 or less as none, and over three seeds the
+capped bandit and \tauone\ both average 117.7 hard problems newly solved (44.3 vs.\ 44.7 at op 18--20); they even
+solve the same problems. The claim is the cost: every capped seed measured so far has medium pass@1 of 70.9--71.2\%
+against \tauone's 65.7--66.9\%, with one capped seed's medium eval still pending.
+% 5.1 noise rule; 12.1, 12.2, 12.4 (Jaccard 0.905 between arms vs 0.919 within)
+
+\Q{2}{``What does the cap actually do, in one sentence?''}
+A level stops earning reward once its success in the training batch passes 0.3, so the bandit moves its prompts off
+levels the model has learned onto levels it still mostly fails: the threshold rule's ``move on'', inside a
+learning-progress bandit. It is the only difference between our two new arms; the capped one climbed in all three
+seeds, the uncapped one (one seed) spread out and drifted back to op 13 at the end.
+% 3, 8.3, 12
+
+\Q{3}{``Why does the capped bandit keep its reliability?''\open}
+We do not know. The obvious answer, that its 1\% floor keeps it practising op 11--14, fails in our logs: \tauone's
+medium pass@1 rose from 55.7\% to 65.7\% (steps 25 to 100), after it had left op 11--14, and \tauthree\ left op 11--14 for good at
+step 14 yet pays about the capped bandit's cost ($-2.6$ vs.\ $-2.8$, one seed). Our one clue: the two expensive
+arms spent their whole second half at op 18--20, at success near 0.1, against 51--63\% for the capped seeds, and no
+arm sits in between, so ``only at the top'' cannot be separated from ``too hard'' or ``more is worse''. The test
+is a schedule-replay experiment, about 10.5 GPU-hours per variant and seed, which we have not run.
+% 11.3, 11.4, 11.5, 12.4; 9 item 6
+
+\Q{4}{``How is this different from the range control, which already got 113?''}
+The range control samples op 11--19 uniformly, and we chose that range in hindsight, after seeing where the
+climbers ended. Its reach is within noise of the capped bandit's (113 vs.\ 121, one seed each) and it is somewhat
+more reliable ($-0.9$ vs.\ $-2.8$). What the bandit adds is finding the range without being told, and getting there
+sooner: 61 problems newly solved at step 25, against the control's 47 (\tauone: 73).
+% 8.1, 8.7, 9 item 4 (l. 59-61); 10.5 (cap vs control stays a one-seed description)
+
+\Q{5}{``Why did you drop the probe-cost explanation for the old bandit?''}
+Because the logs contradict it: the probes were 304 of 102,400 prompts (0.3\%), and they were trained on. The old
+bandit failed mechanically: its values changed three times in 100 steps, argmax gave 900--957 of 1,024 prompts to
+one level, and the value gaps it chose on (about 0.01) were inside its measurement noise ($\pm$0.06--0.09). We had
+also overstated self-reward: a bandit with the same kind of reward but per-step softmax updates did not lock in (114
+newly solved against 66).
+% 1, 8.4, 8.5, 9 items 1-2
+
+\Q{6}{``Why a plain bandit and not a contextual one?''\open}
+We followed the published curriculum bandits, which make each task or difficulty level an arm (Graves et al.\ 2017;
+Matiisen et al.\ 2020; Chen et al.\ 2025). The state a contextual bandit would condition on, each level's current
+success, is measured for every level at every step, and the cap already uses it. We have not tested a contextual
+version; with 100 decisions and rates we chose not to tune, we kept the model with the fewest free parameters.
+% 2, 3, 6 (reasoning, not a tested result)
+
+\Q{7}{``Does the bandit get more compute than the baselines?''}
+No. Every arm has the same budget, 100 steps of 1,024 prompts with 6 answers each. The new bandits have no probes:
+they read every level's success from the training batch itself, and the 1\% floor prompts are trained on like any
+other.
+% 3, 5
+
+\Q{8}{``Did you tune the bandit until it worked?''}
+No. Its rates ($\eta = 0.43$, $\alpha = 0.01$) are the textbook values for 10 levels and 100 steps, fixed before any
+data and never changed. We tested the design in a simulator first, and before each batch of runs we committed what
+every outcome would mean, including the decision rule for the seeds. Tuning on our runs would have made the bandit
+the only arm fitted to the data.
+% 3, 4, 5, 6, 10
+
+\Q{9}{``So the bandit beats the threshold sampler?''}
+Not on reach, and we wrote that down in advance: the cap is a threshold rule in bandit form, so we expected it to
+land with the threshold samplers. The difference is cost: the same reach as \tauone\ at a medium pass@1 4.0 to 5.5
+points higher in every pair measured. Against \tauthree, which has the same cost, it reaches further (121 vs.\ 109
+newly solved, 48 vs.\ 32 at op 18--20), but that is one seed each and only ``suggestive'' by our rule.
+% 5.2, 8.1, 8.2, 12.1
+
+\Q{10}{``What would it take to show this works beyond this one setup?''\open}
+Everything here is one 100M-parameter model, one synthetic task family, 100 training steps, and three seeds for
+only two arms. Beyond the replay experiment for the mechanism, we would need seeds for the window and the range
+control, the longer runs we planned (200 steps, not done), and the same comparison on another model or task. None
+of that is run.
+% 9 items 5-6, 10.5, 12
+\end{document}

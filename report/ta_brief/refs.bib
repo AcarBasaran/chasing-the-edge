@@ -1,0 +1,191 @@
+% Bibliography for the COMP550 progress report. Must sit next to main.tex: \bibliography{refs} -> refs.bib.
+% Every entry checked 2026-12-08 against the arXiv listing (export.arxiv.org API) and, where a peer-reviewed
+% version exists, against the publisher's record: Crossref (ACM, IEEE, IJCAI, ACL, Nature DOIs), PMLR (ICML 2017,
+% ICML 2026 vol. 306), NeurIPS proceedings (2010), OpenReview venue records (NeurIPS 2025, COLM 2026) and the TMLR
+% paper list. The published version is cited where one exists; arXiv-only papers say so in howpublished, because
+% comp550.bst ignores eprint fields. Author lists are complete except where marked "and others" (Codex: 58 authors,
+% DeepSeek-R1 in Nature: 194). DAPO lists the 36 authors of the NeurIPS 2025 version (OpenReview), which differs from
+% arXiv v2 (35): + Juncai Liu, Ru Zhang, - Mu Qiao.
+% Keys are the proposal's and stay unchanged, so a key's year can differ from the published year.
+
+@inproceedings{zhang2025interplay,
+  title     = {On the Interplay of Pre-Training, Mid-Training, and {RL} on Reasoning Language Models},
+  author    = {Charlie Zhang and Graham Neubig and Xiang Yue},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  pages     = {157861--157894},
+  year      = {2026},
+  note      = {arXiv:2512.07783}
+}
+
+@misc{zhou2025gsminfinite,
+  title        = {{GSM-Infinite}: How Do Your {LLMs} Behave over Infinitely Increasing Context Length and Reasoning Complexity?},
+  author       = {Yang Zhou and Hongyi Liu and Zhuoming Chen and Yuandong Tian and Beidi Chen},
+  howpublished = {arXiv preprint arXiv:2502.05252},
+  year         = {2025}
+}
+
+@misc{shao2024deepseekmath,
+  title        = {{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open Language Models},
+  author       = {Zhihong Shao and Peiyi Wang and Qihao Zhu and Runxin Xu and Junxiao Song and Xiao Bi and Haowei Zhang and Mingchuan Zhang and Y. K. Li and Y. Wu and Daya Guo},
+  howpublished = {arXiv preprint arXiv:2402.03300},
+  year         = {2024}
+}
+
+@article{deepseek2025r1,
+  title   = {{DeepSeek-R1} Incentivizes Reasoning in {LLMs} through Reinforcement Learning},
+  author  = {Daya Guo and Dejian Yang and Haowei Zhang and Junxiao Song and others},
+  journal = {Nature},
+  volume  = {645},
+  number  = {8081},
+  pages   = {633--638},
+  year    = {2025},
+  note    = {arXiv:2501.12948}
+}
+
+@inproceedings{yu2025dapo,
+  title     = {{DAPO}: An Open-Source {LLM} Reinforcement Learning System at Scale},
+  author    = {Qiying Yu and Zheng Zhang and Ruofei Zhu and Yufeng Yuan and Xiaochen Zuo and Yu Yue and Weinan Dai and Tiantian Fan and Gaohong Liu and Juncai Liu and Lingjun Liu and Xin Liu and Haibin Lin and Zhiqi Lin and Bole Ma and Guangming Sheng and Yuxuan Tong and Chi Zhang and Mofan Zhang and Ru Zhang and Wang Zhang and Hang Zhu and Jinhua Zhu and Jiaze Chen and Jiangjie Chen and Chengyi Wang and Hongli Yu and Yuxuan Song and Xiangpeng Wei and Hao Zhou and Jingjing Liu and Wei-Ying Ma and Ya-Qin Zhang and Lin Yan and Yonghui Wu and Mingxuan Wang},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS)},
+  year      = {2025},
+  note      = {arXiv:2503.14476}
+}
+
+@inproceedings{yue2025doesrl,
+  title     = {Does Reinforcement Learning Really Incentivize Reasoning Capacity in {LLMs} Beyond the Base Model?},
+  author    = {Yang Yue and Zhiqi Chen and Rui Lu and Andrew Zhao and Zhaokai Wang and Yang Yue and Shiji Song and Gao Huang},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS)},
+  year      = {2025},
+  note      = {arXiv:2504.13837}
+}
+
+@inproceedings{bae2025online,
+  title     = {Online Difficulty Filtering for Reasoning Oriented Reinforcement Learning},
+  author    = {Sanghwan Bae and Jiwoo Hong and Min Young Lee and Hanbyul Kim and Jeongyeon Nam and Donghyun Kwak},
+  booktitle = {Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (EACL), Volume 1: Long Papers},
+  pages     = {700--719},
+  publisher = {Association for Computational Linguistics},
+  year      = {2026},
+  note      = {arXiv:2504.03380}
+}
+
+@article{shi2025adarft,
+  title   = {Efficient Reinforcement Finetuning via Adaptive Curriculum Learning},
+  author  = {Taiwei Shi and Yiyang Wu and Linxin Song and Tianyi Zhou and Jieyu Zhao},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2026},
+  note    = {arXiv:2504.05520}
+}
+
+@inproceedings{bengio2009curriculum,
+  title     = {Curriculum Learning},
+  author    = {Yoshua Bengio and J{\'e}r{\^o}me Louradour and Ronan Collobert and Jason Weston},
+  booktitle = {Proceedings of the 26th Annual International Conference on Machine Learning (ICML)},
+  pages     = {41--48},
+  publisher = {ACM},
+  year      = {2009}
+}
+
+@inproceedings{kumar2010selfpaced,
+  title     = {Self-Paced Learning for Latent Variable Models},
+  author    = {M. Pawan Kumar and Benjamin Packer and Daphne Koller},
+  booktitle = {Advances in Neural Information Processing Systems 23 (NeurIPS)},
+  year      = {2010}
+}
+
+@inproceedings{graves2017automated,
+  title     = {Automated Curriculum Learning for Neural Networks},
+  author    = {Alex Graves and Marc G. Bellemare and Jacob Menick and R{\'e}mi Munos and Koray Kavukcuoglu},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {1311--1320},
+  year      = {2017}
+}
+
+@article{matiisen2019teacher,
+  title   = {Teacher-Student Curriculum Learning},
+  author  = {Tambet Matiisen and Avital Oliver and Taco Cohen and John Schulman},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume  = {31},
+  number  = {9},
+  pages   = {3732--3740},
+  year    = {2020}
+}
+
+@inproceedings{portelas2020survey,
+  title     = {Automatic Curriculum Learning For Deep {RL}: A Short Survey},
+  author    = {R{\'e}my Portelas and C{\'e}dric Colas and Lilian Weng and Katja Hofmann and Pierre-Yves Oudeyer},
+  booktitle = {Proceedings of the 29th International Joint Conference on Artificial Intelligence (IJCAI)},
+  pages     = {4819--4825},
+  year      = {2020}
+}
+
+@misc{chen2021codex,
+  title        = {Evaluating Large Language Models Trained on Code},
+  author       = {Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and others},
+  howpublished = {arXiv preprint arXiv:2107.03374},
+  year         = {2021}
+}
+
+@inproceedings{sheng2025hybridflow,
+  title     = {{HybridFlow}: A Flexible and Efficient {RLHF} Framework},
+  author    = {Guangming Sheng and Chi Zhang and Zilingfeng Ye and Xibin Wu and Wang Zhang and Ru Zhang and Yanghua Peng and Haibin Lin and Chuan Wu},
+  booktitle = {Proceedings of the Twentieth European Conference on Computer Systems (EuroSys)},
+  pages     = {1279--1297},
+  publisher = {ACM},
+  year      = {2025}
+}
+
+@inproceedings{kwon2023vllm,
+  title     = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  author    = {Woosuk Kwon and Zhuohan Li and Siyuan Zhuang and Ying Sheng and Lianmin Zheng and Cody Hao Yu and Joseph E. Gonzalez and Hao Zhang and Ion Stoica},
+  booktitle = {Proceedings of the 29th Symposium on Operating Systems Principles (SOSP)},
+  pages     = {611--626},
+  publisher = {ACM},
+  year      = {2023}
+}
+
+@book{sutton2018rl,
+  title     = {Reinforcement Learning: An Introduction},
+  author    = {Richard S. Sutton and Andrew G. Barto},
+  edition   = {2nd},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2018}
+}
+
+@inproceedings{chen2025sec,
+  title     = {Self-Evolving Curriculum for {LLM} Reasoning},
+  author    = {Xiaoyin Chen and Jiarui Lu and Minsu Kim and Dinghuai Zhang and Jian Tang and Alexandre Pich{\'e} and Nicolas Gontier and Yoshua Bengio and Ehsan Kamalloo},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2026},
+  note      = {arXiv:2505.14970}
+}
+
+@inproceedings{sun2025dots,
+  title     = {Improving Data Efficiency for {LLM} Reinforcement Fine-tuning Through Difficulty-targeted Online Data Selection and Rollout Replay},
+  author    = {Yifan Sun and Jingyan Shen and Yibin Wang and Tianyu Chen and Zhendong Wang and Mingyuan Zhou and Huan Zhang},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS)},
+  year      = {2025},
+  note      = {arXiv:2506.05316}
+}
+
+@misc{cai2026curriculum,
+  title        = {Curriculum Reinforcement Learning Can Incentivize Reasoning Capacity in {LLMs} Beyond the Base Model},
+  author       = {Pengxiang Cai and Tianchen Fang and Xiaohan Li and Qingyuan Zeng and Guocong Li and Jintai Chen},
+  howpublished = {arXiv preprint arXiv:2606.22317},
+  year         = {2026}
+}
+
+@inproceedings{huang2026implicit,
+  title     = {On the Emergence of Implicit Curriculum in {RLVR} Learning Dynamics},
+  author    = {Yu Huang and Zixin Wen and Yuejie Chi and Yuting Wei and Aarti Singh and Yingbin Liang and Yuxin Chen},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  pages     = {47891--47938},
+  year      = {2026},
+  note      = {arXiv:2602.14872}
+}

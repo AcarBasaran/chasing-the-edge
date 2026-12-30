@@ -19,6 +19,17 @@
   note      = {arXiv:2512.07783}
 }
 
+% Added 2026-12-30: the earlier, independent public report of the grader bug. Author name from the GitHub profile of
+% the PR's author (jayitsaha); title from the PR's experiment4/README.md (the PR itself is titled "Exp 4").
+% State checked 2026-12-30: open, unmerged, no comments or reviews.
+@misc{saha2026pr6,
+  title        = {{E4} --- Process-Aware Rewards and Reward Hacking},
+  author       = {Jayit Saha},
+  howpublished = {GitHub pull request \#6 to Interplay-LM-Reasoning/Interplay-LM-Reasoning, opened 29 October 2026, unmerged.
+                  \url{https://github.com/Interplay-LM-Reasoning/Interplay-LM-Reasoning/pull/6}},
+  year         = {2026}
+}
+
 @misc{zhou2025gsminfinite,
   title        = {{GSM-Infinite}: How Do Your {LLMs} Behave over Infinitely Increasing Context Length and Reasoning Complexity?},
   author       = {Yang Zhou and Hongyi Liu and Zhuoming Chen and Yuandong Tian and Beidi Chen},
@@ -112,6 +123,58 @@
   number  = {9},
   pages   = {3732--3740},
   year    = {2020}
+}
+
+% Added 2026-12-29 for the bandit methodology (docs/bandit_v2.md sections 6, 13 N1). Fields checked against the
+% Crossref record of each DOI (publisher-deposited); Freund-Schapire and Auer et al. also against Schapire's
+% publication list and the typeset PDFs on his site. Herbster-Warmuth: Crossref only (Springer, DBLP and the
+% authors' pages did not load), with OpenAlex agreeing. DOIs (left out of the entries, like every other entry
+% here, because comp550.bst prints them): 10.1006/jcss.1997.1504, 10.1023/A:1007424614876,
+% 10.1137/S0097539701398375.
+@article{freund1997decision,
+  title   = {A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting},
+  author  = {Yoav Freund and Robert E. Schapire},
+  journal = {Journal of Computer and System Sciences},
+  volume  = {55},
+  number  = {1},
+  pages   = {119--139},
+  year    = {1997}
+}
+
+@article{herbster1998tracking,
+  title   = {Tracking the Best Expert},
+  author  = {Mark Herbster and Manfred K. Warmuth},
+  journal = {Machine Learning},
+  volume  = {32},
+  number  = {2},
+  pages   = {151--178},
+  year    = {1998}
+}
+
+@article{auer2002nonstochastic,
+  title   = {The Nonstochastic Multiarmed Bandit Problem},
+  author  = {Peter Auer and Nicol{\`o} Cesa-Bianchi and Yoav Freund and Robert E. Schapire},
+  journal = {SIAM Journal on Computing},
+  volume  = {32},
+  number  = {1},
+  pages   = {48--77},
+  year    = {2002}
+}
+
+% Added 2026-12-30. Every field from the PMLR page https://proceedings.mlr.press/v80/florensa18a.html (its BibTeX
+% block); DBLP refused automated access, so not cross-checked there. The bounds cited in the report (goals with success
+% probability in [0.1, 0.9]) are from the arXiv v5 HTML, Section 4.1 (Eq. 4 and "In all our experiments we use 0.1 and
+% 0.9 respectively"); the PMLR PDF's text was not read.
+@inproceedings{florensa2018goalgan,
+  title     = {Automatic Goal Generation for Reinforcement Learning Agents},
+  author    = {Carlos Florensa and David Held and Xinyang Geng and Pieter Abbeel},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  editor    = {Jennifer Dy and Andreas Krause},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {1515--1528},
+  publisher = {PMLR},
+  year      = {2018}
 }
 
 @inproceedings{portelas2020survey,

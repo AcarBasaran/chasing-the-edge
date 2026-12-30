@@ -234,3 +234,12 @@ report/*.log
 report/*.bbl
 report/*.blg
 report/*.out
+report/ta_brief/*.aux
+report/ta_brief/*.bbl
+report/ta_brief/*.blg
+report/ta_brief/*.out
+report/final/*.aux
+report/final/*.log
+report/final/*.bbl
+report/final/*.blg
+report/final/*.out

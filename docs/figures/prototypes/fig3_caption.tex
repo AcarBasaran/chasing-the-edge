@@ -1,0 +1,29 @@
+% PROTOTYPE (not the report): Figure 3 if the bandit panels join it, with a caption that is true for every panel.
+% Top: results/deck/s09_staircase_column.png (the report's Figure 3, as submitted); bottom:
+% docs/figures/staircase_bandits_stage1.pdf (eval/report_staircase_bandits.py). Neither file is modified.
+% Facts in the caption: the submitted caption (main.tex l. 305-307) for the top panel, docs/bandit_v2.md 8.1 for the
+% bandit panels. One report column wide (3.25 in), Times, \small caption as in comp550.sty.
+\documentclass[10pt]{article}
+\usepackage[paperwidth=4.0in,paperheight=8.6in,textwidth=3.25in,top=0.3in,bottom=0.3in]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified]{caption}
+\pagestyle{empty}
+\newcommand{\tauone}{$\tau{=}0.1$}
+\newcommand{\tauthree}{$\tau{=}0.3$}
+\begin{document}
+\setcounter{figure}{2}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{/home/ebasaran22/chasing-the-edge/results/deck/s09_staircase_column.png}\\[2pt]
+\includegraphics[width=0.8\linewidth]{../staircase_bandits_stage1.pdf}
+\caption{Level trained at every step, column B, seed 0. \emph{Top:} the threshold arms and the window. The fixed
+band stays on op 11--14 (shaded); every threshold arm and the window leave it, and lower $\tau$ climbs higher. The
+window is drawn at its centre level $k$ (it trains $k{-}1$, $k$, $k{+}1$ at 25/50/25\%). \emph{Bottom:} the three
+bandit arms, each with \tauone\ and \tauthree\ repeated for reference; thick line: the batch's median level, band:
+its interquartile range. Not every adaptive arm leaves the band: the old bandit locks on op 13 and then op 14,
+with 3.3\% of its prompts at op 15+ over steps 50--99. The uncapped bandit (bandit-exp3) does not
+lock (45\% at op 15+) but ends at op 13. The capped bandit (bandit-exp3-cap) climbs: 95\% at op 15+, end level 18.
+Column A's levels are in Table~1.}
+\end{figure}
+\end{document}
