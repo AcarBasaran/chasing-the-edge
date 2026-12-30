@@ -1,4 +1,9 @@
-# Final presentation, Jan 12-14: outline only (drafted 2026-12-30; nothing built)
+# Final presentation, Jan 12-14: outline (drafted 2026-12-30)
+
+**Built 2026-12-31:** `report/talk_jan14/` (`talk_jan14.pptx`, one PNG per slide; `sbatch --wait
+report/talk_jan14/build.sbatch`). Changes from this outline, per Acar: the title slide carries the capped bandit's
+headline; the grader line left the setup slide and became the last slide (13, after the takeaway); the band's
+op-13 success is 0.66 (traced to `results/deck/s07_edge_above_band.pdf`), not 0.67.
 
 **Format** (course rubric, `presentation-rubric.pdf` on the project page, read 2026-12-30): "~10 minutes long + 2
 minutes for Q/A". Points: problem and motivation 10, related work 10, **methodology 30**, experimental set-up 10,
@@ -22,7 +27,7 @@ text/visuals 5, delivery and questions 5, time 5. So the method gets the most ti
 |---|---|---|---|
 | 1 | Chasing the edge: adaptive difficulty for RL on reasoning LMs | title, authors | 0:10 |
 | 2 | RL learns only from answers that disagree, so where you train matters | GRPO's group advantage; φ(p) = 1 − p^6 − (1−p)^6 (one small curve or three numbers: 6% at p = 0.01, 88% at 0.3, 6% again at 0.99); the paper's finding: new ability only at the edge of competence, and it fixes the edge at op 11-14 for the whole run | 0:50 |
-| 3 | The edge moves: by the end the paper's band is mostly solved | the band's last-10-step training success 0.86 / 0.79 / 0.67 / 0.57 at op 11-14; 76-78% of op 11-12 groups give no gradient; our question: does following the edge create more new ability, or only more reliability, and at what cost? | 0:40 |
+| 3 | The edge moves: by the end the paper's band is mostly solved | the band's last-10-step training success 0.86 / 0.79 / 0.66 / 0.57 at op 11-14; 76-78% of op 11-12 groups give no gradient; our question: does following the edge create more new ability, or only more reliability, and at what cost? | 0:40 |
 | 4 | Related work: learning-progress curricula, difficulty filtering, does RL teach anything new | three short columns: Graves (Exp3.S on learning progress), Matiisen (absolute slope), Goal GAN (train where success is 0.1-0.9); DAPO / online filtering keep intermediate accuracy; Yue et al. (RL sharpens) vs. Zhang et al. (RL teaches at the edge) | 0:45 |
 | 5 | We change one thing: the sampler that picks each batch's difficulty | F-method; the five families in one line each: fixed band, uniform (+ range control in hindsight), threshold τ (one level, moves on p̂), look-ahead window, bandit; same model, data, reward, compute | 1:20 |
 | 6 | The capped bandit: learning progress, with a stop sign at 30% success | Hedge with fixed share over op 11-20, 1% floor per level, reward = absolute slope of a level's success over 5 steps, 0 once the level's success reaches 0.3; untuned rates, cap fixed before any run; why rebuilt: the proposal's ε-greedy bandit updated 3 times in 100 steps and locked on op 13-14 | 1:20 |

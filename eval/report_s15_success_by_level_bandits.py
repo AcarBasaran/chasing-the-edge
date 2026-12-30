@@ -13,7 +13,8 @@ uncapped bandits (dotted / dashed) for comparison; the report uses the default (
 op 16-18 region does not stay legible at column width). Single visual: no title, subtitle or footnote.
 
     $EDGE_PY eval/report_s15_success_by_level_bandits.py [--bandits cap|all] [--out PNG]
-      -> results/deck/s15_success_by_level_bandits_column.{png,pdf}
+      -> results/deck/s15_success_by_level_bandits_column.{png,pdf}            (Figure 2, body)
+    ... --bandits all --out results/deck/s15_success_by_level_bandits_all_column.png   (Figure 6, Appendix C)
 """
 import argparse
 import sys

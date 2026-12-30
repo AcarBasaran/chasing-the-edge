@@ -57,7 +57,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | seed rule: ±8, 9 of 9, 1/20, [0.29, 0.42) | — | BV2 §10.2-10.3 |
 | noise rule from column A spread (7) | `results/seeds_by_set.csv` | BV2 §5.1 |
 
-## Results 5.1 (Table 1, Figure 1)
+## Results 5.1 (Table 1, Figure 2)
 
 | number | file | doc |
 |---|---|---|
@@ -67,7 +67,8 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | Table 1, three-seed rows (means and ranges; normal 71.7 / 72.0; op 18-20 44.7 / 44.3) | `results/seeds_B/seeds_per_seed.csv`; `results/final_report/table1_rows.csv` | BV2 §12.1, §12.4 |
 | Table 1, hard pass@1 of the bandit rows: 0.187 / 0.318 / 0.334; three-seed means 0.290 (τ=0.1: 27.79 / 29.63 / 29.54%) and 0.337 (capped: 33.40 / 34.08 / 33.65%) | `results/final_report/table1_rows.csv` (`eval/report_final_tables.py`, job 2430397, which first reproduced the seven published values) | E6, 2026-12-30 |
 | "where it trained" / end levels | `results/stage1/<run>/sampler_log.jsonl`; `results/seeds_B/seeds_behaviour.csv`; `results/stall_law_segments_fixed.csv` | BV2 §8.1, §12 |
-| Figure 1 (s15, capped bandit only; `eval/report_s15_success_by_level_bandits.py`): pass@128 by level; 6 of 20 at op 16 vs 3 of 18 at op 17 | `results/deck/s15_points_bandits.csv`; test-set problems | submitted caption; RFR |
+| Figure 2 (s15, capped bandit only; `eval/report_s15_success_by_level_bandits.py`): pass@128 by level | `results/deck/s15_points_bandits.csv` | |
+| Figure 2 caption, the op-16 dip: 6 of 20 normal problems at op 16 pass through a value above 100 in the gold solution, no arm of Table 1 solves 5 of them, 3 of 18 at op 17; without them the ten arms average 83.6% (op 16) and 84.0% (op 17) | `results/final_report/op16_dip_count.csv`, `op16_dip_problems.csv`, `op16_dip_by_arm.csv` (`eval/op16_dip_count.py`, 2026-12-31, approved by Acar; same definition as the 2026-12-08 analysis) | submitted caption |
 | Stage 1: 95.1%, end level 18, 121; 8 steps, end 13, 45%, 114; op 13 then 14, 3.3%, 66 | `results/stage1/<run>/sampler_log.jsonl` (§5.1 rules) | BV2 §8.1-8.4 |
 | cap vs uncapped: 95% vs 45% at op 15+, 121 vs 114, +2.4 points of medium cost | `results/stage1/<run>/sampler_log.jsonl`, `results/deck/s02_points_bandits.csv` | BV2 §8.3 item 4 |
 | step 25 / 50: 61 vs 73, 108 vs 106 | `results/stage1/timeline_hard_B.csv`, `results/deck/timeline_table_B.csv` | BV2 §8.1 |
@@ -77,21 +78,21 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | hard pass@1 0.337 vs 0.290, every capped seed above every τ=0.1 seed | `results/final_report/table1_rows.csv` | E6 |
 | Jaccard 0.905 / 0.919; 103 solved by all six | `results/seeds_B/seeds_overlap.csv` | BV2 §12.4 |
 
-## Results 5.2 (Figure 2: `eval/report_s09_staircase_bandits.py`, from `results/staircase_B_levels.csv` and the Stage 1 sampler logs)
+## Results 5.2 (Figure 3: `eval/report_s09_staircase_bandits.py`, from `results/staircase_B_levels.csv` and the Stage 1 sampler logs)
 
 | number | file | doc |
 |---|---|---|
-| band last-10-step success 0.86 / 0.79 / 0.67 / 0.57; 76-78% no gradient | band's sampler log (lost 2026-12-23; values recorded before) | RFR l. 224-236 |
+| band last-10-step success 0.86 / 0.79 / 0.66 / 0.57; 76-78% no gradient | `results/final_report/doc_trace.csv` (`eval/report_doc_trace.py`), read from the text labels of the committed figure `results/deck/s07_edge_above_band.pdf` (`eval/deck_s07_edge_above_band.py`, computed from the band's sampler log before it was lost on 2026-12-23). Op 13 is 0.66 there; RFR's table prints 0.67 (its averaging is not recorded), so the report changed to 0.66 on 2026-12-31 | RFR l. 224-236 |
 | highest levels 14/15/16/19/20 and reach 59/88/109/115/120 | `results/stall_law_segments_fixed.csv`, `results/deck/s02_points.csv` | submitted §5.4 |
 | 53-89% vs 24-40% at op 16-18 | `results/deck/s15_points_bandits.csv` (checked 2026-12-30 with the bandits: capped 75.0/83.3/76.5, uncapped 75.0/88.9/70.6; the old bandit does not leave the band) | submitted §5.4 |
 | top five 113-121 | Table 1 | |
 | +0.93 (p 0.003), +0.71 (p 0.07); +0.84 (p 0.002), +0.50 (p 0.14); 37.6% | `docs/figures/prototypes/steps_vs_reach_bandits_points.csv`, asserted by `eval/proto_steps_vs_reach.py` | BV2 §9 item 4, §13.5 |
-| informative share: −0.50 (p 0.25), −0.30 (p 0.40); 42.3%; 29.3 / 31.5%; 0.3 vs 24.2% | `results/mechanism/informative_share_bandits.csv` (`eval/informative_share_bandits.py`); τ=0.5's 42.3% from RFR | BV2 §9 item 4 |
+| informative share: −0.50 (p 0.25), −0.30 (p 0.40); 42.3%; 29.3 / 31.5%; 0.3 vs 24.2% | `results/mechanism/informative_share_bandits.csv` (`eval/informative_share_bandits.py`); τ=0.5's 42.3% is **doc-only** (RFR; τ=0.5's column-B sampler log was lost, and no committed figure prints it) | BV2 §9 item 4 |
 | step 25: 73 / 47 / 37; 28 vs 2, p < 0.001; +10 (p 0.06), +2; 9 vs 7, p 0.80 | `results/deck/timeline_table_B.csv` | RFR; submitted §5.6 |
 | steps between successive arms 42 / 12 / 2 | Table 1 reach: 101 − 59, 113 − 101, 115 − 113 | arithmetic |
 | capped: 61 at step 25, cost 2.8 | `results/stage1/timeline_hard_B.csv` | BV2 §8.1 |
 
-## Results 5.3 (Table 2, Figure 3: `eval/report_s02_reach_vs_reliability_bandits.py`)
+## Results 5.3 (Table 2, Figure 4: `eval/report_s02_reach_vs_reliability_bandits.py`)
 
 | number | file | doc |
 |---|---|---|
@@ -105,7 +106,7 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | +4.1 / +4.2 / +6.3 / +7.4; 1.9 points, 8 fewer | `results/mechanism/medium_level_prompts.csv`, per-problem tables | BV2 §8.7, §11.2 |
 | Figure 4 points | `results/deck/s02_points_bandits.csv` | BV2 §8.7 |
 
-## Results 5.4 (Figure 4: `eval/report_s13_where_levels_learn_bandits.py`)
+## Results 5.4 (Figure 5: `eval/report_s13_where_levels_learn_bandits.py`)
 
 | number | file | doc |
 |---|---|---|
@@ -139,7 +140,8 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 
 | number | file | doc |
 |---|---|---|
-| Turan's 4 commits (07256bf window; 8cdea1f grader fix; b07f0bf tables; 27194f2 tests); 86 of Acar's 88 non-merge commits with a Claude co-author line | `git log --all --no-merges` (2026-12-30) | |
+| Turan's 4 commits (07256bf window; 8cdea1f grader fix; b07f0bf tables; 27194f2 tests) | `git log --no-merges origin/main` | |
+| AI disclosure ("as our commit history records"; no number in the text): on 2026-12-31, 93 of Acar's 95 non-merge commits on main carry a `Co-Authored-By: Claude` line (the two without are the initial commit and the project brief, 2026-11-15); Turan's 4 carry none | `git log origin/main --no-merges --author=... --grep='Co-Authored-By: Claude'` | |
 
 ## Appendix A
 
@@ -147,10 +149,10 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 |---|---|---|
 | 5,716 renamed solutions; per-op pass rates (Table A1) | `results/deck/relabel_check.csv` (`eval/relabel_check.py`; 5,716 rows' n per parser) | |
 | 49 / 4 / 6 configurations | upstream at ab728f0 | BV2 §13.0 item 3 |
-| 2 vs 194 of 200 | not traced to a file: recorded in RFR l. 218 and the deck footnote source note (`eval/deck_s05_grading_bug.py` l. 8 cites RFR §5) | RFR; submitted §5.2 |
-| 0.8%, 47%, 19.9% | column-A τ=0.1 seed 0 hard-set answers (`results/per_problem/threshold_tau1_s0.csv`; the fixed re-score in `results/per_problem_hybrid/`) — file not re-opened 2026-12-30 | PR l. 343; submitted §5.2 |
-| 36 vs 35; 0.417 → 0.439; 0.806 vs 0.813; 48 → 59; 0.492 → 0.740; 0.855 → 0.966 | per-problem tables of the two fixed bands | RFR l. 160-166; submitted §5.2 |
-| 0.124 vs 0.439 | per-problem table of the band (equation, hard) | RFR l. 406 |
+| 2 vs 194 of 200 | **doc-only.** The check ran on 200 equation answers with the right final answer from `threshold_tau1_s0`'s step-100 hard generations; its record is the message of commit 468cd62 (2026-11-27). The generations were on scratch and are gone, so no file in the repo recomputes it | commit 468cd62; RFR l. 218; submitted §5.2 |
+| 0.7%, 47%, 19.8% (exact 0.72 / 47.21 / 19.78% of 12,672 answers to 99 equation problems) | `results/final_report/doc_trace.csv` (`eval/report_doc_trace.py`): `results/per_problem/threshold_tau1_s0.csv` (paper's parser, final answer) and `results/per_problem_hybrid/threshold_tau1_s0.csv` (the same answers re-graded with the fixed parser; identical final-answer counts asserted). The progress report printed 0.8% and 19.9% from the quick check of commit 468cd62, whose denominator is not recorded; changed on 2026-12-31 to the traced values | PR l. 343; submitted §5.2 |
+| 36 vs 35; 0.417 → 0.439; 0.806 vs 0.813; 48 → 59; 0.492 → 0.740; 0.855 → 0.966 | `results/final_report/doc_trace.csv` (`eval/report_doc_trace.py`, recomputed 2026-12-31 from the two fixed bands' per-problem tables: 36/35, 0.4170/0.4385, 0.8060/0.8133, 48/59, 0.4920/0.7401, 0.8552/0.9660) | RFR l. 160-166; submitted §5.2 |
+| 0.124 vs 0.439 | `results/final_report/doc_trace.csv` (0.1240, 0.4385) | RFR l. 406 |
 
 ## Appendix B
 
@@ -164,12 +166,21 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 | −2.3, −3.4, −1.5, +24.6, +13.7/+23.4/+52.7; 16/84/0; 17 | per-problem tables (column A); `results/sampler_levels.csv` | RFR l. 143-148 |
 | five conclusions | — | docs/claims_changelog.md; submitted §5.7 |
 
-## Traced only to a doc, not to a result table (checked 2026-12-30 by an independent pass)
+## Appendix C
 
-- Appendix A: 0.8% / 47% / 19.9% (PR l. 342-343; `results/per_problem/` has no equation/normal column); 2 vs 194 of
-  200 (RFR l. 218).
-- §5.2: the band's last-10-step success 0.86 / 0.79 / 0.67 / 0.57 and 76-78% zero-gradient groups (RFR l. 228-237;
-  the sampler log was lost on 2026-12-23).
+| number | file | doc |
+|---|---|---|
+| Figure 6 in Appendix C (`eval/report_s15_success_by_level_bandits.py --bandits all` -> `results/deck/s15_success_by_level_bandits_all_column.{png,pdf}`); old bandit 40.0 / 44.4 / 29.4 / 6.7 / 0% at op 16-20, within 12 points of the band (40.0 / 33.3 / 23.5 / 0 / 0); uncapped within 6 points of capped at op 15-18, 13 below at op 19, 6 below at op 20 | `results/deck/s15_points_bandits.csv` | |
+
+## Traced only to a doc, not to a result table (first listed 2026-12-30; re-checked 2026-12-31)
+
+Closed on 2026-12-31: Appendix A's 0.8 / 47 / 19.9% (now 0.7 / 47 / 19.8%, traced), Appendix A's band comparisons
+(36 vs 35 ... 0.124), the band's last-10-step success (now 0.86 / 0.79 / 0.66 / 0.57, traced to the figure's
+labels) and the op-16 dip (recomputed). Still doc-only:
+
+- Appendix A: 2 vs 194 of 200 (commit 468cd62's message; the generations are gone).
+- §5.2: τ=0.5's informative share, 42.3% (RFR; the sampler log is gone).
+
 - Quotes from the paper, "from the variables it uses" (camera-ready App. D) and "a natural, self-paced curriculum"
   (arXiv v1 l. 352 and camera-ready l. 499 of the extracted text), checked against the PDFs' text on 2026-12-30.
 - External: Cai et al.'s "7-8B models" (submitted report; bib entry verified 2026-12-08); Goal GAN's 0.1 / 0.9
@@ -177,5 +188,6 @@ Per-problem tables: `results/per_problem_fixed/<run>.csv` (seven original arms),
 
 ## Removed as untraceable
 
-- Figure 1's old caption: "6 of its 20 problems [at op 16] involve numbers above 100 ... against 3 of 18 at op 17".
-  No repo file computes it; the caption now carries a red GAP instead.
+- Figure 2's old caption: "6 of its 20 problems [at op 16] involve numbers above 100 ... against 3 of 18 at op 17".
+  No repo file computed it on 2026-12-30, so the caption carried a red GAP. Restored on 2026-12-31 with its source
+  (`eval/op16_dip_count.py`, see §5.1 above); the counts reproduce exactly.
